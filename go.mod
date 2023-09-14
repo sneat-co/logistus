@@ -4,7 +4,7 @@ go 1.20.0
 
 require (
 	firebase.google.com/go/v4 v4.12.0
-	github.com/dal-go/dalgo v0.10.1
+	github.com/dal-go/dalgo v0.10.2
 	github.com/dal-go/mocks4dalgo v0.1.15
 	github.com/golang/mock v1.6.0
 	github.com/sneat-co/sneat-go-core v0.2.1
