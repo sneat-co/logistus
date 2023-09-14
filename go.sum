@@ -31,6 +31,8 @@ github.com/dal-go/dalgo v0.10.2 h1:kBVNpH3wRK4uP9eBwMYsL5U5QjvPX8jYcZAgJgaG2tE=
 github.com/dal-go/dalgo v0.10.2/go.mod h1:741DXTLpQfmvkazyEiivX8OBFylpzS1QErdh/6WquqI=
 github.com/dal-go/mocks4dalgo v0.1.15 h1:gD3Eb2sXKW98VCnGB8KsuHZCExdZQri6W33mPmQ5eZQ=
 github.com/dal-go/mocks4dalgo v0.1.15/go.mod h1:RiY4behYkmkroPTyYQ5azTpGCrj1Tw3uox1w4tNeha4=
+github.com/dal-go/mocks4dalgo v0.1.16 h1:hpaqlWk7HQsCO4xH1LVnE//yjFcwYmFGsAIL2+J9xSU=
+github.com/dal-go/mocks4dalgo v0.1.16/go.mod h1:qX/7KNVyV2zJ5DcrT9jGKN8oLq0dJZN+SqB/RakkGKY=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
@@ -84,6 +86,8 @@ github.com/pquerna/ffjson v0.0.0-20190930134022-aa0246cd15f7/go.mod h1:YARuvh7BU
 github.com/prometheus/client_model v0.0.0-20190812154241-14fe0d1b01d4/go.mod h1:xMI15A0UPsDsEKsMN9yxemIoYk6Tm2C1GtYGdfGttqA=
 github.com/sneat-co/sneat-go-core v0.2.1 h1:mFYDsNO9dPCU6qFM/7LJit5KmL3j+J0pmKbmXtHBkHI=
 github.com/sneat-co/sneat-go-core v0.2.1/go.mod h1:CI91iYCOqL06LHlHrEdfxSMnXTejld7Jf4X5218YGao=
+github.com/sneat-co/sneat-go-core v0.2.2 h1:C1OK619Ny+LPLRhdUW/lAYQIN6zb8hv+DKGoXZZsZJ8=
+github.com/sneat-co/sneat-go-core v0.2.2/go.mod h1:EkACNhHLhzemvGQvpNB6luLJ0oN4ulBkU6jMfHaTSzU=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
 github.com/stretchr/objx v0.4.0/go.mod h1:YvHI0jy2hoMjB+UWwv71VJQ9isScKT/TqJzVSSt89Yw=
 github.com/stretchr/objx v0.5.0/go.mod h1:Yh+to48EsGEfYuaHDzXPcE3xhTkx73EhmCGUpEOglKo=
