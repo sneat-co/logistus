@@ -19,4 +19,4 @@ jobs:
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}
     with:
-      disable-version-bumping: true
+      disable-version-bumping: false
