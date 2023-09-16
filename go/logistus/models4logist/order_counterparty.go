@@ -2,8 +2,8 @@ package models4logist
 
 import (
 	"fmt"
+	"github.com/sneat-co/sneat-core-modules/contactus/briefs4contactus"
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
-	"github.com/sneat-co/sneat-go-core/modules/contactus/briefs4contactus"
 	"github.com/strongo/slice"
 	"github.com/strongo/validation"
 	"strings"

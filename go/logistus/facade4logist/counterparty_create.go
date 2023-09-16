@@ -2,9 +2,9 @@ package facade4logist
 
 import (
 	"context"
+	"github.com/sneat-co/sneat-core-modules/contactus/dto4contactus"
+	"github.com/sneat-co/sneat-core-modules/contactus/facade4contactus"
 	"github.com/sneat-co/sneat-go-core/facade"
-	"github.com/sneat-co/sneat-go-core/modules/contactus/dto4contactus"
-	"github.com/sneat-co/sneat-go-core/modules/contactus/facade4contactus"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/dto4logist"
 	"github.com/strongo/validation"
 )

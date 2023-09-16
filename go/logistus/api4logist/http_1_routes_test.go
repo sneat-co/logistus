@@ -5,7 +5,7 @@ import (
 	"firebase.google.com/go/v4/auth"
 	"github.com/sneat-co/sneat-go-core/apicore"
 	"github.com/sneat-co/sneat-go-core/apicoretest"
-	"github.com/sneat-co/sneat-go-core/sneatfb"
+	"github.com/sneat-co/sneat-go-firebase/sneatfb"
 	"net/http"
 	"net/http/httptest"
 	"strings"

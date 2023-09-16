@@ -1,8 +1,8 @@
 package mocks4logist
 
 import (
+	"github.com/sneat-co/sneat-core-modules/contactus/briefs4contactus"
 	dbmodels2 "github.com/sneat-co/sneat-go-core/models/dbmodels"
-	"github.com/sneat-co/sneat-go-core/modules/contactus/briefs4contactus"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/models4logist"
 	"github.com/stretchr/testify/assert"
 	"testing"

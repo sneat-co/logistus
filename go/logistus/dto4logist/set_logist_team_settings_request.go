@@ -2,8 +2,8 @@ package dto4logist
 
 import (
 	"fmt"
+	"github.com/sneat-co/sneat-core-modules/teamus/dto4teamus"
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
-	"github.com/sneat-co/sneat-go-core/modules/teamus/dto4teamus"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/models4logist"
 	"github.com/strongo/validation"
 	"strings"

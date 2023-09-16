@@ -2,7 +2,7 @@ package facade4logist
 
 import (
 	"context"
-	"github.com/sneat-co/sneat-go-core/modules/teamus/dal4teamus"
+	"github.com/sneat-co/sneat-core-modules/teamus/dal4teamus"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/dto4logist"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/mocks4logist"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/models4logist"
