@@ -32,5 +32,5 @@ func TestRegisterLogistRoutes(t *testing.T) {
 			AuthRequired: true,
 		}, r)
 	}
-	RegisterLogistRoutes(handle)
+	RegisterHttpRoutes(handle)
 }

@@ -31,8 +31,8 @@ const (
 	RoutePathDeleteContainerPoints          = "/v0/logistus/order/delete_container_points"
 )
 
-// RegisterLogistRoutes registers logistus routes
-func RegisterLogistRoutes(handle modules.HTTPHandleFunc) {
+// RegisterHttpRoutes registers logistus routes
+func RegisterHttpRoutes(handle modules.HTTPHandleFunc) {
 	handle(http.MethodPost, RoutePathSetLogistTeamSettings, httpSetLogistTeamSettings)
 	handle(http.MethodPost, RoutePathCreateCounterparty, httpCreateCounterparty)
 	handle(http.MethodPost, RoutePathCreateOrder, httpCreateOrder)
