@@ -14,5 +14,5 @@ func httpSetContainerPointFreightFields(w http.ResponseWriter, r *http.Request) 
 	handler := func(ctx context.Context, userCtx facade.User) (interface{}, error) {
 		return nil, facade4logist.SetContainerPointFreightFields(ctx, userCtx, request)
 	}
-	apicore.HandleAuthenticatedRequestWithBody(w, r, &request, handler, http.StatusNoContent, defaultWithAuthRequired)
+	apicore.HandleAuthenticatedRequestWithBody(w, r, &request, handler, http.StatusNoContent, defaultJsonWithAuthRequired)
 }

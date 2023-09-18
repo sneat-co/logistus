@@ -1,11 +1,9 @@
 package api4logist
 
 import (
-	"context"
-	"firebase.google.com/go/v4/auth"
 	"github.com/sneat-co/sneat-go-core/apicore"
 	"github.com/sneat-co/sneat-go-core/apicoretest"
-	"github.com/sneat-co/sneat-go-firebase/sneatfb"
+	"github.com/sneat-co/sneat-go-core/sneatauth"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -25,9 +23,12 @@ func TestRegisterLogistRoutes(t *testing.T) {
 			t.Errorf("Unexpected method [%s] for path [%s]", method, path)
 		}
 		var r = httptest.NewRequest(method, path, nil)
-		apicore.NewContextWithToken = func(r *http.Request, authRequired bool) (ctx context.Context, err error) {
-			return sneatfb.NewContextWithFirebaseToken(r.Context(), &auth.Token{UID: "user1"}), nil
+		apicore.GetAuthTokenFromHttpRequest = func(r *http.Request) (token *sneatauth.Token, err error) {
+			return nil, nil
 		}
+		//apicore.NewContextWithToken = func(r *http.Request, authRequired bool) (ctx context.Context, err error) {
+		//	return sneatfb.NewContextWithFirebaseToken(r.Context(), &auth.Token{UID: "user1"}), nil
+		//}
 		apicoretest.TestEndpoint(t, handler, apicoretest.AssertOptions{
 			AuthRequired: true,
 		}, r)

@@ -20,5 +20,5 @@ func httpCreateOrder(w http.ResponseWriter, r *http.Request) {
 		}
 		return response, err
 	}
-	apicore.HandleAuthenticatedRequestWithBody(w, r, &request, handler, http.StatusCreated, defaultWithAuthRequired)
+	apicore.HandleAuthenticatedRequestWithBody(w, r, &request, handler, http.StatusCreated, defaultJsonWithAuthRequired)
 }
