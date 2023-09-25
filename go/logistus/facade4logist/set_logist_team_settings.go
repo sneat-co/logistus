@@ -29,6 +29,7 @@ func SetLogistTeamSettings(
 	}
 	return dal4teamus.RunModuleTeamWorker(ctx, userContext, request.TeamRequest,
 		const4logistus.ModuleID,
+		new(models4logist.LogistTeamDto),
 		func(ctx context.Context, tx dal.ReadwriteTransaction, teamWorkerParams *dal4teamus.ModuleTeamWorkerParams[*models4logist.LogistTeamDto]) (err error) {
 			return setLogistTeamSettingsTx(ctx, userContext, request, tx, teamWorkerParams)
 		},
