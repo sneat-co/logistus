@@ -106,7 +106,7 @@ var RunOrderWorker = func(ctx context.Context, user facade.User, request dto4log
 				"order is not valid before pushing updates to DB (ID=%s): %w",
 				order.ID, err)
 		}
-		orderUpdates = append(orderUpdates, order.Dto.WithModified.UpdatesWhenUpdated()...)
+		orderUpdates = append(orderUpdates, order.Dto.WithUpdated.GetUpdates()...)
 		if err := tx.Update(ctx, order.Key, orderUpdates); err != nil {
 			return fmt.Errorf("failed to update order record: %w", err)
 		}
