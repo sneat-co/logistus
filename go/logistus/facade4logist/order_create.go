@@ -149,13 +149,13 @@ func addContactsFromCounterparties(ctx context.Context, tx dal.ReadTransaction, 
 	if len(order.Counterparties) == 0 {
 		panic("at least 1 counterparty should be added to a new order")
 	}
-	contacts := make([]dal4contactus.ContactContext, 0, len(order.Counterparties))
+	contacts := make([]dal4contactus.ContactEntry, 0, len(order.Counterparties))
 	records := make([]dal.Record, 0, len(order.Counterparties))
 	contactIDs := make([]string, 0, len(order.Counterparties))
 	for _, cp := range order.Counterparties {
 		if slice.Index(contactIDs, cp.ContactID) < 0 {
 			contactIDs = append(contactIDs, cp.ContactID)
-			contact := dal4contactus.NewContactContext(teamID, cp.ContactID)
+			contact := dal4contactus.NewContactEntry(teamID, cp.ContactID)
 			contacts = append(contacts, contact)
 			records = append(records, contact.Record)
 		}

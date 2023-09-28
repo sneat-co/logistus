@@ -10,6 +10,7 @@ import (
 	"github.com/sneat-co/sneat-core-modules/contactus/facade4contactus"
 	"github.com/sneat-co/sneat-core-modules/contactus/models4contactus"
 	"github.com/sneat-co/sneat-core-modules/teamus/dal4teamus"
+	"github.com/sneat-co/sneat-core-modules/teamus/dto4teamus"
 	"github.com/sneat-co/sneat-core-modules/teamus/models4teamus"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/const4logistus"
@@ -59,7 +60,7 @@ func setLogistTeamSettingsTx(
 	} else if err = logistTeam.Dto.Validate(); err != nil {
 		return fmt.Errorf("loaded logistus team recod is not valid: %w", err)
 	}
-	var teamContact dal4contactus.ContactContext
+	var teamContact dal4contactus.ContactEntry
 	if teamContact, err = facade4contactus.GetContactByID(ctx, tx, logistTeam.ID, request.TeamID); err != nil {
 		if !dal.IsNotFound(err) {
 			return fmt.Errorf("failed to get contact record: %w", err)
@@ -83,7 +84,7 @@ func setLogistTeamSettingsTx(
 
 		contactusWorkerParams := &dal4teamus.ModuleTeamWorkerParams[*models4contactus.ContactusTeamDto]{
 			TeamWorkerParams: workerParams.TeamWorkerParams,
-			TeamModuleEntry:  dal4contactus.NewContactusTeamContext(request.TeamID),
+			TeamModuleEntry:  dal4contactus.NewContactusTeamModuleEntry(request.TeamID),
 		}
 
 		if teamContact, err = facade4contactus.CreateContactTx(ctx, tx, userContext.GetID(), createContactRequest, contactusWorkerParams); err != nil {
@@ -91,7 +92,14 @@ func setLogistTeamSettingsTx(
 			return fmt.Errorf("failed to create team contact record: %v", err.Error())
 		}
 	} else if contactUpdates := updateContact(teamContact.Data, request); len(contactUpdates) > 0 {
-		if err = facade4contactus.UpdateContact(ctx, tx, teamContact, contactUpdates); err != nil {
+		request := dto4contactus.UpdateContactRequest{
+			ContactRequest: dto4contactus.ContactRequest{
+				ContactID:   teamContact.ID,
+				TeamRequest: dto4teamus.TeamRequest{TeamID: request.TeamID},
+			},
+			VatNumber: &request.VATNumber,
+		}
+		if err = facade4contactus.UpdateContactTx(ctx, tx, userContext, request); err != nil {
 			return fmt.Errorf("failed to update team contact record: %w", err)
 		}
 	}
@@ -113,7 +121,7 @@ func setLogistTeamSettingsTx(
 	return nil
 }
 
-func updateLogistTeam(logistTeamDto *models4logist.LogistTeamDto, teamDto *models4teamus.TeamDto, teamContact dal4contactus.ContactContext, request dto4logist.SetLogistTeamSettingsRequest) (updates []dal.Update) {
+func updateLogistTeam(logistTeamDto *models4logist.LogistTeamDto, teamDto *models4teamus.TeamDto, teamContact dal4contactus.ContactEntry, request dto4logist.SetLogistTeamSettingsRequest) (updates []dal.Update) {
 	if logistTeamDto.ContactID != teamContact.ID {
 		logistTeamDto.ContactID = teamContact.ID
 		updates = append(updates, dal.Update{Field: "contactID", Value: teamContact.ID})

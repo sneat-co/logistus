@@ -276,7 +276,7 @@ func addShippingPointToOrderIfNeeded(
 		return shippingPoint, nil
 	}
 
-	location := dal4contactus.NewContactContext(teamID, segmentCounterparty.ContactID)
+	location := dal4contactus.NewContactEntry(teamID, segmentCounterparty.ContactID)
 	if err := tx.Get(ctx, location.Record); err != nil {
 		return nil, fmt.Errorf("failed to get location contact: %w", err)
 	}
@@ -291,7 +291,7 @@ func addShippingPointToOrderIfNeeded(
 			validation.NewErrRecordIsMissingRequiredField("parentContactID"))
 	}
 
-	parent := dal4contactus.NewContactContext(teamID, location.Data.ParentID)
+	parent := dal4contactus.NewContactEntry(teamID, location.Data.ParentID)
 	if err := tx.Get(ctx, parent.Record); err != nil {
 		return shippingPoint, fmt.Errorf("failed to get counterparty contact: %w", err)
 	}
@@ -366,7 +366,7 @@ func addCounterpartyToOrderIfNeeded(
 	if _, c := order.GetCounterpartyByRoleAndContactID(counterpartyRole, segmentCounterparty.ContactID); c != nil {
 		return changes, nil
 	}
-	contact := dal4contactus.NewContactContext(teamID, segmentCounterparty.ContactID)
+	contact := dal4contactus.NewContactEntry(teamID, segmentCounterparty.ContactID)
 	if err := tx.Get(ctx, contact.Record); err != nil {
 		return changes, fmt.Errorf("failed to get %v contact: %w", segmentCounterparty.Role, err)
 	}
@@ -390,7 +390,7 @@ func addCounterpartyToOrderIfNeeded(
 		if contact.Data.ParentID != "" {
 			_, parentOrderContact := order.GetContactByID(contact.Data.ParentID)
 			if parentOrderContact == nil {
-				parentContact := dal4contactus.NewContactContext(teamID, contact.Data.ParentID)
+				parentContact := dal4contactus.NewContactEntry(teamID, contact.Data.ParentID)
 				if err := tx.Get(ctx, parentContact.Record); err != nil {
 					return changes, fmt.Errorf("failed to get parent contact: %w", err)
 				}
@@ -422,7 +422,7 @@ func addCounterpartyToOrderIfNeeded(
 	order.Counterparties = append(order.Counterparties, &counterparty)
 	changes.Counterparties = true
 	if contact.Data.ParentID != "" {
-		parent := dal4contactus.NewContactContext(teamID, contact.Data.ParentID)
+		parent := dal4contactus.NewContactEntry(teamID, contact.Data.ParentID)
 		if err := tx.Get(ctx, parent.Record); err != nil {
 			return changes, fmt.Errorf("failed to get parent contact by ID=[%s]: %w", contact.Data.ParentID, err)
 		}

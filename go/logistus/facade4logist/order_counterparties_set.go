@@ -41,7 +41,7 @@ func setOrderCounterpartyTxWorker(
 		return nil, facade.ErrUnauthorized
 	}
 	order := params.Order
-	contacts := make([]dal4contactus.ContactContext, 0)
+	contacts := make([]dal4contactus.ContactEntry, 0)
 	recordsToGet := []dal.Record{
 		order.Record, // we need to get an order record for updating
 		// And we need to get all Contacts that are going to be added as Counterparties
@@ -54,7 +54,7 @@ counterparties:
 				continue counterparties
 			}
 		}
-		contact := dal4contactus.NewContactContext(request.TeamID, counterparty.ContactID)
+		contact := dal4contactus.NewContactEntry(request.TeamID, counterparty.ContactID)
 		contacts = append(contacts, contact)
 		recordsToGet = append(recordsToGet, contact.Record)
 	}
@@ -63,7 +63,7 @@ counterparties:
 		return nil, fmt.Errorf("failed to get order or contact records: %w", err)
 	}
 
-	getCounterpartyContact := func(contactID string) (contact dal4contactus.ContactContext) {
+	getCounterpartyContact := func(contactID string) (contact dal4contactus.ContactEntry) {
 		for _, c := range contacts {
 			if c.ID == contactID {
 				return c
@@ -208,7 +208,7 @@ func setOrderCounterpartyParent(
 	}
 	_, parentOrderContact := order.Dto.GetContactByID(parentID)
 	if parentOrderContact == nil {
-		parentContact := dal4contactus.NewContactContext(order.Dto.TeamID, parentID)
+		parentContact := dal4contactus.NewContactEntry(order.Dto.TeamID, parentID)
 		if err := tx.Get(ctx, parentContact.Record); err != nil {
 			return fmt.Errorf("failed to get parent contact record: %w", err)
 		}
