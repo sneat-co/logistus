@@ -76,7 +76,7 @@ type LogistTeamContext struct {
 
 func newLogistTeamKey(teamID string) *dal.Key {
 	teamKey := dal4teamus.NewTeamKey(teamID)
-	return dal.NewKeyWithParentAndID(teamKey, dal4teamus.Collection, ModuleID)
+	return dal.NewKeyWithParentAndID(teamKey, dal4teamus.TeamModulesCollection, ModuleID)
 }
 
 // NewLogistTeamContext creates new LogistTeamContext
