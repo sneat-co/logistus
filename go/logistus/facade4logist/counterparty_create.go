@@ -24,5 +24,5 @@ func CreateCounterparty(
 		TeamRequest: request.TeamRequest,
 		Company:     &request.Company,
 	}
-	return facade4contactus.CreateContact(ctx, userContext, createContactRequest)
+	return facade4contactus.CreateContact(ctx, userContext, false, createContactRequest)
 }

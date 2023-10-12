@@ -87,7 +87,7 @@ func setLogistTeamSettingsTx(
 			TeamModuleEntry:  dal4contactus.NewContactusTeamModuleEntry(request.TeamID),
 		}
 
-		if teamContact, err = facade4contactus.CreateContactTx(ctx, tx, userContext.GetID(), createContactRequest, contactusWorkerParams); err != nil {
+		if teamContact, err = facade4contactus.CreateContactTx(ctx, tx, false, createContactRequest, contactusWorkerParams); err != nil {
 			// Intentionally do not use original error to prevent wrongly returner HTTP status BadRequest=400
 			return fmt.Errorf("failed to create team contact record: %v", err.Error())
 		}
@@ -99,7 +99,8 @@ func setLogistTeamSettingsTx(
 			},
 			VatNumber: &request.VATNumber,
 		}
-		if err = facade4contactus.UpdateContactTx(ctx, tx, userContext, request); err != nil {
+		var contactWorkerParams *facade4contactus.ContactWorkerParams
+		if err = facade4contactus.UpdateContactTx(ctx, tx, request, contactWorkerParams); err != nil {
 			return fmt.Errorf("failed to update team contact record: %w", err)
 		}
 	}

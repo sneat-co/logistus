@@ -15,6 +15,10 @@ github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/golang/mock v1.6.0 h1:ErTB+efbowRARo13NNdxyJji2egdxLGQhRaY+DUumQc=
 github.com/golang/mock v1.6.0/go.mod h1:p6yTPP+5HYm5mzsMV8JkE6ZKdX+/wYM6Hr+LicevLPs=
+github.com/gosimple/slug v1.13.1 h1:bQ+kpX9Qa6tHRaK+fZR0A0M2Kd7Pa5eHPPsb1JpHD+Q=
+github.com/gosimple/slug v1.13.1/go.mod h1:UiRaFH+GEilHstLUmcBgWcI42viBN7mAb818JrYOeFQ=
+github.com/gosimple/unidecode v1.0.1 h1:hZzFTMMqSswvf0LBJZCZgThIZrpDHFXux9KeGmn6T/o=
+github.com/gosimple/unidecode v1.0.1/go.mod h1:CP0Cr1Y1kogOtx0bJblKzsVWrqYaqfNOnHzpgWw4Awc=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/sneat-co/sneat-core-modules v0.0.5 h1:AHTg/hT8uZ1ju/bAFRYR0zMsTXK3hVrNad0P26J3mTk=
@@ -31,6 +35,8 @@ github.com/sneat-co/sneat-core-modules v0.2.3 h1:ct0z+UMOVAYUuacib+iR4496NuUWlQm
 github.com/sneat-co/sneat-core-modules v0.2.3/go.mod h1:T2JwDPF+uLlgGAqzKS1Gktxutjie7ha1lRUSTFMp8xc=
 github.com/sneat-co/sneat-core-modules v0.3.0 h1:GXGDOxKUB19w0lHDZvjnAfFzki6C5Yzr3D85Pcjg/ig=
 github.com/sneat-co/sneat-core-modules v0.3.0/go.mod h1:ePjk71SRLcAWtZOBLz5F0idnAzHrdLFrWxguSCdqJ0M=
+github.com/sneat-co/sneat-core-modules v0.4.1 h1:va5TLpp5b8ytAPnsskd3i3w4n2uLqAzU3DN6Ihln1bA=
+github.com/sneat-co/sneat-core-modules v0.4.1/go.mod h1:ePjk71SRLcAWtZOBLz5F0idnAzHrdLFrWxguSCdqJ0M=
 github.com/sneat-co/sneat-go-core v0.8.2 h1:P+fBfXvs8Q6+0wRnHy69oCuf59ji+rFakjKZDE6ZVqM=
 github.com/sneat-co/sneat-go-core v0.8.2/go.mod h1:7FPOHtwk97vYGDpPa79tA8Hiz+7KwkTnc4xrfbsX6ws=
 github.com/sneat-co/sneat-go-core v0.8.3 h1:PKfJIqfx8hV/dosbsg2fusDCisbCTS3GfLYX40KHTGQ=
