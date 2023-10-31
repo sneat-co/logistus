@@ -9,6 +9,7 @@ import (
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/models4logist"
 	"testing"
+	"time"
 )
 
 func MockTx(t *testing.T) (tx *mocks4dal.MockReadwriteTransaction) {
@@ -26,6 +27,8 @@ func MockTx(t *testing.T) (tx *mocks4dal.MockReadwriteTransaction) {
 				contactDto := record.Data().(*models4contactus.ContactDto)
 				contactDto.Status = "active"
 				contactDto.CountryID = "IE"
+				contactDto.CreatedAt = time.Now()
+				contactDto.CreatedBy = "u1"
 				switch record.Key().ID {
 				case Dispatcher1ContactID:
 					contactDto.Type = "company"
