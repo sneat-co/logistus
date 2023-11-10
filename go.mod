@@ -1,6 +1,6 @@
 module github.com/sneat-co/sneat-mod-logistus
 
-go 1.21.0
+go 1.21.4
 
 require (
 	github.com/dal-go/dalgo v0.12.0
