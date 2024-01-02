@@ -6,10 +6,10 @@ import (
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/sneat-core-modules/contactus/dal4contactus"
 	"github.com/sneat-co/sneat-go-core/facade"
-	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/dto4logist"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/models4logist"
 	"github.com/strongo/slice"
+	"github.com/strongo/strongoapp/with"
 	"github.com/strongo/validation"
 	"strings"
 )
@@ -101,7 +101,7 @@ counterparties:
 			}
 			if orderContact.CountryID == "" {
 				if counterparty.Role == models4logist.CounterpartyRoleShip {
-					orderContact.CountryID = dbmodels.UnknownCountryID
+					orderContact.CountryID = with.UnknownCountryID
 				} else {
 					return nil, validation.NewErrBadRecordFieldValue("contact.Data.CountryID", "only contacts with type=ship can have empty country ID")
 				}

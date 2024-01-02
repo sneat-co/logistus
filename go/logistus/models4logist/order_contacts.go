@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/sneat-core-modules/contactus/briefs4contactus"
-	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/strongo/slice"
+	"github.com/strongo/strongoapp/with"
 	"github.com/strongo/validation"
 	"strings"
 )
@@ -120,7 +120,7 @@ func (v OrderContact) Validate() error {
 	if strings.TrimSpace(v.Title) == "" {
 		return validation.NewErrRecordIsMissingRequiredField("title")
 	}
-	if err := dbmodels.ValidateCountryID("countryID", v.CountryID, true); err != nil {
+	if err := with.ValidateCountryID("countryID", v.CountryID, true); err != nil {
 		return err
 	}
 

@@ -2,9 +2,10 @@ package models4logist
 
 import (
 	"fmt"
-	dbmodels2 "github.com/sneat-co/sneat-go-core/models/dbmodels"
+	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/strongo/random"
 	"github.com/strongo/slice"
+	"github.com/strongo/strongoapp/with"
 	"github.com/strongo/validation"
 	"regexp"
 	"strings"
@@ -14,14 +15,14 @@ const OrdersCollection = "orders"
 
 // OrderDto is a DTO for an order
 type OrderDto struct {
-	dbmodels2.WithModified
-	dbmodels2.WithCountryIDs // Countries related to an order
-	dbmodels2.WithTeamID     // Owner of an order
-	dbmodels2.WithTeamIDs    // Teams that can access an order
-	dbmodels2.WithUserIDs    // Users that can access an order
-	dbmodels2.WithDates      // Dates related to an order
-	dbmodels2.WithKeys       // Keys related to an order
-	OrderBase                // Order fields that are stored in a record and also passed in a ValidatingRequest
+	dbmodels.WithModified
+	dbmodels.WithTeamID  // Owner of an order
+	dbmodels.WithTeamIDs // Teams that can access an order
+	dbmodels.WithUserIDs // Users that can access an order
+	with.CountryIDsField // Countries related to an order
+	with.DatesFields     // Dates related to an order
+	with.KeysField       // Keys related to an order
+	OrderBase            // Order fields that are stored in a record and also passed in a ValidatingRequest
 	WithOrderContacts
 	WithOrderContainers // Shipping containers included to an order
 	WithShippingPoints  // Shipping points included to an order
@@ -51,7 +52,7 @@ func (v *OrderDto) Validate() error {
 	if err := v.WithModified.Validate(); err != nil {
 		return err
 	}
-	if err := v.WithCountryIDs.Validate(); err != nil {
+	if err := v.CountryIDsField.Validate(); err != nil {
 		return err
 	}
 	if err := v.WithTeamID.Validate(); err != nil {
@@ -66,7 +67,7 @@ func (v *OrderDto) Validate() error {
 	if err := v.WithUserIDs.Validate(); err != nil {
 		return err
 	}
-	if err := v.WithDates.Validate(); err != nil {
+	if err := v.DatesFields.Validate(); err != nil {
 		return err
 	}
 	if err := v.WithSegments.Validate(); err != nil {
@@ -166,10 +167,10 @@ func (v *OrderDto) UpdateDates() {
 
 func (v *OrderDto) updateDatesFromShippingPoint(p *OrderShippingPoint) {
 	if p.ScheduledStartDate != "" && slice.Index(v.Dates, p.ScheduledStartDate) < 0 {
-		v.WithDates.AddDate(p.ScheduledStartDate)
+		v.DatesFields.AddDate(p.ScheduledStartDate)
 	}
 	if p.ScheduledEndDate != "" && slice.Index(v.Dates, p.ScheduledEndDate) < 0 {
-		v.WithDates.AddDate(p.ScheduledEndDate)
+		v.DatesFields.AddDate(p.ScheduledEndDate)
 	}
 }
 

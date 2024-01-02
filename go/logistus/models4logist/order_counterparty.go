@@ -3,8 +3,8 @@ package models4logist
 import (
 	"fmt"
 	"github.com/sneat-co/sneat-core-modules/contactus/briefs4contactus"
-	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/strongo/slice"
+	"github.com/strongo/strongoapp/with"
 	"github.com/strongo/validation"
 	"strings"
 )
@@ -142,7 +142,7 @@ func (v OrderCounterparty) Validate() error {
 		return err
 	}
 	isCountryRequired := v.Role != CounterpartyRoleShip
-	if err := dbmodels.ValidateCountryID("countryID", v.CountryID, isCountryRequired); err != nil {
+	if err := with.ValidateCountryID("countryID", v.CountryID, isCountryRequired); err != nil {
 		return err
 	}
 	if strings.TrimSpace(v.Title) == "" {

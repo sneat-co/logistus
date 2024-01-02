@@ -89,16 +89,16 @@ var RunOrderWorker = func(ctx context.Context, user facade.User, request dto4log
 		if err := order.Dto.Validate(); err != nil {
 			return fmt.Errorf("order is not valid before preparing updates for DB (ID=%s): %w", order.ID, err)
 		}
-		if err := order.Dto.WithKeys.Validate(); err != nil {
+		if err := order.Dto.KeysField.Validate(); err != nil {
 			return err
 		}
-		orderUpdates = append(orderUpdates, order.Dto.WithKeys.Updates()...)
+		orderUpdates = append(orderUpdates, order.Dto.KeysField.UpdatesWhenKeysChanged()...)
 
 		order.Dto.UpdateDates()
-		if err := order.Dto.WithDates.Validate(); err != nil {
+		if err := order.Dto.DatesFields.Validate(); err != nil {
 			return err
 		}
-		orderUpdates = append(orderUpdates, order.Dto.WithDates.Updates()...)
+		orderUpdates = append(orderUpdates, order.Dto.DatesFields.UpdatesWhenDatesChanged()...)
 
 		order.Dto.WithModified.MarkAsUpdated(params.TeamWorkerParams.UserID)
 		if err := order.Dto.Validate(); err != nil {
@@ -106,7 +106,7 @@ var RunOrderWorker = func(ctx context.Context, user facade.User, request dto4log
 				"order is not valid before pushing updates to DB (ID=%s): %w",
 				order.ID, err)
 		}
-		orderUpdates = append(orderUpdates, order.Dto.WithUpdated.GetUpdates()...)
+		orderUpdates = append(orderUpdates, order.Dto.UpdatedFields.UpdatesWhenUpdatedFieldsChanged()...)
 		if err := tx.Update(ctx, order.Key, orderUpdates); err != nil {
 			return fmt.Errorf("failed to update order record: %w", err)
 		}

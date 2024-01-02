@@ -3,8 +3,8 @@ package models4logist
 import (
 	"errors"
 	"fmt"
-	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/strongo/slice"
+	"github.com/strongo/strongoapp/with"
 	"github.com/strongo/validation"
 	"strings"
 )
@@ -27,7 +27,7 @@ type OrderBase struct {
 
 	WithCounterparties
 
-	dbmodels.WithFlags
+	with.FlagsField
 }
 
 type OrderStatus string
@@ -91,7 +91,7 @@ func (v OrderBase) Validate() error {
 	if err := v.validateCounterparties(); err != nil {
 		return err
 	}
-	if err := v.WithFlags.Validate(); err != nil {
+	if err := v.FlagsField.Validate(); err != nil {
 		return err
 	}
 	return nil
