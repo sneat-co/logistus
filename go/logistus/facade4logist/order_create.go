@@ -11,6 +11,7 @@ import (
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/dto4logist"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/models4logist"
 	"github.com/strongo/slice"
+	"github.com/strongo/strongoapp/with"
 	"strconv"
 	"time"
 )
@@ -107,11 +108,15 @@ func fillOrderDtoFromRequest(orderDto *models4logist.OrderDto, request dto4logis
 		By: userID,
 		At: time.Now(),
 	}
-	orderDto.WithCreated = dbmodels2.WithCreated{
-		CreatedAt: modified.At,
-		CreatedBy: modified.By,
+	orderDto.CreatedFields = with.CreatedFields{
+		CreatedAtField: with.CreatedAtField{
+			CreatedAt: modified.At,
+		},
+		CreatedByField: with.CreatedByField{
+			CreatedBy: modified.By,
+		},
 	}
-	orderDto.WithUpdated = dbmodels2.WithUpdated{
+	orderDto.UpdatedFields = with.UpdatedFields{
 		UpdatedAt: modified.At,
 		UpdatedBy: modified.By,
 	}

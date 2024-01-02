@@ -5,13 +5,13 @@ import (
 	"github.com/sneat-co/sneat-core-modules/contactus/dto4contactus"
 	"github.com/sneat-co/sneat-core-modules/teamus/dto4teamus"
 	"github.com/sneat-co/sneat-go-core/facade"
-	"github.com/sneat-co/sneat-go-core/models/dbmodels"
+	"github.com/strongo/strongoapp/with"
 )
 
 // CreateCounterpartyRequest defines a request to create a new counterparty
 type CreateCounterpartyRequest struct {
 	dto4teamus.TeamRequest
-	dbmodels.WithRoles
+	with.RolesField
 	Company dto4contactus.CreateCompanyRequest `json:"company"`
 }
 
@@ -23,7 +23,7 @@ func (v CreateCounterpartyRequest) Validate() error {
 	if err := v.Company.Validate(); err != nil {
 		return err
 	}
-	if err := v.WithRoles.Validate(); err != nil {
+	if err := v.RolesField.Validate(); err != nil {
 		return fmt.Errorf("%w: %v", facade.ErrBadRequest, err.Error())
 	}
 	return nil

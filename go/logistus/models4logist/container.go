@@ -3,20 +3,20 @@ package models4logist
 import (
 	"fmt"
 	"github.com/dal-go/dalgo/dal"
-	dbmodels2 "github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/sneat-co/sneat-go-core/validate"
 	"github.com/strongo/random"
 	"github.com/strongo/slice"
+	"github.com/strongo/strongoapp/with"
 	"github.com/strongo/validation"
 	"strings"
 )
 
 // OrderContainerBase is a base type for OrderContainer
 type OrderContainerBase struct {
-	Type                ContainerType `json:"type" firestore:"type"`
-	Number              string        `json:"number,omitempty" firestore:"number,omitempty"`
-	dbmodels2.WithFlags               // For examples to flag `fragile`, `dangerous` etc.
-	dbmodels2.WithTags
+	Type   ContainerType `json:"type" firestore:"type"`
+	Number string        `json:"number,omitempty" firestore:"number,omitempty"`
+	with.FlagsField
+	with.TagsField
 	Instructions string `json:"instructions,omitempty" firestore:"instructions,omitempty"`
 	//TotalLoad   *FreightLoad `json:"totalLoad,omitempty" firestore:"totalLoad,omitempty"`
 	//TotalUnload *FreightLoad `json:"totalLoad,omitempty" firestore:"totalLoad,omitempty"`
@@ -47,10 +47,10 @@ func (v OrderContainerBase) Validate() error {
 	//if err := v.FreightLoad.Validate(); err != nil {
 	//	return err // don't wrap the error here
 	//}
-	if err := v.WithFlags.Validate(); err != nil {
+	if err := v.FlagsField.Validate(); err != nil {
 		return err
 	}
-	if err := v.WithTags.Validate(); err != nil {
+	if err := v.TagsField.Validate(); err != nil {
 		return err
 	}
 	return nil

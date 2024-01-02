@@ -5,6 +5,7 @@ import (
 	dbmodels2 "github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/sneat-co/sneat-mod-logistus/go/logistus/models4logist"
 	"github.com/stretchr/testify/assert"
+	"github.com/strongo/strongoapp/with"
 	"testing"
 	"time"
 )
@@ -402,11 +403,15 @@ func ValidEmptyOrder(t *testing.T) (order *models4logist.OrderDto) {
 
 	order = &models4logist.OrderDto{
 		WithModified: dbmodels2.WithModified{
-			WithCreated: dbmodels2.WithCreated{
-				CreatedAt: modified.At,
-				CreatedBy: modified.By,
+			CreatedFields: with.CreatedFields{
+				CreatedAtField: with.CreatedAtField{
+					CreatedAt: modified.At,
+				},
+				CreatedByField: with.CreatedByField{
+					CreatedBy: modified.By,
+				},
 			},
-			WithUpdated: dbmodels2.WithUpdated{
+			UpdatedFields: with.UpdatedFields{
 				UpdatedAt: modified.At,
 				UpdatedBy: modified.By,
 			},
