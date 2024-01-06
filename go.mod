@@ -6,11 +6,12 @@ require (
 	github.com/dal-go/dalgo v0.12.0
 	github.com/dal-go/mocks4dalgo v0.1.17
 	github.com/golang/mock v1.6.0
-	github.com/sneat-co/sneat-core-modules v0.12.0
-	github.com/sneat-co/sneat-go-core v0.21.0
+	github.com/sneat-co/sneat-core-modules v0.12.4
+	github.com/sneat-co/sneat-go-core v0.23.0
 	github.com/stretchr/testify v1.8.4
 	github.com/strongo/random v0.0.1
 	github.com/strongo/slice v0.1.4
+	github.com/strongo/strongoapp v0.17.0
 	github.com/strongo/validation v0.0.6
 )
 
@@ -23,6 +24,5 @@ require (
 	github.com/gosimple/unidecode v1.0.1 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/strongo/decimal v0.0.1 // indirect
-	github.com/strongo/strongoapp v0.15.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
