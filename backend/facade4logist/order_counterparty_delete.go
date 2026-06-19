@@ -1,51 +1,50 @@
 package facade4logist
 
 import (
-	"context"
 	"fmt"
+	"strings"
+
 	"github.com/dal-go/dalgo/dal"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
-	"github.com/sneat-co/sneat-go-core"
+	core "github.com/sneat-co/sneat-go-core"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/slice"
-	"strings"
 )
 
 // DeleteOrderCounterparty deletes counterparty from an order
 func DeleteOrderCounterparty(
-	ctx context.Context,
-	userContext facade.User,
+	ctx facade.ContextWithUser,
 	request dto4logist.DeleteOrderCounterpartyRequest,
 ) (err error) {
-	err = RunOrderWorker(ctx, userContext, request.OrderRequest,
-		func(ctx context.Context, tx dal.ReadwriteTransaction, params *OrderWorkerParams) (err error) {
+	err = RunOrderWorker(ctx, request.OrderRequest,
+		func(_ facade.ContextWithUser, tx dal.ReadwriteTransaction, params *OrderWorkerParams) (err error) {
 			return deleteOrderCounterpartyTxWorker(params, request)
 		},
 	)
 	return err
 }
 
-func deleteCounterpartyAndChildren(params *OrderWorkerParams, role models4logist.CounterpartyRole, contactID string) {
-	if err := models4logist.ValidateOrderCounterpartyRoles("role", role); err != nil {
+func deleteCounterpartyAndChildren(params *OrderWorkerParams, role dbo4logist.CounterpartyRole, contactID string) {
+	if err := dbo4logist.ValidateOrderCounterpartyRoles("role", role); err != nil {
 		panic(fmt.Errorf("invalid role: %w", err))
 	}
 	if strings.TrimSpace(contactID) == "" {
 		panic("contactID is empty")
 	}
 	order := params.Order.Dto
-	counterparties := make([]*models4logist.OrderCounterparty, 0, len(order.Counterparties))
+	counterparties := make([]*dbo4logist.OrderCounterparty, 0, len(order.Counterparties))
 	for _, cp := range order.Counterparties {
 		if cp.ContactID == contactID && cp.Role == role {
 			params.Changed.Counterparties = true
-			remainingSPs, _ := core.Filter(order.ShippingPoints, func(sp *models4logist.OrderShippingPoint) bool {
+			remainingSPs, _ := core.Filter(order.ShippingPoints, func(sp *dbo4logist.OrderShippingPoint) bool {
 				return sp.Counterparty.ContactID != contactID
 			})
 			if len(remainingSPs) != len(order.ShippingPoints) {
 				order.ShippingPoints = remainingSPs
 				params.Changed.ShippingPoints = true
 			}
-			order.ContainerPoints, _ = core.Filter(order.ContainerPoints, func(cp *models4logist.ContainerPoint) bool {
+			order.ContainerPoints, _ = core.Filter(order.ContainerPoints, func(cp *dbo4logist.ContainerPoint) bool {
 				for _, sp := range remainingSPs {
 					if sp.ID == cp.ShippingPointID {
 						return true
@@ -56,7 +55,7 @@ func deleteCounterpartyAndChildren(params *OrderWorkerParams, role models4logist
 			})
 			continue
 		}
-		_, c := order.WithOrderContacts.GetContactByID(cp.ContactID)
+		_, c := order.GetContactByID(cp.ContactID)
 		if cp.Parent != nil && cp.Parent.ContactID == c.ParentID && cp.Parent.Role == role {
 			params.Changed.Counterparties = true
 			continue
@@ -68,9 +67,9 @@ func deleteCounterpartyAndChildren(params *OrderWorkerParams, role models4logist
 }
 
 func RemoveUnusedContacts(params *OrderWorkerParams) {
-	contacts := make([]*models4logist.OrderContact, 0, len(params.Order.Dto.Contacts))
+	contacts := make([]*dbo4logist.OrderContact, 0, len(params.Order.Dto.Contacts))
 	for _, contact := range params.Order.Dto.Contacts {
-		i, _ := params.Order.Dto.WithCounterparties.GetCounterpartyByContactID(contact.ID)
+		i, _ := params.Order.Dto.GetCounterpartyByContactID(contact.ID)
 		if i < 0 {
 			params.Changed.Contacts = true
 			continue
@@ -89,10 +88,10 @@ func deleteOrderCounterpartyTxWorker(
 
 	deletedShippingPointIDs := make([]string, 0, len(order.Dto.ShippingPoints))
 	{ // Delete relevant shipping points
-		shippingPoints := make([]*models4logist.OrderShippingPoint, 0, len(order.Dto.ShippingPoints))
+		shippingPoints := make([]*dbo4logist.OrderShippingPoint, 0, len(order.Dto.ShippingPoints))
 		for _, sp := range order.Dto.ShippingPoints {
-			if request.Role == models4logist.CounterpartyRoleDispatchPoint && sp.Location.ContactID == request.ContactID ||
-				request.Role == models4logist.CounterpartyRoleDispatcher && sp.Counterparty.ContactID == request.ContactID {
+			if request.Role == dbo4logist.CounterpartyRoleDispatchPoint && sp.Location.ContactID == request.ContactID ||
+				request.Role == dbo4logist.CounterpartyRoleDispatcher && sp.Counterparty.ContactID == request.ContactID {
 				deletedShippingPointIDs = append(deletedShippingPointIDs, sp.ID)
 				continue
 			}
@@ -105,7 +104,7 @@ func deleteOrderCounterpartyTxWorker(
 	}
 
 	{ // Delete relevant container points
-		containerPoints := make([]*models4logist.ContainerPoint, 0, len(order.Dto.ContainerPoints))
+		containerPoints := make([]*dbo4logist.ContainerPoint, 0, len(order.Dto.ContainerPoints))
 		for _, cp := range order.Dto.ContainerPoints {
 			if slice.Index(deletedShippingPointIDs, cp.ShippingPointID) >= 0 {
 				continue
@@ -119,9 +118,9 @@ func deleteOrderCounterpartyTxWorker(
 	}
 
 	{ // Delete relevant segments
-		segments := make([]*models4logist.ContainerSegment, 0, len(order.Dto.Segments))
+		segments := make([]*dbo4logist.ContainerSegment, 0, len(order.Dto.Segments))
 		for _, segment := range order.Dto.Segments {
-			if request.Role == models4logist.CounterpartyRoleTrucker &&
+			if request.Role == dbo4logist.CounterpartyRoleTrucker &&
 				segment.ByContactID == request.ContactID ||
 				slice.Index(deletedShippingPointIDs, segment.From.ShippingPointID) >= 0 ||
 				slice.Index(deletedShippingPointIDs, segment.To.ShippingPointID) >= 0 {
@@ -136,8 +135,8 @@ func deleteOrderCounterpartyTxWorker(
 	}
 
 	//{ // Clear truckers
-	//	for _, counterparty := range order.Data.Counterparties {
-	//		if counterparty.Role == models4logist.CounterpartyRoleTrucker {
+	//	for _, counterparty := range order.Data.Contacts {
+	//		if counterparty.Role == dbo4logist.CounterpartyRoleTrucker {
 	//			hasSegments := false
 	//			for _, segment := range order.Data.Segments {
 	//				if segment.By != nil && segment.By.ContactID == counterparty.ContactID {

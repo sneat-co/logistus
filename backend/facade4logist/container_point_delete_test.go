@@ -2,11 +2,12 @@ package facade4logist
 
 import (
 	"context"
+	"testing"
+
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
 	"github.com/sneat-co/logistus/backend/mocks4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
 	"github.com/stretchr/testify/assert"
-	"testing"
 )
 
 func TestDeleteContainerPoints(t *testing.T) {
@@ -43,7 +44,7 @@ func TestDeleteContainerPoints(t *testing.T) {
 					ShippingPointIDs: []string{mocks4logist.ShippingPoint1WithSingleContainerID},
 				},
 				params: OrderWorkerParams{
-					Order: models4logist.NewOrderWithData("team1", "order1",
+					Order: dbo4logist.NewOrderWithData("space1", "order1",
 						mocks4logist.ValidOrderDto1(t)),
 				},
 			},
@@ -66,7 +67,7 @@ func TestDeleteContainerPoints(t *testing.T) {
 					ShippingPointIDs: []string{mocks4logist.ShippingPoint2With2ContainersID},
 				},
 				params: OrderWorkerParams{
-					Order: models4logist.NewOrderWithData("team1", "order1",
+					Order: dbo4logist.NewOrderWithData("space1", "order1",
 						mocks4logist.ValidOrderDto1(t)),
 				},
 			},

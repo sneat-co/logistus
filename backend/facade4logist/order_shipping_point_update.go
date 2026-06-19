@@ -2,6 +2,7 @@ package facade4logist
 
 import (
 	"context"
+
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/logistus/backend/dto4logist"
 	"github.com/sneat-co/sneat-go-core/facade"
@@ -9,10 +10,11 @@ import (
 )
 
 // UpdateShippingPoint updates shipping point in an order
-func UpdateShippingPoint(ctx context.Context, user facade.User, request dto4logist.UpdateShippingPointRequest) error {
-	return RunOrderWorker(ctx, user, request.OrderRequest, func(ctx context.Context, tx dal.ReadwriteTransaction, params *OrderWorkerParams) error {
-		return txUpdateShippingPoint(ctx, tx, params, request)
-	})
+func UpdateShippingPoint(ctx facade.ContextWithUser, request dto4logist.UpdateShippingPointRequest) error {
+	return RunOrderWorker(ctx, request.OrderRequest,
+		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *OrderWorkerParams) error {
+			return txUpdateShippingPoint(ctx, tx, params, request)
+		})
 }
 
 func txUpdateShippingPoint(_ context.Context, _ dal.ReadwriteTransaction, params *OrderWorkerParams, request dto4logist.UpdateShippingPointRequest) error {

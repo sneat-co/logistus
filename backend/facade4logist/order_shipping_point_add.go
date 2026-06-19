@@ -2,11 +2,14 @@ package facade4logist
 
 import (
 	"context"
+	"errors"
 	"fmt"
+
 	"github.com/dal-go/dalgo/dal"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
 	"github.com/sneat-co/sneat-core-modules/contactus/dal4contactus"
+	"github.com/sneat-co/sneat-core-modules/linkage/dbo4linkage"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/slice"
 	"github.com/strongo/validation"
@@ -14,18 +17,18 @@ import (
 
 // AddOrderShippingPoint adds shipping point to an order
 func AddOrderShippingPoint(
-	ctx context.Context,
-	user facade.User,
+	ctx facade.ContextWithUser,
 	request dto4logist.AddOrderShippingPointRequest,
 ) (
 	response dto4logist.OrderResponse,
 	err error,
 ) {
-	err = RunOrderWorker(ctx, user, request.OrderRequest, func(ctx context.Context, tx dal.ReadwriteTransaction, params *OrderWorkerParams) (err error) {
-		_, err = addOrderShippingPointTx(ctx, tx, request, params)
-		response.OrderDto = params.Order.Dto
-		return
-	})
+	err = RunOrderWorker(ctx, request.OrderRequest,
+		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *OrderWorkerParams) (err error) {
+			_, err = addOrderShippingPointTx(ctx, tx, request, params)
+			response.OrderDto = params.Order.Dto
+			return
+		})
 	return response, err
 }
 
@@ -35,7 +38,7 @@ func addOrderShippingPointTx(
 	request dto4logist.AddOrderShippingPointRequest,
 	params *OrderWorkerParams,
 ) (
-	shippingPoint *models4logist.OrderShippingPoint,
+	shippingPoint *dbo4logist.OrderShippingPoint,
 	err error,
 ) {
 	orderDto := params.Order.Dto
@@ -43,12 +46,13 @@ func addOrderShippingPointTx(
 		return nil, fmt.Errorf("order record is not valid after loading from DB: %w", err)
 	}
 
-	locationContact := dal4contactus.NewContactEntry(request.TeamID, request.LocationContactID)
+	locationContact := dal4contactus.NewContactEntry(request.SpaceID, request.LocationContactID)
 	if err := tx.Get(ctx, locationContact.Record); err != nil {
 		return nil, fmt.Errorf("failed to get locationContact referenced by shipping point: %w", err)
 	}
+	dbo4linkage.UpdateRelatedIDs(params.SpaceWorkerParams.Space.ID, &locationContact.Data.WithRelated, &locationContact.Data.WithRelatedIDs)
 	if err := locationContact.Data.Validate(); err != nil {
-		return nil, fmt.Errorf("locationContact record referenced by request.LocationContactID is not valid (ID=%s): %w", locationContact.ID, err)
+		return nil, fmt.Errorf("locationContact record referenced by request.LocationContactID is not valid (ContactID=%s): %w", locationContact.ID, err)
 	}
 	if locationContact.Data.Type != "location" {
 		return nil, fmt.Errorf("locationContact referenced by shipping point is not a location: %w", err)
@@ -56,14 +60,15 @@ func addOrderShippingPointTx(
 	if locationContact.Data.ParentID == "" {
 		return nil, validation.NewErrBadRecordFieldValue("parentContactID", "locationContact referenced by shipping point has no parent contact ContactID")
 	}
-	counterpartyContact := dal4contactus.NewContactEntry(request.TeamID, locationContact.Data.ParentID)
+	counterpartyContact := dal4contactus.NewContactEntry(request.SpaceID, locationContact.Data.ParentID)
 	if err := tx.Get(ctx, counterpartyContact.Record); err != nil {
 		return nil, fmt.Errorf("failed to get counterpartyContact referenced by location point: %w", err)
 		//} else if !counterpartyContact.Record.Exists() {
 		//	return nil, fmt.Errorf("counterpartyContact referenced by location point does not exist (id=%v): %w", locationContact.Data.ParentID, err)
 	}
+	dbo4linkage.UpdateRelatedIDs(params.SpaceWorkerParams.Space.ID, &counterpartyContact.Data.WithRelated, &counterpartyContact.Data.WithRelatedIDs)
 	if err := counterpartyContact.Data.Validate(); err != nil {
-		return nil, fmt.Errorf("counterpartyContact record referenced by location contact and loaded from DB is not valid (ID=%s): %w", counterpartyContact.ID, err)
+		return nil, fmt.Errorf("counterpartyContact record referenced by location contact and loaded from DB is not valid (ContactID=%s): %w", counterpartyContact.ID, err)
 	}
 
 	for _, container := range request.Containers {
@@ -73,20 +78,20 @@ func addOrderShippingPointTx(
 			}
 		}
 	}
-	shippingPoint = &models4logist.OrderShippingPoint{
+	shippingPoint = &dbo4logist.OrderShippingPoint{
 		ID: orderDto.NewOrderShippingPointID(),
-		ShippingPointBase: models4logist.ShippingPointBase{
+		ShippingPointBase: dbo4logist.ShippingPointBase{
 			Status: "pending",
-			FreightPoint: models4logist.FreightPoint{
+			FreightPoint: dbo4logist.FreightPoint{
 				Tasks: request.Tasks,
 			},
 		},
-		Location: &models4logist.ShippingPointLocation{
+		Location: &dbo4logist.ShippingPointLocation{
 			ContactID: request.LocationContactID,
 			Title:     locationContact.Data.Title,
 			Address:   locationContact.Data.Address,
 		},
-		Counterparty: models4logist.ShippingPointCounterparty{
+		Counterparty: dbo4logist.ShippingPointCounterparty{
 			ContactID: counterpartyContact.ID,
 			Title:     counterpartyContact.Data.Title,
 		},
@@ -95,29 +100,29 @@ func addOrderShippingPointTx(
 	params.Changed.ShippingPoints = true
 
 	for _, task := range request.Tasks {
-		var counterpartyRole, locationRole models4logist.CounterpartyRole
+		var counterpartyRole, locationRole dbo4logist.CounterpartyRole
 		switch task {
-		case models4logist.ShippingPointTaskLoad:
-			counterpartyRole = models4logist.CounterpartyRoleDispatcher
-			locationRole = models4logist.CounterpartyRoleDispatchPoint
-		case models4logist.ShippingPointTaskUnload:
-			counterpartyRole = models4logist.CounterpartyRoleReceiver
-			locationRole = models4logist.CounterpartyRoleReceivePoint
+		case dbo4logist.ShippingPointTaskLoad:
+			counterpartyRole = dbo4logist.CounterpartyRoleDispatcher
+			locationRole = dbo4logist.CounterpartyRoleDispatchPoint
+		case dbo4logist.ShippingPointTaskUnload:
+			counterpartyRole = dbo4logist.CounterpartyRoleReceiver
+			locationRole = dbo4logist.CounterpartyRoleReceivePoint
 		}
 		if _, locationCounterparty := orderDto.GetCounterpartyByRoleAndContactID(locationRole, locationContact.ID); locationCounterparty == nil {
-			locationCounterparty = &models4logist.OrderCounterparty{
+			locationCounterparty = &dbo4logist.OrderCounterparty{
 				Role:      locationRole,
 				ContactID: locationContact.ID,
 				Title:     locationContact.Data.Title,
 				CountryID: locationContact.Data.CountryID,
-				Parent: &models4logist.CounterpartyParent{
+				Parent: &dbo4logist.CounterpartyParent{
 					ContactID: counterpartyContact.ID,
 					Role:      counterpartyRole,
 				},
 			}
 			_, locationOrderContact := orderDto.GetContactByID(locationContact.ID)
 			if locationOrderContact == nil {
-				locationOrderContact = &models4logist.OrderContact{
+				locationOrderContact = &dbo4logist.OrderContact{
 					ID:        locationContact.ID,
 					Type:      locationContact.Data.Type,
 					ParentID:  locationContact.Data.ParentID,
@@ -134,7 +139,7 @@ func addOrderShippingPointTx(
 			params.Changed.Counterparties = true
 		}
 		if _, counterparty := orderDto.GetCounterpartyByRoleAndContactID(counterpartyRole, counterpartyContact.ID); counterparty == nil {
-			counterparty = &models4logist.OrderCounterparty{
+			counterparty = &dbo4logist.OrderCounterparty{
 				Role:      counterpartyRole,
 				ContactID: counterpartyContact.ID,
 				Title:     counterpartyContact.Data.Title,
@@ -142,7 +147,7 @@ func addOrderShippingPointTx(
 			}
 			_, counterpartyOrderContact := orderDto.GetContactByID(counterpartyContact.ID)
 			if counterpartyOrderContact == nil {
-				counterpartyOrderContact = &models4logist.OrderContact{
+				counterpartyOrderContact = &dbo4logist.OrderContact{
 					ID:        counterpartyContact.ID,
 					Type:      counterpartyContact.Data.Type,
 					ParentID:  counterpartyContact.Data.ParentID,
@@ -161,12 +166,12 @@ func addOrderShippingPointTx(
 	}
 
 	for _, container := range request.Containers {
-		_, container := orderDto.GetContainerByID(container.ID)
-		if container == nil {
-			return nil, fmt.Errorf("container with ContactID=[%s] not found", container.ID)
+		_, orderContainer := orderDto.GetContainerByID(container.ID)
+		if orderContainer == nil {
+			return nil, errors.New("orderContainer not found by ID=" + container.ID)
 		}
-		containerPoint := &models4logist.ContainerPoint{
-			ContainerID:       container.ID,
+		containerPoint := &dbo4logist.ContainerPoint{
+			ContainerID:       orderContainer.ID,
 			ShippingPointID:   shippingPoint.ID,
 			ShippingPointBase: shippingPoint.ShippingPointBase,
 		}

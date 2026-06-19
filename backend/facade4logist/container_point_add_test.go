@@ -1,11 +1,12 @@
 package facade4logist
 
 import (
+	"testing"
+
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
 	"github.com/sneat-co/logistus/backend/mocks4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
 	"github.com/stretchr/testify/assert"
-	"testing"
 )
 
 func Test_txAddContainerPoints(t *testing.T) {
@@ -38,14 +39,14 @@ func Test_txAddContainerPoints(t *testing.T) {
 			name: "adds_single_container_point_with_single_task",
 			args: args{
 				request: dto4logist.AddContainerPointsRequest{
-					OrderRequest: dto4logist.NewOrderRequest("team1", "order1"),
-					ContainerPoints: []models4logist.ContainerPoint{
+					OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+					ContainerPoints: []dbo4logist.ContainerPoint{
 						{
 							ContainerID:     mocks4logist.Container1ID,
 							ShippingPointID: mocks4logist.ShippingPoint1WithSingleContainerID,
-							ShippingPointBase: models4logist.ShippingPointBase{
+							ShippingPointBase: dbo4logist.ShippingPointBase{
 								Status: "pending",
-								FreightPoint: models4logist.FreightPoint{
+								FreightPoint: dbo4logist.FreightPoint{
 									Tasks: []string{"load"},
 								},
 							},
@@ -53,7 +54,7 @@ func Test_txAddContainerPoints(t *testing.T) {
 					},
 				},
 				params: &OrderWorkerParams{
-					Order: models4logist.NewOrderWithData("team1", "order1", mocks4logist.ValidOrderDto1(t)),
+					Order: dbo4logist.NewOrderWithData("space1", "order1", mocks4logist.ValidOrderDto1(t)),
 				},
 			},
 			preAssert: func(t *testing.T, args args) {

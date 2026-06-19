@@ -1,21 +1,22 @@
 package facade4logist
 
 import (
-	"context"
 	"fmt"
+
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/logistus/backend/dto4logist"
 	"github.com/sneat-co/sneat-go-core/facade"
 )
 
 // DeleteSegments deletes segments from an order
-func DeleteSegments(ctx context.Context, user facade.User, request dto4logist.DeleteSegmentsRequest) error {
+func DeleteSegments(ctx facade.ContextWithUser, request dto4logist.DeleteSegmentsRequest) error {
 	if err := request.Validate(); err != nil {
 		return err
 	}
-	return RunOrderWorker(ctx, user, request.OrderRequest, func(ctx context.Context, tx dal.ReadwriteTransaction, params *OrderWorkerParams) error {
-		return deleteSegments(params, request)
-	})
+	return RunOrderWorker(ctx, request.OrderRequest,
+		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *OrderWorkerParams) error {
+			return deleteSegments(params, request)
+		})
 }
 
 func deleteSegments(params *OrderWorkerParams, request dto4logist.DeleteSegmentsRequest) error {

@@ -2,29 +2,33 @@ package mocks4logist
 
 import (
 	"context"
-	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/mocks4dalgo/mocks4dal"
-	"github.com/golang/mock/gomock"
-	"github.com/sneat-co/logistus/backend/models4logist"
-	"github.com/sneat-co/sneat-core-modules/contactus/models4contactus"
-	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"testing"
 	"time"
+
+	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/dalgo/mocks/mock_dal"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
+	"github.com/sneat-co/sneat-core-modules/contactus/dbo4contactus"
+	"github.com/sneat-co/sneat-core-modules/linkage/dbo4linkage"
+	"github.com/sneat-co/sneat-go-core/coretypes"
+	"github.com/sneat-co/sneat-go-core/models/dbmodels"
+	"go.uber.org/mock/gomock"
 )
 
-func MockTx(t *testing.T) (tx *mocks4dal.MockReadwriteTransaction) {
+func MockTx(t *testing.T) (tx *mock_dal.MockReadwriteTransaction) {
 	mockCtrl := gomock.NewController(t)
-	tx = mocks4dal.NewMockReadwriteTransaction(mockCtrl)
+	tx = mock_dal.NewMockReadwriteTransaction(mockCtrl)
 	tx.EXPECT().
 		Get(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(ctx context.Context, record dal.Record) error {
 			record.SetError(nil)
+			var spaceID coretypes.SpaceID
 			switch record.Key().Collection() {
-			case models4logist.OrdersCollection:
-				orderDto := record.Data().(*models4logist.OrderDto)
+			case dbo4logist.OrdersCollection:
+				orderDto := record.Data().(*dbo4logist.OrderDbo)
 				orderDto.Status = "active"
-			case models4contactus.TeamContactsCollection:
-				contactDto := record.Data().(*models4contactus.ContactDto)
+			case dbo4contactus.SpaceContactsCollection:
+				contactDto := record.Data().(*dbo4contactus.ContactDbo)
 				contactDto.Status = "active"
 				contactDto.CountryID = "IE"
 				contactDto.CreatedAt = time.Now()
@@ -96,6 +100,7 @@ func MockTx(t *testing.T) (tx *mocks4dal.MockReadwriteTransaction) {
 				default:
 					return dal.ErrRecordNotFound
 				}
+				dbo4linkage.UpdateRelatedIDs(spaceID, &contactDto.WithRelated, &contactDto.WithRelatedIDs)
 			default:
 				t.Fatalf("Unexpected collection: %v", record.Key())
 			}

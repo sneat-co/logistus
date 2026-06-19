@@ -2,22 +2,23 @@ package dto4logist
 
 import (
 	"fmt"
+
 	"github.com/sneat-co/sneat-core-modules/contactus/dto4contactus"
-	"github.com/sneat-co/sneat-core-modules/teamus/dto4teamus"
+	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/strongoapp/with"
 )
 
 // CreateCounterpartyRequest defines a request to create a new counterparty
 type CreateCounterpartyRequest struct {
-	dto4teamus.TeamRequest
+	dto4spaceus.SpaceRequest
 	with.RolesField
 	Company dto4contactus.CreateCompanyRequest `json:"company"`
 }
 
 // Validate returns error if request is invalid
 func (v CreateCounterpartyRequest) Validate() error {
-	if err := v.TeamRequest.Validate(); err != nil {
+	if err := v.SpaceRequest.Validate(); err != nil {
 		return err
 	}
 	if err := v.Company.Validate(); err != nil {

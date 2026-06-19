@@ -1,12 +1,14 @@
 package facade4logist
 
 import (
-	"github.com/sneat-co/logistus/backend/dto4logist"
-	"github.com/sneat-co/logistus/backend/mocks4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
-	"github.com/stretchr/testify/assert"
 	"strings"
 	"testing"
+
+	"github.com/sneat-co/logistus/backend/dbo4logist"
+	"github.com/sneat-co/logistus/backend/dto4logist"
+	"github.com/sneat-co/logistus/backend/mocks4logist"
+	"github.com/sneat-co/sneat-go-core/facade"
+	"github.com/stretchr/testify/assert"
 )
 
 func Test_addContainersTx(t *testing.T) {
@@ -36,28 +38,28 @@ func Test_addContainersTx(t *testing.T) {
 			name: "single_container_with_2_points",
 			args: args{
 				params: &OrderWorkerParams{
-					Order: models4logist.NewOrderWithData("team1", "order1", mocks4logist.ValidOrderDto1(t)),
+					Order: dbo4logist.NewOrderWithData("space1", "order1", mocks4logist.ValidOrderDto1(t)),
 				},
 				request: dto4logist.AddContainersRequest{
-					OrderRequest: dto4logist.NewOrderRequest("team1", "order1"),
+					OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
 					Containers: []dto4logist.NewContainer{
 						{
-							OrderContainerBase: models4logist.OrderContainerBase{
+							OrderContainerBase: dbo4logist.OrderContainerBase{
 								Type:   "20ft",
 								Number: "C111",
 							},
 							Points: []dto4logist.PointOfNewContainer{
 								{
 									ShippingPointID: mocks4logist.ShippingPoint1WithSingleContainerID,
-									Tasks: []models4logist.ShippingPointTask{
-										models4logist.ShippingPointTaskLoad,
+									Tasks: []dbo4logist.ShippingPointTask{
+										dbo4logist.ShippingPointTaskLoad,
 									},
 								},
 								{
 									ShippingPointID: mocks4logist.ShippingPoint1WithSingleContainerID,
-									Tasks: []models4logist.ShippingPointTask{
-										models4logist.ShippingPointTaskLoad,
-										models4logist.ShippingPointTaskUnload,
+									Tasks: []dbo4logist.ShippingPointTask{
+										dbo4logist.ShippingPointTaskLoad,
+										dbo4logist.ShippingPointTaskUnload,
 									},
 								},
 							},
@@ -84,4 +86,19 @@ func Test_addContainersTx(t *testing.T) {
 			tt.postAssert(t, tt.args, err, "")
 		})
 	}
+}
+
+func TestAddContainers(t *testing.T) {
+	origRunOrderWorker := RunOrderWorker
+	defer func() { RunOrderWorker = origRunOrderWorker }()
+
+	RunOrderWorker = func(ctx facade.ContextWithUser, request dto4logist.OrderRequest, worker orderWorker) (err error) {
+		return worker(ctx, nil, &OrderWorkerParams{Order: dbo4logist.Order{Dto: &dbo4logist.OrderDbo{}}})
+	}
+
+	request := dto4logist.AddContainersRequest{
+		OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+	}
+	err := AddContainers(nil, request)
+	assert.Nil(t, err)
 }

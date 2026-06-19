@@ -1,17 +1,19 @@
 package dto4logist
 
 import (
-	"github.com/sneat-co/logistus/backend/models4logist"
-	"github.com/sneat-co/sneat-core-modules/teamus/dto4teamus"
-	"github.com/stretchr/testify/assert"
+	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
+
 	"testing"
+
+	"github.com/sneat-co/logistus/backend/dbo4logist"
+	"github.com/stretchr/testify/assert"
 )
 
 // TestCreateOrderRequest_Validate validates CreateOrderRequest.Validate() method
 func TestCreateOrderRequest_Validate(t *testing.T) {
 	type fields struct {
-		TeamRequest        dto4teamus.TeamRequest
-		Order              models4logist.OrderBase
+		SpaceRequest       dto4spaceus.SpaceRequest
+		Order              dbo4logist.OrderBase
 		NumberOfContainers map[string]int
 	}
 	tests := []struct {
@@ -19,15 +21,15 @@ func TestCreateOrderRequest_Validate(t *testing.T) {
 		fields      fields
 		expectedErr string
 	}{
-		{name: "empty", fields: fields{}, expectedErr: "validation error: invalid request: bad value for field [team]: missing required field"},
+		{name: "empty", fields: fields{}, expectedErr: "validation error: invalid request: bad value for field [spaceID]: missing required field"},
 		{name: "should_pass", fields: fields{
-			TeamRequest: dto4teamus.TeamRequest{TeamID: "teamID"},
-			Order: models4logist.OrderBase{
-				Direction: models4logist.OrderDirectionExport,
-				Status:    models4logist.OrderStatusDraft,
-				Route: &models4logist.OrderRoute{
-					Origin:      models4logist.TransitPoint{CountryID: "IE"},
-					Destination: models4logist.TransitPoint{CountryID: "UK"},
+			SpaceRequest: dto4spaceus.SpaceRequest{SpaceID: "space1"},
+			Order: dbo4logist.OrderBase{
+				Direction: dbo4logist.OrderDirectionExport,
+				Status:    dbo4logist.OrderStatusDraft,
+				Route: &dbo4logist.OrderRoute{
+					Origin:      dbo4logist.TransitPoint{CountryID: "IE"},
+					Destination: dbo4logist.TransitPoint{CountryID: "UK"},
 				},
 			},
 			NumberOfContainers: map[string]int{"containerID": 1},
@@ -37,7 +39,7 @@ func TestCreateOrderRequest_Validate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			v := CreateOrderRequest{
-				TeamRequest:        tt.fields.TeamRequest,
+				SpaceRequest:       tt.fields.SpaceRequest,
 				Order:              tt.fields.Order,
 				NumberOfContainers: tt.fields.NumberOfContainers,
 			}

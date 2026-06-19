@@ -1,8 +1,8 @@
 package facade4logist
 
 import (
-	"context"
 	"github.com/sneat-co/logistus/backend/dto4logist"
+	"github.com/sneat-co/sneat-core-modules/contactus/dal4contactus"
 	"github.com/sneat-co/sneat-core-modules/contactus/dto4contactus"
 	"github.com/sneat-co/sneat-core-modules/contactus/facade4contactus"
 	"github.com/sneat-co/sneat-go-core/facade"
@@ -11,8 +11,7 @@ import (
 
 // CreateCounterparty creates a new counterparty
 func CreateCounterparty(
-	ctx context.Context,
-	userContext facade.User,
+	ctx facade.ContextWithUser,
 	request dto4logist.CreateCounterpartyRequest,
 ) (
 	response dto4contactus.CreateContactResponse, err error,
@@ -21,8 +20,14 @@ func CreateCounterparty(
 		return response, validation.NewErrRequestIsMissingRequiredField("company.roles")
 	}
 	createContactRequest := dto4contactus.CreateContactRequest{
-		TeamRequest: request.TeamRequest,
-		Company:     &request.Company,
+		SpaceRequest: request.SpaceRequest,
+		Company:      &request.Company,
 	}
-	return facade4contactus.CreateContact(ctx, userContext, false, createContactRequest)
+	var contact dal4contactus.ContactEntry
+	if contact, err = facade4contactus.CreateContact(ctx, false, createContactRequest); err != nil {
+		return
+	}
+	response.ID = contact.ID
+	response.Data = contact.Data
+	return
 }
