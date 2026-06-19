@@ -1,15 +1,16 @@
 package dto4logist
 
 import (
-	"github.com/sneat-co/sneat-core-modules/teamus/dto4teamus"
-	"github.com/stretchr/testify/assert"
 	"testing"
+
+	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
+	"github.com/stretchr/testify/assert"
 )
 
 func ValidOrderRequest() OrderRequest {
 	return OrderRequest{
-		TeamRequest: dto4teamus.ValidTeamRequest(),
-		OrderID:     "test-order-id",
+		SpaceRequest: dto4spaceus.ValidSpaceRequest(),
+		OrderID:      "test-order-id",
 	}
 }
 
@@ -21,7 +22,7 @@ func TestOrderRequest_Validate(t *testing.T) {
 		assert.Nil(t, ValidOrderRequest().Validate())
 	})
 	t.Run("no_order_id", func(t *testing.T) {
-		assert.NotNil(t, OrderRequest{TeamRequest: dto4teamus.ValidTeamRequest()}.Validate())
+		assert.NotNil(t, OrderRequest{SpaceRequest: dto4spaceus.ValidSpaceRequest()}.Validate())
 	})
 	t.Run("no_team_id", func(t *testing.T) {
 		assert.NotNil(t, OrderRequest{OrderID: "test-order-id"}.Validate())

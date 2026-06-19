@@ -3,30 +3,32 @@ package facade4logist
 import (
 	"context"
 	"fmt"
+	"strconv"
+	"time"
+
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/dalgo/update"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
 	"github.com/sneat-co/sneat-core-modules/contactus/dal4contactus"
-	"github.com/sneat-co/sneat-core-modules/teamus/dal4teamus"
+	"github.com/sneat-co/sneat-core-modules/spaceus/dal4spaceus"
+	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	dbmodels2 "github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/strongo/slice"
 	"github.com/strongo/strongoapp/with"
-	"strconv"
-	"time"
 )
 
 // CreateOrder creates a new order
 func CreateOrder(
-	ctx context.Context,
-	userContext facade.User,
+	ctx facade.ContextWithUser,
 	request dto4logist.CreateOrderRequest,
 ) (
-	orderBrief *models4logist.OrderBrief, err error,
+	orderBrief *dbo4logist.OrderBrief, err error,
 ) {
-	err = dal4teamus.RunTeamWorker(ctx, userContext, request.TeamRequest,
-		func(ctx context.Context, tx dal.ReadwriteTransaction, params *dal4teamus.TeamWorkerParams) (err error) {
-			orderBrief, err = createOrderTxWorker(ctx, tx, params, params.UserID, request)
+	err = dal4spaceus.RunSpaceWorkerWithUserContext(ctx, request.SpaceID,
+		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *dal4spaceus.SpaceWorkerParams) (err error) {
+			orderBrief, err = createOrderTxWorker(ctx, tx, params, params.UserID(), request)
 			return err
 		},
 	)
@@ -34,12 +36,12 @@ func CreateOrder(
 }
 
 func createOrderTxWorker(
-	ctx context.Context, tx dal.ReadwriteTransaction, params *dal4teamus.TeamWorkerParams,
+	ctx context.Context, tx dal.ReadwriteTransaction, params *dal4spaceus.SpaceWorkerParams,
 	userID string,
 	request dto4logist.CreateOrderRequest,
-) (orderBrief *models4logist.OrderBrief, err error) {
-	logistTeam := models4logist.NewLogistTeamContext(request.TeamID)
-	if err = tx.Get(ctx, logistTeam.Record); err != nil {
+) (orderBrief *dbo4logist.OrderBrief, err error) {
+	logistSpace := dbo4logist.NewLogistSpaceEntry(request.SpaceID)
+	if err = tx.Get(ctx, logistSpace.Record); err != nil {
 		if dal.IsNotFound(err) {
 			err = nil // OK
 		} else {
@@ -47,38 +49,38 @@ func createOrderTxWorker(
 		}
 	}
 
-	if logistTeam.Dto.OrderCounters == nil {
-		logistTeam.Dto.OrderCounters = make(map[string]models4logist.OrderCounter, 1)
+	if logistSpace.Data.OrderCounters == nil {
+		logistSpace.Data.OrderCounters = make(map[string]dbo4logist.OrderCounter, 1)
 	}
 	const counterName = "all"
-	counter := logistTeam.Dto.OrderCounters[counterName]
+	counter := logistSpace.Data.OrderCounters[counterName]
 	counter.LastNumber++
-	logistTeam.Dto.OrderCounters[counterName] = counter
+	logistSpace.Data.OrderCounters[counterName] = counter
 
-	if err := logistTeam.Dto.Validate(); err != nil {
+	if err := logistSpace.Data.Validate(); err != nil {
 		return nil, fmt.Errorf("logistus team record is not valid: %w", err)
 	}
 
-	orderNumberPrefixed := logistTeam.Dto.OrderCounters["all"].Prefix + strconv.Itoa(counter.LastNumber)
-	order := models4logist.NewOrder(params.Team.ID, orderNumberPrefixed)
+	orderNumberPrefixed := logistSpace.Data.OrderCounters["all"].Prefix + strconv.Itoa(counter.LastNumber)
+	order := dbo4logist.NewOrder(params.Space.ID, orderNumberPrefixed)
 	fillOrderDtoFromRequest(order.Dto, request, params, userID)
 
-	if err := addContactsFromCounterparties(ctx, tx, params.Team.ID, order.Dto); err != nil {
+	if err := addContactsFromCounterparties(ctx, tx, params.Space.ID, order.Dto); err != nil {
 		return nil, fmt.Errorf("failed to add contacts from counterparties: %w", err)
 	}
 
-	if logistTeam.Record.Exists() {
-		logistTeamUpdates := []dal.Update{
-			{Field: "orderCounters.all.lastNumber", Value: counter.LastNumber},
+	if logistSpace.Record.Exists() {
+		logistSpaceUpdates := []update.Update{
+			update.ByFieldName("orderCounters.all.lastNumber", counter.LastNumber),
 		}
-		if err := tx.Update(ctx, logistTeam.Key, logistTeamUpdates); err != nil {
+		if err := tx.Update(ctx, logistSpace.Key, logistSpaceUpdates); err != nil {
 			return nil, fmt.Errorf("failed to update logistus team record: %w", err)
 		}
-	} else if err := tx.Insert(ctx, logistTeam.Record); err != nil {
+	} else if err := tx.Insert(ctx, logistSpace.Record); err != nil {
 		return nil, fmt.Errorf("failed to insert logistus team record: %w", err)
 	}
 
-	//order.Data.OrderIDs = []string{params.Team.ContactID + ":" + orderNumberPrefixed}
+	//order.Data.OrderIDs = []string{params.Space.ContactID + ":" + orderNumberPrefixed}
 
 	order.Dto.UpdateKeys()
 	order.Dto.UpdateDates()
@@ -89,7 +91,7 @@ func createOrderTxWorker(
 		return nil, fmt.Errorf("failed to insert order record: %w", err)
 	}
 
-	orderBrief = &models4logist.OrderBrief{
+	orderBrief = &dbo4logist.OrderBrief{
 		ID:        order.Key.ID.(string),
 		OrderBase: order.Dto.OrderBase,
 	}
@@ -97,13 +99,13 @@ func createOrderTxWorker(
 	return orderBrief, err
 }
 
-func fillOrderDtoFromRequest(orderDto *models4logist.OrderDto, request dto4logist.CreateOrderRequest, params *dal4teamus.TeamWorkerParams, userID string) {
+func fillOrderDtoFromRequest(orderDto *dbo4logist.OrderDbo, request dto4logist.CreateOrderRequest, params *dal4spaceus.SpaceWorkerParams, userID string) {
 	orderDto.OrderBase = request.Order
 
 	orderDto.Status = "active"
-	orderDto.UserIDs = params.Team.Data.UserIDs
-	orderDto.TeamID = params.Team.ID
-	orderDto.TeamIDs = []string{params.Team.ID}
+	orderDto.UserIDs = params.Space.Data.UserIDs
+	orderDto.SpaceID = params.Space.ID
+	orderDto.SpaceIDs = []coretypes.SpaceID{params.Space.ID}
 	modified := dbmodels2.Modified{
 		By: userID,
 		At: time.Now(),
@@ -139,9 +141,9 @@ func fillOrderDtoFromRequest(orderDto *models4logist.OrderDto, request dto4logis
 	}
 	for size, count := range request.NumberOfContainers {
 		for i := 1; i <= count; i++ {
-			container := models4logist.OrderContainer{
+			container := dbo4logist.OrderContainer{
 				ID: fmt.Sprintf("%s%d", size, i),
-				OrderContainerBase: models4logist.OrderContainerBase{
+				OrderContainerBase: dbo4logist.OrderContainerBase{
 					Type: size,
 				},
 			}
@@ -150,7 +152,7 @@ func fillOrderDtoFromRequest(orderDto *models4logist.OrderDto, request dto4logis
 	}
 }
 
-func addContactsFromCounterparties(ctx context.Context, tx dal.ReadTransaction, teamID string, order *models4logist.OrderDto) error {
+func addContactsFromCounterparties(ctx context.Context, tx dal.ReadTransaction, spaceID coretypes.SpaceID, order *dbo4logist.OrderDbo) error {
 	if len(order.Counterparties) == 0 {
 		panic("at least 1 counterparty should be added to a new order")
 	}
@@ -160,7 +162,7 @@ func addContactsFromCounterparties(ctx context.Context, tx dal.ReadTransaction, 
 	for _, cp := range order.Counterparties {
 		if slice.Index(contactIDs, cp.ContactID) < 0 {
 			contactIDs = append(contactIDs, cp.ContactID)
-			contact := dal4contactus.NewContactEntry(teamID, cp.ContactID)
+			contact := dal4contactus.NewContactEntry(spaceID, cp.ContactID)
 			contacts = append(contacts, contact)
 			records = append(records, contact.Record)
 		}
@@ -172,7 +174,7 @@ func addContactsFromCounterparties(ctx context.Context, tx dal.ReadTransaction, 
 	for _, contact := range contacts {
 		_, orderContact := order.GetContactByID(contact.ID)
 		if orderContact == nil {
-			orderContact = &models4logist.OrderContact{
+			orderContact = &dbo4logist.OrderContact{
 				ID:        contact.ID,
 				Type:      contact.Data.Type,
 				Title:     contact.Data.Title,

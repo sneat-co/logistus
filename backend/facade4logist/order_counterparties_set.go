@@ -3,28 +3,29 @@ package facade4logist
 import (
 	"context"
 	"fmt"
+	"strings"
+
 	"github.com/dal-go/dalgo/dal"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
 	"github.com/sneat-co/sneat-core-modules/contactus/dal4contactus"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/slice"
 	"github.com/strongo/strongoapp/with"
 	"github.com/strongo/validation"
-	"strings"
 )
 
-// SetOrderCounterparties sets order Counterparties
+// SetOrderCounterparties sets order Contacts
 func SetOrderCounterparties(
-	ctx context.Context,
-	user facade.User,
+	ctx facade.ContextWithUser,
 	request dto4logist.SetOrderCounterpartiesRequest,
-) (orderCounterparties []*models4logist.OrderCounterparty, err error) {
-	//for i := range request.Counterparties {
-	//	request.Counterparties[i].Instructions = strings.TrimSpace(request.Counterparties[i].Instructions)
+) (orderCounterparties []*dbo4logist.OrderCounterparty, err error) {
+	//for i := range request.Contacts {
+	//	request.Contacts[i].Instructions = strings.TrimSpace(request.Contacts[i].Instructions)
 	//}
-	err = RunOrderWorker(ctx, user, request.OrderRequest, func(ctx context.Context, tx dal.ReadwriteTransaction, params *OrderWorkerParams) (err error) {
-		orderCounterparties, err = setOrderCounterpartyTxWorker(ctx, user.GetID(), tx, params, request)
+	userCtx := ctx.User()
+	err = RunOrderWorker(ctx, request.OrderRequest, func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *OrderWorkerParams) (err error) {
+		orderCounterparties, err = setOrderCounterpartyTxWorker(ctx, userCtx.GetUserID(), tx, params, request)
 		return
 	})
 	return orderCounterparties, err
@@ -36,15 +37,15 @@ func setOrderCounterpartyTxWorker(
 	tx dal.ReadwriteTransaction,
 	params *OrderWorkerParams,
 	request dto4logist.SetOrderCounterpartiesRequest,
-) (orderCounterparties []*models4logist.OrderCounterparty, err error) {
-	if slice.Index(params.TeamWorkerParams.Team.Data.UserIDs, userID) < 0 {
+) (orderCounterparties []*dbo4logist.OrderCounterparty, err error) {
+	if slice.Index(params.SpaceWorkerParams.Space.Data.UserIDs, userID) < 0 {
 		return nil, facade.ErrUnauthorized
 	}
 	order := params.Order
 	contacts := make([]dal4contactus.ContactEntry, 0)
 	recordsToGet := []dal.Record{
 		order.Record, // we need to get an order record for updating
-		// And we need to get all Contacts that are going to be added as Counterparties
+		// And we need to get all Contacts that are going to be added as Contacts
 	}
 
 counterparties:
@@ -54,7 +55,7 @@ counterparties:
 				continue counterparties
 			}
 		}
-		contact := dal4contactus.NewContactEntry(request.TeamID, counterparty.ContactID)
+		contact := dal4contactus.NewContactEntry(request.SpaceID, counterparty.ContactID)
 		contacts = append(contacts, contact)
 		recordsToGet = append(recordsToGet, contact.Record)
 	}
@@ -86,13 +87,13 @@ counterparties:
 			continue
 		}
 		if contact.ID == "" {
-			return nil, fmt.Errorf("`%v` contact not found by ID: %s", counterparty.Role, counterparty.ContactID)
+			return nil, fmt.Errorf("`%v` contact not found by ContactID: %s", counterparty.Role, counterparty.ContactID)
 		}
 
 		_, orderContact := order.Dto.GetContactByID(counterparty.ContactID)
 		isNewOrderContact := orderContact == nil
 		if isNewOrderContact {
-			orderContact = &models4logist.OrderContact{
+			orderContact = &dbo4logist.OrderContact{
 				ID:        counterparty.ContactID,
 				Type:      contact.Data.Type,
 				Title:     contact.Data.Title,
@@ -100,10 +101,10 @@ counterparties:
 				CountryID: contact.Data.CountryID,
 			}
 			if orderContact.CountryID == "" {
-				if counterparty.Role == models4logist.CounterpartyRoleShip {
+				if counterparty.Role == dbo4logist.CounterpartyRoleShip {
 					orderContact.CountryID = with.UnknownCountryID
 				} else {
-					return nil, validation.NewErrBadRecordFieldValue("contact.Data.CountryID", "only contacts with type=ship can have empty country ID")
+					return nil, validation.NewErrBadRecordFieldValue("contact.Data.CountryID", "only contacts with type=ship can have empty country ContactID")
 				}
 			}
 			//if contact.Data.Address != nil {
@@ -113,7 +114,7 @@ counterparties:
 			params.Changed.Contacts = true
 
 		}
-		newCounterparty := &models4logist.OrderCounterparty{
+		newCounterparty := &dbo4logist.OrderCounterparty{
 			ContactID: contact.ID,
 			CountryID: contact.Data.CountryID,
 			Title:     contact.Data.Title,
@@ -131,7 +132,7 @@ counterparties:
 			if parentRole == "" {
 				return nil, fmt.Errorf("unsupported child counterparty role: %s", newCounterparty.Role)
 			}
-			newCounterparty.Parent = &models4logist.CounterpartyParent{
+			newCounterparty.Parent = &dbo4logist.CounterpartyParent{
 				ContactID: contact.Data.ParentID,
 				Role:      parentRole,
 			}
@@ -139,8 +140,8 @@ counterparties:
 
 		orderCounterparties = append(orderCounterparties, newCounterparty)
 		var i int
-		var oldCounterparty *models4logist.OrderCounterparty
-		if counterparty.Role != models4logist.CounterpartyRoleShippingLine {
+		var oldCounterparty *dbo4logist.OrderCounterparty
+		if counterparty.Role != dbo4logist.CounterpartyRoleShippingLine {
 			i, oldCounterparty = order.Dto.GetCounterpartyByRole(counterparty.Role)
 		}
 		if oldCounterparty != nil {
@@ -165,8 +166,8 @@ counterparties:
 			order.Dto.Counterparties[i] = newCounterparty
 
 			// Removes oldContact by index from order.Data.Contacts if it is not used by other counterparties
-			if newCounterparty.ContactID != oldCounterparty.ContactID && len(order.Dto.WithCounterparties.GetCounterpartiesByContactID(oldCounterparty.ContactID)) == 0 {
-				if j, _ := order.Dto.WithOrderContacts.GetContactByID(oldCounterparty.ContactID); j >= 0 {
+			if oldCounterparty != nil && newCounterparty.ContactID != oldCounterparty.ContactID && len(order.Dto.GetCounterpartiesByContactID(oldCounterparty.ContactID)) == 0 {
+				if j, _ := order.Dto.GetContactByID(oldCounterparty.ContactID); j >= 0 {
 					order.Dto.Contacts = append(order.Dto.Contacts[:j], order.Dto.Contacts[j+1:]...)
 					params.Changed.Contacts = true
 				}
@@ -183,10 +184,10 @@ counterparties:
 	return orderCounterparties, nil
 }
 
-func getParentRoleByChildRole(childRole models4logist.CounterpartyRole) models4logist.CounterpartyRole {
+func getParentRoleByChildRole(childRole dbo4logist.CounterpartyRole) dbo4logist.CounterpartyRole {
 	switch childRole {
-	case models4logist.CounterpartyRoleShip:
-		return models4logist.CounterpartyRoleShippingLine
+	case dbo4logist.CounterpartyRoleShip:
+		return dbo4logist.CounterpartyRoleShippingLine
 	default:
 		return ""
 	}
@@ -194,9 +195,9 @@ func getParentRoleByChildRole(childRole models4logist.CounterpartyRole) models4l
 func setOrderCounterpartyParent(
 	ctx context.Context,
 	tx dal.ReadwriteTransaction,
-	order models4logist.Order,
+	order dbo4logist.Order,
 	parentID string,
-	childCounterparty *models4logist.OrderCounterparty,
+	childCounterparty *dbo4logist.OrderCounterparty,
 ) error {
 	parentRole := getParentRoleByChildRole(childCounterparty.Role)
 	if parentRole == "" {
@@ -208,11 +209,11 @@ func setOrderCounterpartyParent(
 	}
 	_, parentOrderContact := order.Dto.GetContactByID(parentID)
 	if parentOrderContact == nil {
-		parentContact := dal4contactus.NewContactEntry(order.Dto.TeamID, parentID)
+		parentContact := dal4contactus.NewContactEntry(order.Dto.SpaceID, parentID)
 		if err := tx.Get(ctx, parentContact.Record); err != nil {
 			return fmt.Errorf("failed to get parent contact record: %w", err)
 		}
-		parentOrderContact = &models4logist.OrderContact{
+		parentOrderContact = &dbo4logist.OrderContact{
 			ID:        parentContact.ID,
 			Type:      parentContact.Data.Type,
 			Title:     parentContact.Data.Title,
@@ -220,7 +221,7 @@ func setOrderCounterpartyParent(
 		}
 		order.Dto.Contacts = append(order.Dto.Contacts, parentOrderContact)
 	}
-	order.Dto.Counterparties = append(order.Dto.Counterparties, &models4logist.OrderCounterparty{
+	order.Dto.Counterparties = append(order.Dto.Counterparties, &dbo4logist.OrderCounterparty{
 		ContactID: parentOrderContact.ID,
 		Role:      parentRole,
 		Title:     parentOrderContact.Title,

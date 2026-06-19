@@ -1,18 +1,18 @@
 package facade4logist
 
 import (
-	"context"
 	"errors"
+
 	"github.com/dal-go/dalgo/dal"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
 	"github.com/sneat-co/sneat-go-core/facade"
 )
 
 // SetContainerPointFreightFields adds/remove task for a container point
-func SetContainerPointFreightFields(ctx context.Context, user facade.User, request dto4logist.SetContainerPointFreightFieldsRequest) error {
-	return RunOrderWorker(ctx, user, request.OrderRequest,
-		func(_ context.Context, _ dal.ReadwriteTransaction, params *OrderWorkerParams) error {
+func SetContainerPointFreightFields(ctx facade.ContextWithUser, request dto4logist.SetContainerPointFreightFieldsRequest) error {
+	return RunOrderWorker(ctx, request.OrderRequest,
+		func(_ facade.ContextWithUser, _ dal.ReadwriteTransaction, params *OrderWorkerParams) error {
 			return txSetContainerPointFreightFields(params, request)
 		},
 	)
@@ -26,9 +26,9 @@ func txSetContainerPointFreightFields(
 	if containerPoint == nil {
 		return errors.New("container point not found byt containerID & shippingPointID")
 	}
-	setNumber := func(freightLoad *models4logist.FreightLoad) (*models4logist.FreightLoad, error) {
+	setNumber := func(freightLoad *dbo4logist.FreightLoad) (*dbo4logist.FreightLoad, error) {
 		if freightLoad == nil {
-			freightLoad = &models4logist.FreightLoad{}
+			freightLoad = &dbo4logist.FreightLoad{}
 		}
 		for name, value := range request.Integers {
 			switch name {
@@ -59,9 +59,9 @@ func txSetContainerPointFreightFields(
 	var err error = nil
 	if len(request.Integers) > 0 {
 		switch request.Task {
-		case models4logist.ShippingPointTaskLoad:
+		case dbo4logist.ShippingPointTaskLoad:
 			containerPoint.ToLoad, err = setNumber(containerPoint.ToLoad)
-		case models4logist.ShippingPointTaskUnload:
+		case dbo4logist.ShippingPointTaskUnload:
 			containerPoint.ToUnload, err = setNumber(containerPoint.ToUnload)
 		}
 	}

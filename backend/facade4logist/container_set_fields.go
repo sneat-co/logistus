@@ -1,18 +1,18 @@
 package facade4logist
 
 import (
-	"context"
+	"strings"
+
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/logistus/backend/dto4logist"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/validation"
-	"strings"
 )
 
 // SetContainerFields sets container number in an order
-func SetContainerFields(ctx context.Context, user facade.User, request dto4logist.SetContainerFieldsRequest) error {
-	return RunOrderWorker(ctx, user, request.OrderRequest,
-		func(_ context.Context, _ dal.ReadwriteTransaction, params *OrderWorkerParams) error {
+func SetContainerFields(ctx facade.ContextWithUser, request dto4logist.SetContainerFieldsRequest) error {
+	return RunOrderWorker(ctx, request.OrderRequest,
+		func(_ facade.ContextWithUser, _ dal.ReadwriteTransaction, params *OrderWorkerParams) error {
 			return txSetContainerFields(params, request)
 		},
 	)

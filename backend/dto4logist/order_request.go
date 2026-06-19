@@ -1,28 +1,30 @@
 package dto4logist
 
 import (
-	"github.com/sneat-co/sneat-core-modules/teamus/dto4teamus"
-	"github.com/strongo/validation"
 	"strings"
+
+	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
+	"github.com/sneat-co/sneat-go-core/coretypes"
+	"github.com/strongo/validation"
 )
 
 // NewOrderRequest creates new OrderRequest
-func NewOrderRequest(teamID, orderID string) OrderRequest {
+func NewOrderRequest(spaceID coretypes.SpaceID, orderID string) OrderRequest {
 	return OrderRequest{
-		TeamRequest: dto4teamus.NewTeamRequest(teamID),
-		OrderID:     orderID,
+		SpaceRequest: dto4spaceus.NewSpaceRequest(spaceID),
+		OrderID:      orderID,
 	}
 }
 
-// OrderRequest is a request regards an order that refers to a team with TeamRequest and points to a specific order by OrderID
+// OrderRequest is a request regards an order that refers to a team with SpaceRequest and points to a specific order by OrderID
 type OrderRequest struct {
-	dto4teamus.TeamRequest
+	dto4spaceus.SpaceRequest
 	OrderID string `json:"orderID"`
 }
 
 // Validate returns error if request is invalid
 func (v OrderRequest) Validate() error {
-	if err := v.TeamRequest.Validate(); err != nil {
+	if err := v.SpaceRequest.Validate(); err != nil {
 		return err
 	}
 	if strings.TrimSpace(v.OrderID) == "" {

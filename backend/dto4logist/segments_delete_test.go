@@ -1,15 +1,16 @@
 package dto4logist
 
 import (
-	"github.com/sneat-co/logistus/backend/models4logist"
-	"github.com/stretchr/testify/assert"
 	"testing"
+
+	"github.com/sneat-co/logistus/backend/dbo4logist"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestDeleteSegmentsRequest_Validate(t *testing.T) {
 	type fields struct {
 		OrderRequest   OrderRequest
-		SegmentsFilter models4logist.SegmentsFilter
+		SegmentsFilter dbo4logist.SegmentsFilter
 	}
 	tests := []struct {
 		name    string

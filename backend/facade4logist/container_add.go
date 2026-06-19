@@ -1,20 +1,21 @@
 package facade4logist
 
 import (
-	"context"
 	"fmt"
+
 	"github.com/dal-go/dalgo/dal"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/validation"
 )
 
 // AddContainers adds containers to an order
-func AddContainers(ctx context.Context, user facade.User, request dto4logist.AddContainersRequest) error {
-	return RunOrderWorker(ctx, user, request.OrderRequest, func(_ context.Context, _ dal.ReadwriteTransaction, params *OrderWorkerParams) error {
-		return addContainersTx(params, request)
-	})
+func AddContainers(ctx facade.ContextWithUser, request dto4logist.AddContainersRequest) error {
+	return RunOrderWorker(ctx, request.OrderRequest,
+		func(_ facade.ContextWithUser, _ dal.ReadwriteTransaction, params *OrderWorkerParams) error {
+			return addContainersTx(params, request)
+		})
 }
 
 func addContainersTx(params *OrderWorkerParams, request dto4logist.AddContainersRequest) error {
@@ -22,8 +23,8 @@ func addContainersTx(params *OrderWorkerParams, request dto4logist.AddContainers
 		panic("params.Order.Data == nil")
 	}
 	for _, c := range request.Containers {
-		containerID := params.Order.Dto.WithOrderContainers.GenerateRandomContainerID()
-		containerBrief := models4logist.OrderContainer{
+		containerID := params.Order.Dto.GenerateRandomContainerID()
+		containerBrief := dbo4logist.OrderContainer{
 			ID:                 containerID,
 			OrderContainerBase: c.OrderContainerBase,
 		}
@@ -33,7 +34,7 @@ func addContainersTx(params *OrderWorkerParams, request dto4logist.AddContainers
 			if shippingPoint == nil {
 				return validation.NewErrBadRequestFieldValue(fmt.Sprintf("shippingPointIDs[%v]", j), "unknown shipping point ContactID")
 			}
-			containerPoint := models4logist.ContainerPoint{
+			containerPoint := dbo4logist.ContainerPoint{
 				ContainerID:       containerID,
 				ShippingPointID:   point.ShippingPointID,
 				ShippingPointBase: shippingPoint.ShippingPointBase,

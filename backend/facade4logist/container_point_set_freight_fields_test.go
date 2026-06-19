@@ -1,11 +1,13 @@
 package facade4logist
 
 import (
+	"testing"
+
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
 	"github.com/sneat-co/logistus/backend/mocks4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
+	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/stretchr/testify/assert"
-	"testing"
 )
 
 func Test_txSetContainerPointFreightFields(t *testing.T) {
@@ -19,7 +21,7 @@ func Test_txSetContainerPointFreightFields(t *testing.T) {
 				ContainerPointRequest: dto4logist.ContainerPointRequest{
 					ContainerID:     containerID,
 					ShippingPointID: shippingPointID,
-					OrderRequest:    dto4logist.NewOrderRequest("team1", "order1"),
+					OrderRequest:    dto4logist.NewOrderRequest("space1", "order1"),
 				},
 				Task: task,
 				Integers: map[string]*int{
@@ -27,7 +29,7 @@ func Test_txSetContainerPointFreightFields(t *testing.T) {
 				},
 			},
 			params: &OrderWorkerParams{
-				Order: models4logist.Order{
+				Order: dbo4logist.Order{
 					Dto: mocks4logist.ValidOrderDto1(t),
 				},
 			},
@@ -41,11 +43,11 @@ func Test_txSetContainerPointFreightFields(t *testing.T) {
 		if !assert.Equal(t, 1, len(containerPoint.Tasks)) {
 			panic("unexpected container point tasks")
 		}
-		if !assert.Equal(t, models4logist.ShippingPointTaskLoad, containerPoint.Tasks[0]) {
+		if !assert.Equal(t, dbo4logist.ShippingPointTaskLoad, containerPoint.Tasks[0]) {
 			panic("unexpected container point task")
 		}
 	}
-	postAssertContainerPoint := func(t *testing.T, args args, err error) (*models4logist.ContainerPoint, bool) {
+	postAssertContainerPoint := func(t *testing.T, args args, err error) (*dbo4logist.ContainerPoint, bool) {
 		assert.Nil(t, err)
 		assert.True(t, args.params.Changed.ContainerPoints)
 		containerPoint := args.params.Order.Dto.GetContainerPoint(args.request.ContainerID, args.request.ShippingPointID)
@@ -64,7 +66,7 @@ func Test_txSetContainerPointFreightFields(t *testing.T) {
 	}{
 		{
 			name: "set_load_pallets",
-			args: setArgs(mocks4logist.Container1ID, mocks4logist.ShippingPoint2With2ContainersID, models4logist.ShippingPointTaskLoad, "numberOfPallets", 3),
+			args: setArgs(mocks4logist.Container1ID, mocks4logist.ShippingPoint2With2ContainersID, dbo4logist.ShippingPointTaskLoad, "numberOfPallets", 3),
 			preAssert: func(t *testing.T, args args) {
 				preAssert(t, args)
 			},
@@ -78,7 +80,7 @@ func Test_txSetContainerPointFreightFields(t *testing.T) {
 		},
 		{
 			name: "set_load_weight",
-			args: setArgs(mocks4logist.Container1ID, mocks4logist.ShippingPoint2With2ContainersID, models4logist.ShippingPointTaskLoad, "grossWeightKg", 132),
+			args: setArgs(mocks4logist.Container1ID, mocks4logist.ShippingPoint2With2ContainersID, dbo4logist.ShippingPointTaskLoad, "grossWeightKg", 132),
 			preAssert: func(t *testing.T, args args) {
 				preAssert(t, args)
 			},
@@ -92,7 +94,7 @@ func Test_txSetContainerPointFreightFields(t *testing.T) {
 		},
 		{
 			name: "set_load_volume",
-			args: setArgs(mocks4logist.Container1ID, mocks4logist.ShippingPoint2With2ContainersID, models4logist.ShippingPointTaskLoad, "volumeM3", 4),
+			args: setArgs(mocks4logist.Container1ID, mocks4logist.ShippingPoint2With2ContainersID, dbo4logist.ShippingPointTaskLoad, "volumeM3", 4),
 			preAssert: func(t *testing.T, args args) {
 				preAssert(t, args)
 			},
@@ -112,4 +114,23 @@ func Test_txSetContainerPointFreightFields(t *testing.T) {
 			tt.postAssert(t, tt.args, err)
 		})
 	}
+}
+
+func TestSetContainerPointFreightFields(t *testing.T) {
+	origRunOrderWorker := RunOrderWorker
+	defer func() { RunOrderWorker = origRunOrderWorker }()
+
+	RunOrderWorker = func(ctx facade.ContextWithUser, request dto4logist.OrderRequest, worker orderWorker) (err error) {
+		return worker(ctx, nil, &OrderWorkerParams{Order: dbo4logist.Order{Dto: &dbo4logist.OrderDbo{}}})
+	}
+
+	request := dto4logist.SetContainerPointFreightFieldsRequest{
+		ContainerPointRequest: dto4logist.ContainerPointRequest{
+			OrderRequest:    dto4logist.NewOrderRequest("space1", "order1"),
+			ContainerID:     "c1",
+			ShippingPointID: "sp1",
+		},
+	}
+	err := SetContainerPointFreightFields(nil, request)
+	assert.NotNil(t, err)
 }

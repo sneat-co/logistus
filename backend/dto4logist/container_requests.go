@@ -2,15 +2,16 @@ package dto4logist
 
 import (
 	"fmt"
-	"github.com/sneat-co/logistus/backend/models4logist"
-	"github.com/strongo/validation"
 	"strings"
+
+	"github.com/sneat-co/logistus/backend/dbo4logist"
+	"github.com/strongo/validation"
 )
 
 // PointOfNewContainer is used in NewContainer
 type PointOfNewContainer struct {
 	ShippingPointID string `json:"shippingPointID"`
-	Tasks           []models4logist.ShippingPointTask
+	Tasks           []dbo4logist.ShippingPointTask
 }
 
 func (v PointOfNewContainer) Validate() error {
@@ -22,7 +23,7 @@ func (v PointOfNewContainer) Validate() error {
 
 // NewContainer defines a new container
 type NewContainer struct {
-	models4logist.OrderContainerBase
+	dbo4logist.OrderContainerBase
 	Points []PointOfNewContainer `json:"points"`
 }
 
@@ -94,8 +95,7 @@ func (v SetContainerFieldsRequest) Validate() error {
 	}
 	for name := range v.SetStrings {
 		switch name {
-		case "instructions", "number":
-			break // OK
+		case "instructions", "number": // OK
 		case "":
 			return validation.NewErrRequestIsMissingRequiredField("setStrings")
 		default:

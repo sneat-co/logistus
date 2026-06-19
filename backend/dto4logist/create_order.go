@@ -1,21 +1,21 @@
 package dto4logist
 
 import (
-	"github.com/sneat-co/logistus/backend/models4logist"
-	"github.com/sneat-co/sneat-core-modules/teamus/dto4teamus"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
+	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/strongo/validation"
 )
 
 // CreateOrderRequest is a request to create an order
 type CreateOrderRequest struct {
-	dto4teamus.TeamRequest
-	Order              models4logist.OrderBase `json:"order"`
-	NumberOfContainers map[string]int          `json:"numberOfContainers"`
+	dto4spaceus.SpaceRequest
+	Order              dbo4logist.OrderBase `json:"order"`
+	NumberOfContainers map[string]int       `json:"numberOfContainers"`
 }
 
 // Validate returns error if request is invalid
 func (v CreateOrderRequest) Validate() error {
-	if err := v.TeamRequest.Validate(); err != nil {
+	if err := v.SpaceRequest.Validate(); err != nil {
 		return validation.NewBadRequestError(err)
 	}
 	if err := v.Order.Validate(); err != nil {
@@ -31,5 +31,5 @@ func (v CreateOrderRequest) Validate() error {
 
 // CreateOrderResponse is a response to create an order request
 type CreateOrderResponse struct {
-	Order *models4logist.OrderBrief `json:"order"`
+	Order *dbo4logist.OrderBrief `json:"order"`
 }

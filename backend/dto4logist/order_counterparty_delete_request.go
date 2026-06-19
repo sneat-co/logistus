@@ -1,16 +1,17 @@
 package dto4logist
 
 import (
-	"github.com/sneat-co/logistus/backend/models4logist"
-	"github.com/strongo/validation"
 	"strings"
+
+	"github.com/sneat-co/logistus/backend/dbo4logist"
+	"github.com/strongo/validation"
 )
 
 // DeleteOrderCounterpartyRequest is a request to delete a counterparty from an order
 type DeleteOrderCounterpartyRequest struct {
 	OrderRequest
-	Role      models4logist.CounterpartyRole `json:"role"`
-	ContactID string                         `json:"contactID"`
+	Role      dbo4logist.CounterpartyRole `json:"role"`
+	ContactID string                      `json:"contactID"`
 }
 
 // Validate returns error if request is invalid

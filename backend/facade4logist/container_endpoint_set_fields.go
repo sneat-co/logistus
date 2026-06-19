@@ -4,20 +4,21 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/dal-go/dalgo/dal"
-	"github.com/sneat-co/logistus/backend/dto4logist"
-	"github.com/sneat-co/logistus/backend/models4logist"
-	"github.com/sneat-co/sneat-core-modules/contactus/facade4contactus"
-	"github.com/sneat-co/sneat-go-core/facade"
-	"github.com/strongo/validation"
 	"strings"
 	"time"
+
+	"github.com/dal-go/dalgo/dal"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
+	"github.com/sneat-co/logistus/backend/dto4logist"
+	"github.com/sneat-co/sneat-core-modules/contactus/dal4contactus"
+	"github.com/sneat-co/sneat-go-core/facade"
+	"github.com/strongo/validation"
 )
 
 // SetContainerEndpointFields sets dates for a container point
-func SetContainerEndpointFields(ctx context.Context, user facade.User, request dto4logist.SetContainerEndpointFieldsRequest) error {
-	return RunOrderWorker(ctx, user, request.OrderRequest,
-		func(ctx context.Context, tx dal.ReadwriteTransaction, params *OrderWorkerParams) error {
+func SetContainerEndpointFields(ctx facade.ContextWithUser, request dto4logist.SetContainerEndpointFieldsRequest) error {
+	return RunOrderWorker(ctx, request.OrderRequest,
+		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *OrderWorkerParams) error {
 			return txSetContainerEndpointFields(ctx, tx, params, request)
 		},
 	)
@@ -49,16 +50,16 @@ func txSetContainerEndpointFields(
 			scheduledDatesDiff = departs.Sub(arrives)
 		}
 	}
-	var endpoint *models4logist.ContainerEndpoint
+	var endpoint *dbo4logist.ContainerEndpoint
 	switch request.Side {
-	case models4logist.EndpointSideArrival:
+	case dbo4logist.EndpointSideArrival:
 		if containerPoint.Arrival == nil {
-			containerPoint.Arrival = &models4logist.ContainerEndpoint{}
+			containerPoint.Arrival = &dbo4logist.ContainerEndpoint{}
 		}
 		endpoint = containerPoint.Arrival
-	case models4logist.EndpointSideDeparture:
+	case dbo4logist.EndpointSideDeparture:
 		if containerPoint.Departure == nil {
-			containerPoint.Departure = &models4logist.ContainerEndpoint{}
+			containerPoint.Departure = &dbo4logist.ContainerEndpoint{}
 		}
 		endpoint = containerPoint.Departure
 	case "":
@@ -69,13 +70,13 @@ func txSetContainerEndpointFields(
 	if request.ByContactID != nil {
 		byContactID := *request.ByContactID
 		if byContactID != endpoint.ByContactID {
-			_, orderContact := orderDto.WithOrderContacts.GetContactByID(byContactID)
+			_, orderContact := orderDto.GetContactByID(byContactID)
 			if orderContact == nil {
-				byContact, err := facade4contactus.GetContactByID(ctx, tx, params.TeamWorkerParams.Team.ID, byContactID)
+				byContact, err := dal4contactus.GetContactByID(ctx, tx, params.SpaceWorkerParams.Space.ID, byContactID)
 				if err != nil {
 					return fmt.Errorf("failed to load 'by' contact: %w", err)
 				}
-				orderContact = &models4logist.OrderContact{
+				orderContact = &dbo4logist.OrderContact{
 					ID:   byContactID,
 					Type: byContact.Data.Type,
 					//CountryID: byContact.Data.CountryID,
@@ -88,10 +89,10 @@ func txSetContainerEndpointFields(
 				orderDto.Contacts = append(orderDto.Contacts, orderContact)
 				params.Changed.Contacts = true
 			}
-			const roleTrucker = models4logist.CounterpartyRoleTrucker
-			_, truckerCounterparty := orderDto.WithCounterparties.GetCounterpartyByRoleAndContactID(roleTrucker, byContactID)
+			const roleTrucker = dbo4logist.CounterpartyRoleTrucker
+			_, truckerCounterparty := orderDto.GetCounterpartyByRoleAndContactID(roleTrucker, byContactID)
 			if truckerCounterparty == nil {
-				truckerCounterparty = &models4logist.OrderCounterparty{
+				truckerCounterparty = &dbo4logist.OrderCounterparty{
 					Role:      roleTrucker,
 					ContactID: byContactID,
 					CountryID: orderContact.CountryID,
@@ -126,22 +127,22 @@ func txSetContainerEndpointFields(
 	if endpoint.IsEmpty() {
 		endpoint = nil
 		switch request.Side {
-		case models4logist.EndpointSideArrival:
+		case dbo4logist.EndpointSideArrival:
 			containerPoint.Arrival = endpoint
-		case models4logist.EndpointSideDeparture:
+		case dbo4logist.EndpointSideDeparture:
 			containerPoint.Departure = endpoint
 		}
 	}
-	if request.Side == models4logist.EndpointSideArrival {
+	if request.Side == dbo4logist.EndpointSideArrival {
 		if request.ByContactID != nil && containerPoint.Arrival.ByContactID != "" && (containerPoint.Departure == nil || containerPoint.Departure.ByContactID == "") {
 			if containerPoint.Departure == nil {
-				containerPoint.Departure = &models4logist.ContainerEndpoint{}
+				containerPoint.Departure = &dbo4logist.ContainerEndpoint{}
 			}
 			containerPoint.Departure.ByContactID = containerPoint.Arrival.ByContactID
 		}
 		if request.Dates["scheduledDate"] != "" && (containerPoint.Departure == nil || (containerPoint.Departure.ScheduledDate == "" || containerPoint.Departure.ScheduledDate < containerPoint.Arrival.ScheduledDate)) {
 			if containerPoint.Departure == nil {
-				containerPoint.Departure = &models4logist.ContainerEndpoint{}
+				containerPoint.Departure = &dbo4logist.ContainerEndpoint{}
 			}
 			// Ignore error as it was validated before
 			arrives, _ := time.Parse(time.DateOnly, containerPoint.Arrival.ScheduledDate)
