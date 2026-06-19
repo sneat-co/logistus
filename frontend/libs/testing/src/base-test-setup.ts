@@ -1,4 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// ⚠️ TEST ISOLATION: this file initializes the Angular TestBed environment (a
+// per-realm global). If specs start failing with "Cannot configure the test
+// module ... already instantiated", the cause is the Vitest `pool` packing
+// multiple spec files into one shared worker on low-core CI. The fix lives in
+// vite.config.base.ts: keep `pool: 'forks'` (process-per-file isolation).
+// 'vmThreads' and 'threads' were both tried and BROKEN here — do not re-try them.
 import '@analogjs/vitest-angular/setup-zone';
 import { TestBed } from '@angular/core/testing';
 import {
