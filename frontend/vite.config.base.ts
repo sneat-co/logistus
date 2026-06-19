@@ -59,7 +59,7 @@ export function createBaseViteConfig(
       name,
       watch: false,
       globals: true,
-      pool: 'vmThreads',
+      pool: 'forks', // process isolation: vmThreads leaks Angular's global TestBed across files in a shared worker (fails on low-core CI)
       environment: 'happy-dom',
       include: ['src/**/*.spec.ts'],
       setupFiles: [join(dirname, 'src/test-setup.ts')],
