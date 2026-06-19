@@ -59,7 +59,20 @@ export function createBaseViteConfig(
       name,
       watch: false,
       globals: true,
-      pool: 'forks', // process isolation: vmThreads leaks Angular's global TestBed across files in a shared worker (fails on low-core CI)
+      // TEST ISOLATION — do not change this without reading the following.
+      // Angular's TestBed is a per-realm global; if spec files share a worker,
+      // the 2nd+ file crashes with "Cannot configure the test module ... already
+      // instantiated". This only surfaces under low parallelism (few CPU cores),
+      // i.e. CI — NOT on a high-core dev machine (~1 file/worker there).
+      //
+      // Pools tried (do NOT re-try the broken ones):
+      //   - 'vmThreads' — leaks TestBed across VM contexts in a shared thread. BROKEN (69/71 failed in CI).
+      //   - 'threads'   — worker_threads. Still leaks (zone.js global patches survive the per-file
+      //                   module reset) AND was much slower here. BROKEN (71/71 failed, ~250s in CI).
+      //   - 'forks'     — process-per-file. Fresh realm + fresh zone.js patches per file. WORKS. Chosen.
+      // 'forks' is slower than vmThreads but is the only one that reliably isolates here.
+      // See also src/test-setup.ts.
+      pool: 'forks',
       environment: 'happy-dom',
       include: ['src/**/*.spec.ts'],
       setupFiles: [join(dirname, 'src/test-setup.ts')],
