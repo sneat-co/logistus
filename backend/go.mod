@@ -1,4 +1,4 @@
-module github.com/sneat-co/sneat-mod-logistus
+module github.com/sneat-co/logistus/backend
 
 go 1.21.6
 
