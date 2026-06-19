@@ -59,18 +59,20 @@ export function createBaseViteConfig(
       name,
       watch: false,
       globals: true,
-      // TEST ISOLATION — read this if specs start failing with
-      // "Cannot configure the test module ... already instantiated".
-      // Angular's TestBed is a per-realm global. 'vmThreads' leaked it across
-      // spec files sharing a worker on low-core CI (passes locally with many
-      // cores = ~1 file/worker, fails in CI = many files/worker). We use
-      // 'threads' (worker_threads + per-file isolate) — faster than 'forks' and
-      // resets module-level state per file. If TestBed-isolation errors return
-      // (e.g. via a zone.js global-patch leak that survives module reset, which
-      // only shows under low parallelism), switch this to `pool: 'forks'` for
-      // full per-file process isolation (slower, bulletproof). See also
-      // src/test-setup.ts.
-      pool: 'threads',
+      // TEST ISOLATION — do not change this without reading the following.
+      // Angular's TestBed is a per-realm global; if spec files share a worker,
+      // the 2nd+ file crashes with "Cannot configure the test module ... already
+      // instantiated". This only surfaces under low parallelism (few CPU cores),
+      // i.e. CI — NOT on a high-core dev machine (~1 file/worker there).
+      //
+      // Pools tried (do NOT re-try the broken ones):
+      //   - 'vmThreads' — leaks TestBed across VM contexts in a shared thread. BROKEN (69/71 failed in CI).
+      //   - 'threads'   — worker_threads. Still leaks (zone.js global patches survive the per-file
+      //                   module reset) AND was much slower here. BROKEN (71/71 failed, ~250s in CI).
+      //   - 'forks'     — process-per-file. Fresh realm + fresh zone.js patches per file. WORKS. Chosen.
+      // 'forks' is slower than vmThreads but is the only one that reliably isolates here.
+      // See also src/test-setup.ts.
+      pool: 'forks',
       environment: 'happy-dom',
       include: ['src/**/*.spec.ts'],
       setupFiles: [join(dirname, 'src/test-setup.ts')],

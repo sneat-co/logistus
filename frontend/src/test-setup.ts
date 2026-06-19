@@ -7,13 +7,15 @@
 // instantiated"):
 //
 // Angular's TestBed environment is a per-realm global. Whether two spec files
-// collide on it depends on the Vitest `pool` (see vite.config.base.ts):
-//   - 'vmThreads' — leaked TestBed across files in a shared worker → REMOVED.
-//   - 'threads'   — current. worker_threads + per-file module isolation; fast.
-//   - 'forks'     — process-per-file; slowest but bulletproof isolation.
+// collide on it depends on the Vitest `pool` (set in vite.config.base.ts).
+// Empirically, in CI (low CPU cores → many files per worker):
+//   - 'vmThreads' → BROKEN (leaks TestBed across VM contexts in a shared thread)
+//   - 'threads'   → BROKEN (zone.js global patches survive the per-file module
+//                   reset; also much slower here)
+//   - 'forks'     → WORKS (process-per-file: fresh realm AND fresh zone.js patches)
 //
-// These failures only surface under low parallelism (few CPU cores), e.g. CI —
-// NOT on a high-core dev machine. If they reappear, the fix is to set
-// `pool: 'forks'` in vite.config.base.ts (do NOT just chase it in this file).
+// These failures only show under low parallelism, NOT on a high-core dev box.
+// If they reappear, keep/restore `pool: 'forks'` in vite.config.base.ts — do
+// NOT chase it here, and do NOT re-try 'threads'/'vmThreads'.
 
 export {};
