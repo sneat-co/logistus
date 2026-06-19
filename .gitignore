@@ -1,0 +1,11 @@
+.DS_Store
+*.swp
+node_modules/
+dist/
+.nx/cache
+.nx/workspace-data
+.angular/
+/backend/bin/
+*.test
+*.out
+.firebase/
