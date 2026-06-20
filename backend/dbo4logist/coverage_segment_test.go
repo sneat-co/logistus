@@ -78,6 +78,12 @@ func TestContainerSegmentKey_Validate_Cov(t *testing.T) {
 	badFrom := valid
 	badFrom.From = SegmentEndpoint{SegmentCounterparty: SegmentCounterparty{Role: CounterpartyRoleTrucker}}
 	assert.Error(t, badFrom.Validate())
+
+	// An empty ContainerID must be rejected (previously passed due to swapped
+	// validateContainerID arguments).
+	emptyContainerID := valid
+	emptyContainerID.ContainerID = ""
+	assert.Error(t, emptyContainerID.Validate())
 }
 
 func TestContainerSegment_Validate_Cov(t *testing.T) {

@@ -180,6 +180,51 @@ func TestAddSegment_WithByParty(t *testing.T) {
 	assert.Equal(t, mocks4logist.Trucker1ContactID, segment.ByContactID)
 }
 
+// TestAddOrUpdateShippingPoints_NilEndpointGuard reproduces the nil-pointer dereference that
+// occurred when a segment carried Dates but the ContainerEndpoints.Departure/Arrival pointers were
+// nil. addOrUpdateShippingPoints must allocate the endpoint before setting its ScheduledDate.
+func TestAddOrUpdateShippingPoints_NilEndpointGuard(t *testing.T) {
+	ctx := context.Background()
+	tx := mocks4logist.MockTx(t)
+
+	const fromContactID, toContactID = "fromCP", "toCP"
+
+	order := &dbo4logist.OrderDbo{
+		WithShippingPoints: dbo4logist.WithShippingPoints{
+			ShippingPoints: []*dbo4logist.OrderShippingPoint{
+				{ID: "sp_from", Counterparty: dbo4logist.ShippingPointCounterparty{ContactID: fromContactID}},
+				{ID: "sp_to", Counterparty: dbo4logist.ShippingPointCounterparty{ContactID: toContactID}},
+			},
+		},
+	}
+	params := newOrderWorkerParams(order)
+
+	segment := &dbo4logist.ContainerSegment{
+		ContainerSegmentKey: dbo4logist.ContainerSegmentKey{
+			ContainerID: "c1",
+			From:        dbo4logist.SegmentEndpoint{SegmentCounterparty: dbo4logist.SegmentCounterparty{ContactID: fromContactID, Role: dbo4logist.CounterpartyRoleTrucker}},
+			To:          dbo4logist.SegmentEndpoint{SegmentCounterparty: dbo4logist.SegmentCounterparty{ContactID: toContactID, Role: dbo4logist.CounterpartyRoleTrucker}},
+		},
+		Dates: &dbo4logist.SegmentDates{Departs: "2030-01-01", Arrives: "2030-01-02"},
+	}
+	containerData := dto4logist.SegmentContainerData{ID: "c1"}
+
+	require.NotPanics(t, func() {
+		err := addOrUpdateShippingPoints(ctx, tx, params, order, segment, containerData)
+		require.NoError(t, err)
+	})
+
+	fromCP := order.GetContainerPoint("c1", "sp_from")
+	require.NotNil(t, fromCP)
+	require.NotNil(t, fromCP.Departure)
+	assert.Equal(t, "2030-01-01", fromCP.Departure.ScheduledDate)
+
+	toCP := order.GetContainerPoint("c1", "sp_to")
+	require.NotNil(t, toCP)
+	require.NotNil(t, toCP.Arrival)
+	assert.Equal(t, "2030-01-02", toCP.Arrival.ScheduledDate)
+}
+
 // TestAddSegment_ContainerNotFound verifies the error path when the referenced container is absent.
 func TestAddSegment_ContainerNotFound(t *testing.T) {
 	ctx := context.Background()

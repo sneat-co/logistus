@@ -120,7 +120,7 @@ func (v ContainerSegmentKey) String() string {
 
 // Validate returns nil if the ContainerSegmentKey is valid, otherwise returns the first error.
 func (v ContainerSegmentKey) Validate() error {
-	if err := validateContainerID(v.ContainerID, "containerID"); err != nil {
+	if err := validateContainerID("containerID", v.ContainerID); err != nil {
 		return err
 	}
 	if err := v.From.Validate(); err != nil {

@@ -205,6 +205,9 @@ func addOrUpdateShippingPoints(
 		fromContainerData.ToUnload = nil
 		var containerEndpoints dbo4logist.ContainerEndpoints
 		if segment.Dates != nil {
+			if containerEndpoints.Departure == nil {
+				containerEndpoints.Departure = &dbo4logist.ContainerEndpoint{}
+			}
 			containerEndpoints.Departure.ScheduledDate = segment.Dates.Departs
 		}
 		if err := addContainerPoint(orderDto, fromShippingPoint.ID, containerData, containerEndpoints); err != nil {
@@ -216,6 +219,9 @@ func addOrUpdateShippingPoints(
 		toContainerData.ToLoad = nil
 		var containerDates dbo4logist.ContainerEndpoints
 		if segment.Dates != nil {
+			if containerDates.Arrival == nil {
+				containerDates.Arrival = &dbo4logist.ContainerEndpoint{}
+			}
 			containerDates.Arrival.ScheduledDate = segment.Dates.Arrives
 		}
 		if err := addContainerPoint(orderDto, toShippingPoint.ID, toContainerData, containerDates); err != nil {
