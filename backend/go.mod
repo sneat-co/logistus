@@ -5,7 +5,7 @@ go 1.26
 require (
 	github.com/dal-go/dalgo v0.62.7
 	github.com/sneat-co/contactus/backend v0.1.0
-	github.com/sneat-co/sneat-core-modules v0.38.59
+	github.com/sneat-co/sneat-core-modules v0.38.60
 	github.com/sneat-co/sneat-go-core v0.55.4
 	github.com/stretchr/testify v1.11.1
 	github.com/strongo/random v0.0.1
@@ -30,7 +30,3 @@ require (
 	github.com/strongo/logus v0.4.1 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
-
-replace github.com/sneat-co/contactus/backend => ../../contactus/backend
-
-replace github.com/sneat-co/sneat-core-modules => ../../sneat-core-modules
