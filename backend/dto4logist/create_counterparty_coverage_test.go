@@ -3,8 +3,8 @@ package dto4logist
 import (
 	"testing"
 
-	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/contactus/backend/dto4contactus"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
