@@ -5,6 +5,6 @@ import { createBaseViteConfig } from '../../vite.config.base';
 export default defineConfig(() =>
 	createBaseViteConfig({
 		dirname: __dirname,
-		name: 'logist-app',
+		name: 'logistus-app',
 	}),
 );
