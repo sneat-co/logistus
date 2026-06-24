@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
+	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
