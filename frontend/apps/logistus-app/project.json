@@ -2,30 +2,30 @@
   "name": "logistus-app",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "sourceRoot": "apps/logist-app/src",
+  "sourceRoot": "apps/logistus-app/src",
   "prefix": "sneat",
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:application",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/apps/logist-app",
-        "index": "apps/logist-app/src/index.html",
-        "browser": "apps/logist-app/src/main.ts",
+        "outputPath": "dist/apps/logistus-app",
+        "index": "apps/logistus-app/src/index.html",
+        "browser": "apps/logistus-app/src/main.ts",
         "polyfills": ["zone.js"],
         "allowedCommonJsDependencies": ["qrcode"],
-        "tsConfig": "apps/logist-app/tsconfig.app.json",
+        "tsConfig": "apps/logistus-app/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
-          "apps/logist-app/src/favicon.ico",
-          "apps/logist-app/src/assets",
+          "apps/logistus-app/src/favicon.ico",
+          "apps/logistus-app/src/assets",
           {
             "glob": "**/*.svg",
             "input": "node_modules/ionicons/dist/ionicons/svg",
             "output": "./svg"
           }
         ],
-        "styles": ["apps/logist-app/src/styles.scss"],
+        "styles": ["apps/logistus-app/src/styles.scss"],
         "scripts": []
       },
       "configurations": {
@@ -44,8 +44,8 @@
           ],
           "fileReplacements": [
             {
-              "replace": "apps/logist-app/src/environments/environment.ts",
-              "with": "apps/logist-app/src/environments/environment.prod.ts"
+              "replace": "apps/logistus-app/src/environments/environment.ts",
+              "with": "apps/logistus-app/src/environments/environment.prod.ts"
             }
           ],
           "outputHashing": "all"
@@ -83,9 +83,9 @@
     },
     "test": {
       "executor": "@nx/vitest:test",
-      "outputs": ["{workspaceRoot}/coverage/apps/logist-app"],
+      "outputs": ["{workspaceRoot}/coverage/apps/logistus-app"],
       "options": {
-        "tsConfig": "apps/logist-app/tsconfig.spec.json"
+        "tsConfig": "apps/logistus-app/tsconfig.spec.json"
       }
     }
   }
