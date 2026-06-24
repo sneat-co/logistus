@@ -14,14 +14,14 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { CONTACT_ROLES_BY_TYPE, IContactRole } from '@sneat/app';
-import { NewCompanyFormComponent } from '@sneat/contactus-shared';
+import { NewCompanyFormComponent } from '@sneat/extension-contactus-shared';
 import { ClassName, ISelectItem } from '@sneat/ui';
 import {
   ContactRole,
+  IContactContext,
   NewContactBaseDboAndSpaceRef,
-} from '@sneat/contactus-core';
+} from '@sneat/extension-contactus-contract';
 import { SpaceBaseComponent } from '@sneat/space-components';
-import { IContactContext } from '@sneat/contactus-core';
 import { first } from 'rxjs';
 
 @Component({

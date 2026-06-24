@@ -7,10 +7,10 @@ import {
   IonLabel,
   IonText,
 } from '@ionic/angular/standalone';
-import { ContactInputComponent } from '@sneat/contactus-shared';
+import { ContactInputComponent } from '@sneat/extension-contactus-shared';
 import { excludeUndefined } from '@sneat/core';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
-import { IContactContext } from '@sneat/contactus-core';
+import { IContactContext } from '@sneat/extension-contactus-contract';
 import {
   IAddOrderShippingPointRequest,
   ILogistOrderContext,

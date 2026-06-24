@@ -11,8 +11,8 @@ import {
   IContactContext,
   LogistOrderContactRole,
   ContactType,
-} from '@sneat/contactus-core';
-import { ContactInputComponent } from '@sneat/contactus-shared';
+} from '@sneat/extension-contactus-contract';
+import { ContactInputComponent } from '@sneat/extension-contactus-shared';
 import { LogistOrderService } from '../../services';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';

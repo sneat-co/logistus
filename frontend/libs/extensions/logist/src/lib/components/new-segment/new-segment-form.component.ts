@@ -20,7 +20,7 @@ import {
 } from '@ionic/angular/standalone';
 import { excludeEmpty } from '@sneat/core';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
-import { IContactContext } from '@sneat/contactus-core';
+import { IContactContext } from '@sneat/extension-contactus-contract';
 import {
   IAddSegmentParty,
   IAddSegmentsRequest,

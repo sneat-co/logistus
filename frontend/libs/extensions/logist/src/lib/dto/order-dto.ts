@@ -1,5 +1,8 @@
-import { ContactType, IAddress } from '@sneat/contactus-core';
-import { IContactRequest } from '@sneat/contactus-services';
+import {
+  ContactType,
+  IAddress,
+  IContactRequest,
+} from '@sneat/extension-contactus-contract';
 import { IWithModified } from '@sneat/dto';
 import { ISpaceItemNavContext, ISpaceRequest } from '@sneat/space-models';
 import { CounterpartyRole } from './logist-team-dto';

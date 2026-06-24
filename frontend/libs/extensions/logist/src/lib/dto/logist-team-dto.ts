@@ -1,5 +1,5 @@
 import { INavContext } from '@sneat/core';
-import { IAddress } from '@sneat/contactus-core';
+import { IAddress } from '@sneat/extension-contactus-contract';
 import { ISpaceRequest } from '@sneat/space-models';
 
 export type CounterpartyRole =

@@ -21,7 +21,7 @@ import {
 import {
   ContactsSelectorService,
   IContactSelectorOptions,
-} from '@sneat/contactus-shared';
+} from '@sneat/extension-contactus-shared';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import {

@@ -28,10 +28,10 @@ import {
   AddressForm,
   AddressFormComponent,
   IAddressFormControls,
-} from '@sneat/contactus-shared';
-import { ContactService } from '@sneat/contactus-services';
+} from '@sneat/extension-contactus-shared';
+import { ContactService } from '@sneat/extension-contactus-internal';
 import { excludeUndefined } from '@sneat/core';
-import { IAddress } from '@sneat/contactus-core';
+import { IAddress } from '@sneat/extension-contactus-contract';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import { Subject, takeUntil } from 'rxjs';
