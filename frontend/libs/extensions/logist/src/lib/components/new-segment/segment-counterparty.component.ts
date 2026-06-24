@@ -10,8 +10,8 @@ import {
   IonSegment,
   IonSegmentButton,
 } from '@ionic/angular/standalone';
-import { IContactContext } from '@sneat/contactus-core';
-import { ContactInputComponent } from '@sneat/contactus-shared';
+import { IContactContext } from '@sneat/extension-contactus-contract';
+import { ContactInputComponent } from '@sneat/extension-contactus-shared';
 import { ILogistOrderContext } from '../../dto';
 
 export type SegmentEndpointType = 'port' | 'dispatcher';

@@ -16,9 +16,9 @@ import {
   IonText,
 } from '@ionic/angular/standalone';
 import { CountryInputComponent } from '@sneat/components';
-import { ContactInputComponent } from '@sneat/contactus-shared';
+import { ContactInputComponent } from '@sneat/extension-contactus-shared';
 import { excludeEmpty } from '@sneat/core';
-import { IContactContext, ContactRole } from '@sneat/contactus-core';
+import { IContactContext, ContactRole } from '@sneat/extension-contactus-contract';
 import { ISpaceContext } from '@sneat/space-models';
 import { IOrdersFilter, OrderDirection } from '../../../dto';
 

@@ -20,7 +20,7 @@ import {
   IonSelectOption,
   IonText,
 } from '@ionic/angular/standalone';
-import { LogistOrderContactRole } from '@sneat/contactus-core';
+import { LogistOrderContactRole } from '@sneat/extension-contactus-contract';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import { ILogistOrderContext } from '../../dto';

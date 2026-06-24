@@ -19,7 +19,7 @@ import {
   IonRow,
   IonSpinner,
 } from '@ionic/angular/standalone';
-import { ContactsSelectorService } from '@sneat/contactus-shared';
+import { ContactsSelectorService } from '@sneat/extension-contactus-shared';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import {
   getSegmentCounterparty,

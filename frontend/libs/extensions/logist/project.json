@@ -1,5 +1,5 @@
 {
-  "name": "ext-logist",
+  "name": "ext-logistus",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/extensions/logist/src",

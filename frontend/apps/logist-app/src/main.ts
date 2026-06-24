@@ -19,6 +19,9 @@ import {
   provideSneatAnalytics,
 } from '@sneat/logging';
 import { RANDOM_ID_OPTIONS } from '@sneat/random';
+import { provideAssetusInternal } from '@sneat/extension-assetus-internal';
+import { provideCalendariusInternal } from '@sneat/extension-calendarius-internal';
+import { provideContactusInternal } from '@sneat/extension-contactus-internal';
 import { routes } from './app/logist-app-routing.module';
 import { LogistAppComponent } from './app/logist-app.component';
 import { contactRolesByType } from './app/contact-roles-by-type';
@@ -58,6 +61,12 @@ bootstrapApplication(LogistAppComponent, {
     },
     { provide: EnvConfigToken, useValue: logistAppEnvironmentConfig },
     { provide: CONTACT_ROLES_BY_TYPE, useValue: contactRolesByType },
+    // Bind split-extension DI tokens to their concrete services so components
+    // that inject by token (ContactInputComponent/ContactsSelectorService →
+    // CONTACT_SERVICE, asset/calendar tokens, etc.) resolve instead of NG0201.
+    ...provideAssetusInternal(),
+    ...provideContactusInternal(),
+    ...provideCalendariusInternal(),
     provideRouter([...routes, ...authRoutes]),
     ...(logistAppEnvironmentConfig.sentry
       ? [provideSentryAppInitializer(logistAppEnvironmentConfig.sentry)]

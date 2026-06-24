@@ -20,11 +20,11 @@ import {
   ContactRole,
   ContactType,
   LogistOrderContactRole,
-} from '@sneat/contactus-core';
+} from '@sneat/extension-contactus-contract';
 import {
   ContactsSelectorService,
   IContactSelectorOptions,
-} from '@sneat/contactus-shared';
+} from '@sneat/extension-contactus-shared';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import {

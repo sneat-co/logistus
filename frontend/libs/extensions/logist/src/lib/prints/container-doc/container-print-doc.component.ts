@@ -9,7 +9,7 @@ import {
   IonText,
   IonTextarea,
 } from '@ionic/angular/standalone';
-import { IAddress } from '@sneat/contactus-core';
+import { IAddress } from '@sneat/extension-contactus-contract';
 import { ClassName } from '@sneat/ui';
 import {
   IContainerPoint,

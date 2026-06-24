@@ -13,9 +13,9 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
-import { ContactService } from '@sneat/contactus-services';
+import { ContactService } from '@sneat/extension-contactus-internal';
 import { excludeUndefined } from '@sneat/core';
-import { IContactContext } from '@sneat/contactus-core';
+import { IContactContext } from '@sneat/extension-contactus-contract';
 import { first, takeUntil } from 'rxjs';
 import { ClassName, ISelectItem, SelectFromListComponent } from '@sneat/ui';
 import { SpaceBaseComponent } from '@sneat/space-components';

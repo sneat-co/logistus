@@ -11,8 +11,8 @@ import {
   ContactRole,
   ContactType,
   IContactContext,
-} from '@sneat/contactus-core';
-import { ContactInputComponent } from '@sneat/contactus-shared';
+} from '@sneat/extension-contactus-contract';
+import { ContactInputComponent } from '@sneat/extension-contactus-shared';
 import { ILogistOrderContext } from '../../dto';
 
 @Component({

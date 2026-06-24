@@ -20,12 +20,12 @@ export const routes: Routes = [
     outlet: 'menu',
     pathMatch: 'full',
     loadComponent: () =>
-      import('@sneat/extensions-logist').then((m) => m.LogistMenuLazyComponent),
+      import('@sneat/extension-logistus').then((m) => m.LogistMenuLazyComponent),
   },
   {
     path: 'space/:spaceType/:spaceID',
     loadChildren: () =>
-      import('@sneat/extensions-logist').then(
+      import('@sneat/extension-logistus').then(
         (m) => m.LogistSpaceRoutingModule,
       ),
   },
