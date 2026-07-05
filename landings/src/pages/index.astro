@@ -1,0 +1,408 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ServiceCard from "../components/ServiceCard.astro";
+
+// "What it is" — the core domain model, grounded in the logistus backend
+// (dbo4logist / facade4logist). No invented concepts.
+const model = [
+  {
+    icon: "📦",
+    title: "Orders",
+    text: "A shipment — import, export or internal — with a status lifecycle from draft through quoting to active and completed. Each order carries its route, containers and counterparties.",
+  },
+  {
+    icon: "🚢",
+    title: "Containers",
+    text: "8, 10, 20 and 40-foot boxes (including high-cube). Add them to an order and follow each one through the shipping points on its journey.",
+  },
+  {
+    icon: "📍",
+    title: "Shipping points",
+    text: "The stops on a container's route. Each point has tasks — pick, drop, load, unload — plus arrival and departure dates and times.",
+  },
+  {
+    icon: "🧭",
+    title: "Route segments",
+    text: "Break a journey into legs. Each segment has its own counterparties, departure and arrival dates, and the loads picked up or dropped along the way.",
+  },
+];
+
+// Built capabilities — grounded in the Go facade (facade4logist) and API
+// (api4logist). Everything here maps to a real endpoint.
+const capabilities = [
+  {
+    icon: "📦",
+    title: "Order management",
+    text: "Create and manage shipping orders with a direction (import, export, internal) and a status lifecycle through quoting, active, completed and archived.",
+  },
+  {
+    icon: "🚢",
+    title: "Containers & points",
+    text: "Add containers to an order and route them through shipping points — setting freight fields, dates, times and the pick / drop / load / unload tasks at each stop.",
+  },
+  {
+    icon: "🧭",
+    title: "Route segments",
+    text: "Split a container's journey into segments, each with its own per-leg counterparties and departure / arrival dates.",
+  },
+  {
+    icon: "🤝",
+    title: "Counterparties & roles",
+    text: "Attach the companies on a shipment — buyer, trucker, dispatcher, freight forwarder, customs broker, shipping line, warehouse operator — drawn from your Sneat contacts.",
+  },
+  {
+    icon: "🧾",
+    title: "Shipping documents",
+    text: "Generate printable paperwork: container documents, shipping instructions, an order expedition sheet and a trucker summary.",
+  },
+  {
+    icon: "⚙️",
+    title: "Logistics space settings",
+    text: "Configure the space you operate in — the company roles you work with and per-space defaults for your orders.",
+  },
+];
+
+// In the ecosystem — Logistus is a Sneat extension built on the shared graph.
+// Contactus + Spaceus are real, load-bearing dependencies today; the calendar
+// and debts links are the direction, and are labelled as such below.
+const ecosystem = [
+  { icon: "👤", module: "Contactus", text: "Counterparties — truckers, brokers, forwarders, shipping lines — are your Sneat contacts, wired through the relationship graph." },
+  { icon: "🏢", module: "Spaceus", text: "Every order lives inside a space; who can see and change it follows the space's membership boundary." },
+  { icon: "🗓️", module: "Calendarius", text: "Direction: surface shipment dates and shipping-point milestones on the shared Sneat calendar." },
+  { icon: "💳", module: "Debtus", text: "Direction: flow freight charges and settlements with counterparties into the shared debts ledger." },
+];
+
+// Roadmap — honest not-yet-built. The domain engine exists in the backend;
+// the web app UI is early and these are the next steps.
+const roadmap = [
+  { icon: "🧑‍💼", title: "Full web app", text: "The app that puts orders, containers, segments and documents at your fingertips is in active development." },
+  { icon: "💬", title: "Quoting workflow", text: "The order lifecycle already models quote-requested and quoting states; the request-for-quote flow is being built out." },
+  { icon: "🔔", title: "Live tracking & alerts", text: "Status updates and notifications as containers move through their shipping points." },
+  { icon: "🔗", title: "Calendar & debts wiring", text: "Connect shipment dates to Calendarius and freight charges to Debtus across the ecosystem." },
+];
+---
+
+<BaseLayout>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1>Freight &amp; container logistics, <span class="accent">orchestrated</span>.</h1>
+      <p class="lede">
+        Logistus manages shipping orders end to end — containers and route
+        segments, shipping points with pick / drop / load / unload tasks, every
+        counterparty on the job, and the documents that move freight. Built on
+        the Sneat ecosystem.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/login">Open Logistus</a>
+        <a class="btn btn-secondary" href="#what">See how it works</a>
+      </div>
+
+      <p class="microcopy">
+        📦 Order to delivery · 🚢 Container tracking · 🤝 Every counterparty · 🔒 Space-scoped
+      </p>
+    </div>
+  </section>
+
+  <!-- What it is -->
+  <section id="what" class="section">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">What it is</p>
+        <h2>One model for a shipment</h2>
+        <p>
+          An <strong>order</strong> holds <strong>containers</strong> that move
+          through <strong>shipping points</strong> along <strong>route
+          segments</strong> — a shared model for "what is being shipped, by whom,
+          and where it is on its journey".
+        </p>
+      </div>
+      <div class="grid grid-4">
+        {model.map((m) => (
+          <div class="step">
+            <span class="step-icon" aria-hidden="true">{m.icon}</span>
+            <h3>{m.title}</h3>
+            <p>{m.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Capabilities -->
+  <section id="capabilities" class="section soft">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">Capabilities</p>
+        <h2>Built for real shipments</h2>
+        <p>
+          The order, container, segment and document machinery already exists in
+          the Logistus backend — here is what it does today.
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+        {capabilities.map((c) => (
+          <div class="cap-tile">
+            <span class="cap-icon" aria-hidden="true">{c.icon}</span>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- In the ecosystem -->
+  <section id="ecosystem" class="section">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">In the ecosystem</p>
+        <h2>A Sneat extension, not an island</h2>
+        <p>
+          Logistus is built on the shared Sneat graph. The companies on a
+          shipment are your contacts; every order lives in a space. The calendar
+          and debts links below are the direction — the freight engine underneath
+          is already here.
+        </p>
+      </div>
+
+      <div class="grid grid-4 substrate">
+        {ecosystem.map((s) => (
+          <div class="sub-tile">
+            <span class="sub-icon" aria-hidden="true">{s.icon}</span>
+            <h3>{s.module}</h3>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <p class="substrate-note text-center">
+        Contactus owns the companies, Spaceus owns the space and its members —
+        Logistus attaches to both for the <em>who</em>, and adds the freight
+        domain on top: orders, containers, segments and documents.
+      </p>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section id="roadmap" class="section soft">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">Roadmap</p>
+        <h2>What comes next</h2>
+        <p>
+          The domain engine lives in the backend; the app that surfaces it is
+          early. These are the honest next steps — not yet built.
+        </p>
+      </div>
+      <ul class="soon-grid" aria-label="On the roadmap">
+        {roadmap.map((r) => (
+          <li class="soon-tile">
+            <span aria-hidden="true">{r.icon}</span>
+            <span class="soon-body">
+              <span class="soon-title">{r.title}</span>
+              <span class="soon-text">{r.text}</span>
+            </span>
+            <span class="pill pill-soon">Soon</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Privacy / trust band -->
+  <section class="section privacy">
+    <div class="container">
+      <div class="text-center section-head">
+        <p class="eyebrow">Your shipments, your space</p>
+        <h2>Space-scoped by design</h2>
+      </div>
+      <div class="grid grid-3 trust">
+        <div class="trust-tile">
+          <h3>🔒 Scoped to your space</h3>
+          <p>Every order lives inside your own Sneat space; access follows the space's membership boundary — no one outside it can see your shipments.</p>
+        </div>
+        <div class="trust-tile">
+          <h3>🧾 Documents on demand</h3>
+          <p>Container documents, shipping instructions, expedition sheets and trucker summaries are generated from your order — the same data, on paper when you need it.</p>
+        </div>
+        <div class="trust-tile">
+          <h3>🏗️ API-first &amp; consistent</h3>
+          <p>Every change goes through the Logistus facade, which keeps orders, containers and their briefs consistent — the shipment view never drifts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="section cta-band">
+    <div class="container text-center">
+      <h2>Move freight with one system.</h2>
+      <p>Logistus is the freight-logistics module of the Sneat ecosystem — orders, containers, route segments and documents, in one space.</p>
+      <a class="btn btn-primary" href="/login">Open Logistus</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(
+      135deg,
+      var(--lg-hero-1) 0%,
+      var(--lg-hero-2) 100%
+    );
+    padding-block: var(--space-5);
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+  }
+  .hero .accent {
+    color: var(--color-accent);
+  }
+  .lede {
+    font-size: 1.15rem;
+    max-width: 54ch;
+    margin-inline: auto;
+    color: var(--lg-ink);
+    opacity: 0.82;
+  }
+  .cta-row {
+    display: flex;
+    gap: var(--space-2);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+  .microcopy {
+    margin-top: var(--space-2);
+    margin-bottom: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .step {
+    text-align: center;
+    padding: var(--space-2);
+  }
+  .step-icon {
+    font-size: 2rem;
+    display: block;
+  }
+  .step h3 {
+    font-size: 1.1rem;
+    margin-top: 0.4rem;
+  }
+
+  .cap-tile {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--lg-radius);
+    padding: var(--space-3);
+    box-shadow: var(--shadow);
+  }
+  .cap-icon {
+    font-size: 1.9rem;
+  }
+  .cap-tile h3 {
+    font-size: 1.1rem;
+    margin: 0.5rem 0 0.3rem;
+  }
+  .cap-tile p {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .substrate {
+    align-items: stretch;
+  }
+  .sub-tile {
+    background: var(--lg-hero-1);
+    border-radius: var(--lg-radius);
+    padding: var(--space-3);
+    text-align: center;
+  }
+  .sub-icon {
+    font-size: 1.8rem;
+  }
+  .sub-tile h3 {
+    font-size: 1.05rem;
+    margin: 0.4rem 0 0.3rem;
+    color: var(--color-accent-strong);
+  }
+  .sub-tile p {
+    font-size: 0.88rem;
+    margin: 0;
+  }
+  .substrate-note {
+    max-width: 640px;
+    margin-inline: auto;
+    margin-top: var(--space-4);
+    font-size: 0.95rem;
+  }
+
+  .soon-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: 1fr;
+    max-width: 780px;
+    margin-inline: auto;
+  }
+  .soon-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--lg-radius);
+    padding: 0.85rem 1.1rem;
+  }
+  .soon-tile > span[aria-hidden] {
+    font-size: 1.4rem;
+  }
+  .soon-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .soon-title {
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .soon-text {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+  .soon-tile .pill {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .trust-tile {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--lg-radius);
+    padding: var(--space-3);
+  }
+  .trust-tile h3 {
+    font-size: 1.05rem;
+  }
+
+  .cta-band {
+    background: var(--lg-soft);
+    text-align: center;
+  }
+  .cta-band .btn {
+    margin-top: var(--space-1);
+  }
+
+  @media (min-width: 720px) {
+    .soon-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

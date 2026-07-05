@@ -1,0 +1,37 @@
+/*
+ * Logistus.app design tokens — freight & container logistics.
+ * A deep maritime "cargo teal" primary (ports, containers, shipping lanes,
+ * dependability) with a warm "in-transit / customs" amber accent — deliberately
+ * distinct from Calendarius's royal blue, Assetus's indigo, ReQuoter's
+ * teal-green, RSVP.express's coral and GameBoard's dark scoreboard.
+ */
+:root {
+  /* Brand — cargo teal, with a warm "in-transit" amber accent */
+  --lg-teal: #0e7490;          /* primary — CTAs, accents (ocean/cargo teal) */
+  --lg-teal-strong: #155e75;   /* hover / shade */
+  --lg-sky: #67e8f9;           /* light accent */
+  --lg-amber: #f59e0b;         /* "in-transit / customs" highlight, used sparingly */
+  --lg-ink: #0b1f2a;           /* primary text + footer (deep harbour navy) */
+  --lg-muted: #4b5f6a;         /* muted text */
+
+  /* Chrome */
+  --lg-bg: #f6fafb;            /* page background */
+  --lg-surface: #ffffff;        /* cards */
+  --lg-soft: #e7f4f7;           /* alt section */
+  --lg-hero-1: #e4f3f6;         /* hero gradient top */
+  --lg-hero-2: #cfeaf0;         /* hero gradient bottom */
+  --lg-border: #d3e3e8;
+  --lg-danger: #d64545;
+
+  /* Status pills */
+  --lg-live-bg: #cff3fa;
+  --lg-live-ink: #155e75;
+  --lg-soon-bg: #eef2f4;
+  --lg-soon-ink: #4b5f6a;
+
+  /* Type & shape */
+  --lg-font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --lg-radius: 16px;
+  --lg-radius-pill: 999px;
+  --lg-shadow: 0 10px 26px rgba(11, 31, 42, 0.12);
+}
