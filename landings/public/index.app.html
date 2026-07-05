@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Logistus app</title>
+    <meta name="description" content="The Logistus app — freight & container logistics for the Sneat ecosystem." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --teal: #0e7490;
+        --teal-strong: #155e75;
+        --amber: #f59e0b;
+        --ink: #0b1f2a;
+        --muted: #4b5f6a;
+        --bg: #f6fafb;
+        --hero-1: #e4f3f6;
+        --hero-2: #cfeaf0;
+        --surface: #ffffff;
+        --border: #d3e3e8;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 100%);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      header {
+        padding: 1.1rem 1.25rem;
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .brand .tld { color: var(--teal); }
+      main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 18px 44px rgba(11, 31, 42, 0.14);
+        padding: 2.25rem 2rem;
+        text-align: center;
+      }
+      .mark {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1.1rem;
+        display: block;
+      }
+      h1 {
+        font-size: 1.6rem;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.6rem;
+      }
+      .accent { color: var(--teal); }
+      p {
+        color: var(--muted);
+        margin: 0 0 1.4rem;
+        line-height: 1.55;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.8rem 1.5rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 1rem;
+        text-decoration: none;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: transform 0.12s ease, background 0.2s ease;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary { background: var(--teal); color: #fff; }
+      .btn-primary:hover { background: var(--teal-strong); }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--amber);
+        margin-bottom: 1rem;
+      }
+      .status::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--amber);
+      }
+      .foot {
+        font-size: 0.8rem;
+        color: var(--muted);
+        text-align: center;
+        padding: 1rem;
+      }
+      .foot a { color: var(--teal-strong); text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <!-- App shell marker: distinguishes the root-mounted app from the landing.
+         KEEP the id so the edge worker + smoke test can tell the two apart. -->
+    <div id="logistus-app">
+      <header>
+        <a class="brand" href="/">Logistus<span class="tld">.app</span></a>
+      </header>
+      <main>
+        <section class="card">
+          <svg class="mark" viewBox="0 0 64 64" role="img" aria-label="Logistus">
+            <rect width="64" height="64" rx="14" fill="#0e7490" />
+            <rect x="12" y="24" width="40" height="22" rx="3" fill="none" stroke="#a5f0fc" stroke-width="3.2" />
+            <line x1="21" y1="27" x2="21" y2="43" stroke="#a5f0fc" stroke-width="2.4" />
+            <line x1="28" y1="27" x2="28" y2="43" stroke="#a5f0fc" stroke-width="2.4" />
+            <line x1="36" y1="27" x2="36" y2="43" stroke="#a5f0fc" stroke-width="2.4" />
+            <line x1="43" y1="27" x2="43" y2="43" stroke="#a5f0fc" stroke-width="2.4" />
+            <circle cx="32" cy="17" r="4.2" fill="#f59e0b" />
+          </svg>
+          <div class="status">App coming soon</div>
+          <h1>The Logistus <span class="accent">app</span></h1>
+          <p>
+            The freight workspace — orders, containers, route segments, shipping
+            points and documents — is on its way here. In the meantime, learn
+            what Logistus is and where it fits in the Sneat ecosystem.
+          </p>
+          <a class="btn btn-primary" href="/">Explore Logistus →</a>
+        </section>
+      </main>
+      <div class="foot">
+        Part of the <a href="https://sneat.co" target="_blank" rel="noopener">Sneat</a> ecosystem
+      </div>
+    </div>
+  </body>
+</html>

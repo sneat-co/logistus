@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "logistus",
+  "compatibility_date": "2026-06-23",
+  "workers_dev": true,
+  // Edge router: reserved public paths -> landing; everything else -> the
+  // root-mounted app shell (index.app.html). run_worker_first makes the Worker
+  // authoritative for the split (see worker.js).
+  "main": "worker.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  },
+  // ROUTING NUANCE (differs from calendarius, which uses a custom_domain):
+  // logistus.app's apex AND www already have pre-existing **proxied** A records
+  // pointing at Firebase Hosting (199.36.158.100). A Worker custom_domain attach
+  // would conflict with those records, and the deploy token here is read-only for
+  // DNS — we cannot delete them. Instead we bind both hostnames as **zone routes**.
+  // Because both are already proxied through Cloudflare, a route makes this Worker
+  // intercept the requests and serve the landing/app shell, shadowing Firebase,
+  // with ZERO DNS writes.
+  //
+  // www -> apex: served as a 301 by this Worker (see worker.js), so no duplicate
+  // content is served on the www route.
+  "routes": [
+    { "pattern": "logistus.app/*", "zone_name": "logistus.app" },
+    { "pattern": "www.logistus.app/*", "zone_name": "logistus.app" }
+  ]
+}
