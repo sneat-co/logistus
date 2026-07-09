@@ -6,11 +6,11 @@ import (
 
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/update"
-	"github.com/sneat-co/ext-contactus/backend/contactusmodels/briefs4contactus"
 	dal4contactus2 "github.com/sneat-co/contactus/backend/dal4contactus"
 	dbo4contactus2 "github.com/sneat-co/contactus/backend/dbo4contactus"
 	dto4contactus2 "github.com/sneat-co/contactus/backend/dto4contactus"
 	facade4contactus2 "github.com/sneat-co/contactus/backend/facade4contactus"
+	"github.com/sneat-co/ext-contactus/backend/contactusmodels/briefs4contactus"
 	"github.com/sneat-co/logistus/backend/const4logistus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
