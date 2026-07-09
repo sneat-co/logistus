@@ -3,7 +3,7 @@ package dbo4logist
 import (
 	"testing"
 
-	"github.com/sneat-co/contactus-ext/backend/contactusmodels/briefs4contactus"
+	"github.com/sneat-co/ext-contactus/backend/contactusmodels/briefs4contactus"
 	"github.com/stretchr/testify/assert"
 )
 
