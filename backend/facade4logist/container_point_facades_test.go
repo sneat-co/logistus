@@ -1,6 +1,7 @@
 package facade4logist
 
 import (
+	"context"
 	"testing"
 
 	"github.com/sneat-co/logistus/backend/dbo4logist"
@@ -259,7 +260,7 @@ func TestTxDeleteContainerPoints(t *testing.T) {
 	t.Run("nothing_to_delete_when_container_missing", func(t *testing.T) {
 		order := mocks4logist.ValidOrderDto1(t)
 		params := newOrderParamsForOrder(order)
-		err := txDeleteContainerPoints(nil, nil, params, dto4logist.ContainerPointsRequest{
+		err := txDeleteContainerPoints(context.TODO(), nil, params, dto4logist.ContainerPointsRequest{
 			ContainerID:      "noSuchContainer",
 			ShippingPointIDs: []string{mocks4logist.Port2dock1shippingPointID},
 		})
@@ -282,7 +283,7 @@ func TestTxDeleteContainerPoints(t *testing.T) {
 				mocks4logist.ShippingPoint1WithSingleContainerID,
 			},
 		}
-		err := txDeleteContainerPoints(nil, nil, params, req)
+		err := txDeleteContainerPoints(context.TODO(), nil, params, req)
 		assert.NoError(t, err)
 		assert.True(t, params.Changed.ContainerPoints)
 		assert.Less(t, len(order.ContainerPoints), beforeCP)
