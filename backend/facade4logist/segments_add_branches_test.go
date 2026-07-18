@@ -100,7 +100,7 @@ func TestDeleteSegments_ClearsDepartureScheduledDate(t *testing.T) {
 	segment := order.Segments[0]
 	fromCP := order.GetContainerPoint(segment.ContainerID, segment.From.ShippingPointID)
 	require.NotNil(t, fromCP)
-	fromCP.ContainerEndpoints.Departure = &dbo4logist.ContainerEndpoint{ScheduledDate: "2030-09-09"}
+	fromCP.Departure = &dbo4logist.ContainerEndpoint{ScheduledDate: "2030-09-09"}
 
 	params := newOrderWorkerParams(order)
 	request := dto4logist.DeleteSegmentsRequest{
@@ -303,8 +303,8 @@ func TestAddContainerPoint_NewWithLoadAndUnload(t *testing.T) {
 	assert.Equal(t, 2, cp.ToLoad.NumberOfPallets)
 	require.NotNil(t, cp.ToUnload)
 	assert.Equal(t, 1, cp.ToUnload.NumberOfPallets)
-	require.NotNil(t, cp.ContainerEndpoints.Arrival)
-	assert.Equal(t, "2030-02-02", cp.ContainerEndpoints.Arrival.ScheduledDate)
+	require.NotNil(t, cp.Arrival)
+	assert.Equal(t, "2030-02-02", cp.Arrival.ScheduledDate)
 }
 
 // TestAddContainerPoint_UpdatesExisting covers the branch where the container point already exists
@@ -337,8 +337,8 @@ func TestAddContainerPoint_UpdatesExisting(t *testing.T) {
 	require.NotNil(t, cp)
 	require.NotNil(t, cp.ToLoad)
 	assert.Equal(t, 5, cp.ToLoad.NumberOfPallets)
-	require.NotNil(t, cp.ContainerEndpoints.Departure)
-	assert.Equal(t, "2030-03-03", cp.ContainerEndpoints.Departure.ScheduledDate)
+	require.NotNil(t, cp.Departure)
+	assert.Equal(t, "2030-03-03", cp.Departure.ScheduledDate)
 }
 
 // TestAddShippingPointToOrderIfNeeded_ExistingShortCircuits verifies that no DB lookup happens when
