@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
@@ -79,14 +79,17 @@ func seedLogistSpace(ctx context.Context, t *testing.T, tx dal.ReadwriteTransact
 // in-memory DB, asserting the persisted order, derived contacts, containers and returned brief.
 func TestCreateOrderTxWorker_CreatesOrderAndContacts(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 	params := newSpaceParams()
 	request := validCreateOrderRequest()
 
 	var orderBrief *dbo4logist.OrderBrief
-	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) (err error) {
+	require.NoError(t, db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		seedLogistSpace(ctx, t, tx, "", 0)
 		seedContact(ctx, t, tx, "c1", "Buyer 1", "IE")
+		return nil
+	}))
+	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) (err error) {
 		orderBrief, err = createOrderTxWorker(ctx, tx, params, "u1", request)
 		return err
 	})
@@ -114,14 +117,17 @@ func TestCreateOrderTxWorker_CreatesOrderAndContacts(t *testing.T) {
 // already has a prefix and counter, it is incremented (via Update) and the prefix is applied.
 func TestCreateOrderTxWorker_IncrementsExistingCounterAndPrefix(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 	params := newSpaceParams()
 	request := validCreateOrderRequest()
 
 	var orderBrief *dbo4logist.OrderBrief
-	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) (err error) {
+	require.NoError(t, db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		seedLogistSpace(ctx, t, tx, "ORD", 41)
 		seedContact(ctx, t, tx, "c1", "Buyer 1", "IE")
+		return nil
+	}))
+	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) (err error) {
 		orderBrief, err = createOrderTxWorker(ctx, tx, params, "u1", request)
 		return err
 	})
@@ -136,12 +142,15 @@ func TestCreateOrderTxWorker_IncrementsExistingCounterAndPrefix(t *testing.T) {
 // validation before being inserted.
 func TestCreateOrderTxWorker_FailsWhenCounterpartyContactMissing(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 	params := newSpaceParams()
 	request := validCreateOrderRequest()
 
-	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) (err error) {
+	require.NoError(t, db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		seedLogistSpace(ctx, t, tx, "", 0)
+		return nil
+	}))
+	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) (err error) {
 		// Note: contact "c1" is intentionally NOT seeded.
 		_, err = createOrderTxWorker(ctx, tx, params, "u1", request)
 		return err
@@ -185,17 +194,20 @@ func TestCreateOrder_EndToEnd(t *testing.T) {
 	orig := dal4spaceus.RunSpaceWorkerWithUserContext
 	defer func() { dal4spaceus.RunSpaceWorkerWithUserContext = orig }()
 
-	db := dalgo2memory.NewDB()
+	ctx := facade.NewContextWithUserID(context.Background(), "u1")
+	db := sneatcoretesting.NewMemoryDB()
+	require.NoError(t, db.RunReadwriteTransaction(ctx, func(txCtx context.Context, tx dal.ReadwriteTransaction) error {
+		seedLogistSpace(txCtx, t, tx, "", 0)
+		seedContact(txCtx, t, tx, "c1", "Buyer 1", "IE")
+		return nil
+	}))
 	dal4spaceus.RunSpaceWorkerWithUserContext = func(ctx facade.ContextWithUser, spaceID coretypes.SpaceID, worker func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *dal4spaceus.SpaceWorkerParams) error) error {
 		return db.RunReadwriteTransaction(ctx, func(txCtx context.Context, tx dal.ReadwriteTransaction) error {
-			seedLogistSpace(txCtx, t, tx, "", 0)
-			seedContact(txCtx, t, tx, "c1", "Buyer 1", "IE")
 			ctxWithUser := facade.NewContextWithUser(txCtx, ctx.User())
 			return worker(ctxWithUser, tx, newSpaceParams())
 		})
 	}
 
-	ctx := facade.NewContextWithUserID(context.Background(), "u1")
 	orderBrief, err := CreateOrder(ctx, validCreateOrderRequest())
 	require.NoError(t, err)
 	require.NotNil(t, orderBrief)
@@ -206,7 +218,7 @@ func TestCreateOrder_EndToEnd(t *testing.T) {
 // that a new order must have at least one counterparty.
 func TestAddContactsFromCounterparties_PanicsWhenNoCounterparties(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 	order := &dbo4logist.OrderDbo{}
 
 	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
@@ -223,7 +235,7 @@ func TestAddContactsFromCounterparties_PanicsWhenNoCounterparties(t *testing.T) 
 // at the same contact produce a single OrderContact.
 func TestAddContactsFromCounterparties_DeduplicatesContacts(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 
 	order := &dbo4logist.OrderDbo{
 		OrderBase: dbo4logist.OrderBase{
@@ -236,8 +248,11 @@ func TestAddContactsFromCounterparties_DeduplicatesContacts(t *testing.T) {
 		},
 	}
 
-	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+	require.NoError(t, db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		seedContact(ctx, t, tx, "c1", "Buyer 1", "IE")
+		return nil
+	}))
+	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		return addContactsFromCounterparties(ctx, tx, txTestSpaceID, order)
 	})
 	require.NoError(t, err)
