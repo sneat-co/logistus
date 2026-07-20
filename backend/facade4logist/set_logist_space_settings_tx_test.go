@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
 	"github.com/sneat-co/contactus/backend/dbo4contactus"
@@ -75,12 +75,17 @@ func seedTeamContact(ctx context.Context, t *testing.T, tx dal.ReadwriteTransact
 // the "contact already exists" branch where updateContact yields no updates (VAT and roles match),
 // so the logist space record is inserted.
 func TestSetLogistSpaceSettingsTx_UpdatePathNoContactChange(t *testing.T) {
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 	ctx := context.Background()
 	request := newLogistSettingsRequest("VAT123")
 
 	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		seedTeamContact(ctx, t, tx, "VAT123", []string{string(dbo4logist.CompanyRoleDispatcher)})
+		return nil
+	})
+	require.NoError(t, err)
+
+	err = db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		params := newLogistWorkerParams("IE")
 		return setLogistSpaceSettingsTx(ctx, request, tx, params)
 	})
@@ -103,13 +108,18 @@ func TestSetLogistSpaceSettingsTx_UpdatePathNoContactChange(t *testing.T) {
 // TestSetLogistSpaceSettingsTx_SpaceCountryChanged exercises the branch that records a space
 // country update when request.Address.CountryID differs from the space's current country.
 func TestSetLogistSpaceSettingsTx_SpaceCountryChanged(t *testing.T) {
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 	ctx := context.Background()
 	request := newLogistSettingsRequest("VAT123")
 
 	var params *dal4spaceus.ModuleSpaceWorkerParams[*dbo4logist.LogistSpaceDbo]
 	err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		seedTeamContact(ctx, t, tx, "VAT123", []string{string(dbo4logist.CompanyRoleDispatcher)})
+		return nil
+	})
+	require.NoError(t, err)
+
+	err = db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		params = newLogistWorkerParams("ES") // current space country differs from request "IE"
 		return setLogistSpaceSettingsTx(ctx, request, tx, params)
 	})
