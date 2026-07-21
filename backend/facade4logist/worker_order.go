@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dal4spaceus"

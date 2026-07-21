@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/sneat-go-core/validate"
 	"github.com/strongo/random"
 	"github.com/strongo/slice"

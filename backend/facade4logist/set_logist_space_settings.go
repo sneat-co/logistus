@@ -5,7 +5,8 @@ import (
 	"fmt"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	dal4contactus2 "github.com/sneat-co/contactus/backend/dal4contactus"
 	dbo4contactus2 "github.com/sneat-co/contactus/backend/dbo4contactus"
 	dto4contactus2 "github.com/sneat-co/contactus/backend/dto4contactus"
@@ -53,7 +54,7 @@ func setLogistSpaceSettingsTx(
 
 	logistSpace := dbo4logist.NewLogistSpaceEntry(request.SpaceID)
 	if err = tx.Get(ctx, logistSpace.Record); err != nil {
-		if !dal.IsNotFound(err) {
+		if !record.IsNotFound(err) {
 			return err
 		}
 	} else if err = logistSpace.Data.Validate(); err != nil {
@@ -61,7 +62,7 @@ func setLogistSpaceSettingsTx(
 	}
 	var teamContact dal4contactus2.ContactEntry
 	if teamContact, err = dal4contactus2.GetContactByID(ctx, tx, request.SpaceID, string(request.SpaceID)); err != nil {
-		if !dal.IsNotFound(err) {
+		if !record.IsNotFound(err) {
 			return fmt.Errorf("failed to get contact record: %w", err)
 		}
 	}
@@ -71,7 +72,7 @@ func setLogistSpaceSettingsTx(
 		SpaceModuleEntry:  dal4contactus2.NewContactusSpaceEntry(request.SpaceID),
 	}
 
-	if dal.IsNotFound(err) {
+	if record.IsNotFound(err) {
 		createContactRequest := dto4contactus2.CreateContactRequest{
 			Status:       "active",
 			ContactID:    string(request.SpaceID),

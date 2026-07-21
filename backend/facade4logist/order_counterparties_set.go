@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
@@ -43,7 +44,7 @@ func setOrderCounterpartyTxWorker(
 	}
 	order := params.Order
 	contacts := make([]dal4contactus.ContactEntry, 0)
-	recordsToGet := []dal.Record{
+	recordsToGet := []record.Record{
 		order.Record, // we need to get an order record for updating
 		// And we need to get all Contacts that are going to be added as Contacts
 	}

@@ -1,19 +1,18 @@
 package dbo4logist
 
 import (
-	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/record"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 )
 
 // Order is a context for an order
 type Order struct {
-	record.WithID[string]
+	dalrecord.WithID[string]
 	Dto *OrderDbo
 }
 
 // NewOrderKey create new order key
-func NewOrderKey(spaceID coretypes.SpaceID, orderID string) *dal.Key {
+func NewOrderKey(spaceID coretypes.SpaceID, orderID string) *dalrecord.Key {
 	if spaceID == "" {
 		panic("spaceID is empty")
 	}
@@ -21,7 +20,7 @@ func NewOrderKey(spaceID coretypes.SpaceID, orderID string) *dal.Key {
 		panic("orderID is empty")
 	}
 	logistSpaceKey := newLogistSpaceKey(spaceID)
-	return dal.NewKeyWithParentAndID(logistSpaceKey, OrdersCollection, orderID)
+	return dalrecord.NewKeyWithParentAndID(logistSpaceKey, OrdersCollection, orderID)
 }
 
 // NewOrder creates new order context
@@ -32,7 +31,7 @@ func NewOrder(spaceID coretypes.SpaceID, orderID string) (order Order) {
 	order.FullID = getOrderFullShortID(spaceID, orderID)
 	order.Key = key
 	order.Dto = dto
-	order.Record = dal.NewRecordWithData(key, dto)
+	order.Record = dalrecord.NewRecordWithData(key, dto)
 	return
 }
 
@@ -45,6 +44,6 @@ func NewOrderWithData(spaceID coretypes.SpaceID, orderID string, dto *OrderDbo) 
 	order.ID = orderID
 	order.Key = key
 	order.Dto = dto
-	order.Record = dal.NewRecordWithData(key, dto)
+	order.Record = dalrecord.NewRecordWithData(key, dto)
 	return
 }

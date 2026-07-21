@@ -3,7 +3,7 @@ package dbo4logist
 import (
 	"fmt"
 
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record/update"
 	"github.com/strongo/slice"
 	"github.com/strongo/validation"
 )
