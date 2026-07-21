@@ -2,15 +2,13 @@ package dbo4logist
 
 import (
 	"fmt"
-	"strings"
-
-	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/record"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/logistus/backend/const4logistus"
 	dbo4spaceus2 "github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/strongo/validation"
+	"strings"
 )
 
 // OrderCounter is a counter for orders
@@ -72,11 +70,11 @@ func (v LogistSpaceDbo) Validate() error {
 }
 
 // LogistSpaceEntry is a context for LogistTeam
-type LogistSpaceEntry = record.DataWithID[coretypes.ExtID, *LogistSpaceDbo]
+type LogistSpaceEntry = dalrecord.DataWithID[coretypes.ExtID, *LogistSpaceDbo]
 
-func newLogistSpaceKey(spaceID coretypes.SpaceID) *dal.Key {
+func newLogistSpaceKey(spaceID coretypes.SpaceID) *dalrecord.Key {
 	key := dbo4spaceus2.NewSpaceKey(spaceID)
-	return dal.NewKeyWithParentAndID(key, dbo4spaceus2.SpaceModulesCollection, const4logistus.ExtensionID)
+	return dalrecord.NewKeyWithParentAndID(key, dbo4spaceus2.SpaceModulesCollection, const4logistus.ExtensionID)
 }
 
 // NewLogistSpaceEntry creates new LogistSpaceEntry
@@ -84,6 +82,6 @@ func NewLogistSpaceEntry(spaceID coretypes.SpaceID) (logistSpace LogistSpaceEntr
 	logistSpace.ID = const4logistus.ExtensionID
 	logistSpace.Key = newLogistSpaceKey(spaceID)
 	logistSpace.Data = new(LogistSpaceDbo)
-	logistSpace.Record = dal.NewRecordWithData(logistSpace.Key, logistSpace.Data)
+	logistSpace.Record = dalrecord.NewRecordWithData(logistSpace.Key, logistSpace.Data)
 	return logistSpace
 }

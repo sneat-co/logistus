@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/mocks/mock_dal"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/contactus/backend/dbo4contactus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/sneat-core-modules/linkage/dbo4linkage"
@@ -20,7 +20,7 @@ func MockTx(t *testing.T) (tx *mock_dal.MockReadwriteTransaction) {
 	tx = mock_dal.NewMockReadwriteTransaction(mockCtrl)
 	tx.EXPECT().
 		Get(gomock.Any(), gomock.Any()).
-		DoAndReturn(func(ctx context.Context, record dal.Record) error {
+		DoAndReturn(func(ctx context.Context, record dalrecord.Record) error {
 			record.SetError(nil)
 			var spaceID coretypes.SpaceID
 			switch record.Key().Collection() {
@@ -98,7 +98,7 @@ func MockTx(t *testing.T) (tx *mock_dal.MockReadwriteTransaction) {
 					contactDto.Type = "company"
 					contactDto.Title = "Trucker 1"
 				default:
-					return dal.ErrRecordNotFound
+					return dalrecord.ErrRecordNotFound
 				}
 				dbo4linkage.UpdateRelatedIDs(spaceID, &contactDto.WithRelated, &contactDto.WithRelatedIDs)
 			default:

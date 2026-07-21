@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -71,5 +71,5 @@ func TestMockTx_GetUnknownContactReturnsNotFound(t *testing.T) {
 	contact := dal4contactus.NewContactEntry(mockTxSpaceID, "nosuchcontact")
 	err := tx.Get(ctx, contact.Record)
 	require.Error(t, err)
-	assert.True(t, dal.IsNotFound(err), "expected a not-found error, got: %v", err)
+	assert.True(t, record.IsNotFound(err), "expected a not-found error, got: %v", err)
 }

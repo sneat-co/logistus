@@ -7,7 +7,8 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
@@ -42,7 +43,7 @@ func createOrderTxWorker(
 ) (orderBrief *dbo4logist.OrderBrief, err error) {
 	logistSpace := dbo4logist.NewLogistSpaceEntry(request.SpaceID)
 	if err = tx.Get(ctx, logistSpace.Record); err != nil {
-		if dal.IsNotFound(err) {
+		if record.IsNotFound(err) {
 			err = nil // OK
 		} else {
 			return nil, fmt.Errorf("failed to load logistus team record: %w", err)
@@ -157,7 +158,7 @@ func addContactsFromCounterparties(ctx context.Context, tx dal.ReadTransaction, 
 		panic("at least 1 counterparty should be added to a new order")
 	}
 	contacts := make([]dal4contactus.ContactEntry, 0, len(order.Counterparties))
-	records := make([]dal.Record, 0, len(order.Counterparties))
+	records := make([]record.Record, 0, len(order.Counterparties))
 	contactIDs := make([]string, 0, len(order.Counterparties))
 	for _, cp := range order.Counterparties {
 		if slice.Index(contactIDs, cp.ContactID) < 0 {

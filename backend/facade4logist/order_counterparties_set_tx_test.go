@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/mocks/mock_dal"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/contactus/backend/dbo4contactus"
 	"github.com/sneat-co/ext-contactus/backend/contactusmodels/briefs4contactus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
@@ -87,7 +87,7 @@ func fillContactsTx(t *testing.T, contacts map[string]*dbo4contactus.ContactDbo)
 	ctrl := gomock.NewController(t)
 	tx := mock_dal.NewMockReadwriteTransaction(ctrl)
 
-	fill := func(record dal.Record) {
+	fill := func(record dalrecord.Record) {
 		record.SetError(nil)
 		switch record.Key().Collection() {
 		case dbo4logist.OrdersCollection:
@@ -102,14 +102,14 @@ func fillContactsTx(t *testing.T, contacts map[string]*dbo4contactus.ContactDbo)
 	}
 
 	tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).DoAndReturn(
-		func(_ context.Context, records []dal.Record) error {
+		func(_ context.Context, records []dalrecord.Record) error {
 			for _, r := range records {
 				fill(r)
 			}
 			return nil
 		}).AnyTimes()
 	tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(
-		func(_ context.Context, r dal.Record) error {
+		func(_ context.Context, r dalrecord.Record) error {
 			fill(r)
 			return nil
 		}).AnyTimes()
