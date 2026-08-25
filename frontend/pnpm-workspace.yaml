@@ -13,7 +13,8 @@ allowBuilds:
   unrs-resolver: true
 
 minimumReleaseAgeExclude:
-  - '@sneat/extension-assetus-internal@0.0.5'
+  - '@sneat/extension-assetus-internal@0.0.6'
+  - '@sneat/extension-assetus-contract@0.2.0'
   - '@sneat/api-firebase-auth@0.26.4'
   - '@sneat/api-public@0.26.4'
   - '@sneat/api@0.26.4'
@@ -79,6 +80,14 @@ overrides:
   '@sneat/extension-calendarius-shared': 0.26.4
   '@sneat/space-nav-ionic': 0.26.4
   '@sneat/space-nav-router': 0.26.4
+  # @angular/fire@20.0.1 has no stable Angular-22 release (removal tracked
+  # separately) and its bundled `ng add` schematics still depend on
+  # @angular-devkit/{core,schematics}@20.3.18. Force those two packages to
+  # the workspace's own 22.1.5 everywhere so @angular/fire@20.0.1 is the
+  # ONLY sub-22 package left in the resolved graph.
+  '@angular-devkit/core': 22.1.5
+  '@angular-devkit/schematics': 22.1.5
+  '@schematics/angular': 22.1.5
   rxfire>tslib: ~2.8.0
   # Dedupe @sneat/* core libs to a single 0.26.4 so the new split extension
   # packages (which peer-pin older minor ranges) don't pull duplicate copies,
