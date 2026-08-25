@@ -2,9 +2,9 @@
   <ion-card class="ion-no-margin ion-margin-top">
     <ion-item color="light" class="sneat-no-end-padding">
       <ion-label color="medium"
-        ><b>{{ container?.type }}</b> container #</ion-label
+        ><b>{{ container()?.type }}</b> container #</ion-label
       >
-      <ion-input readonly [value]="container?.number" />
+      <ion-input readonly [value]="container()?.number" />
       <ion-buttons slot="end">
         @if (containerForm.dirty) {
           <ion-button

@@ -39,6 +39,7 @@ describe('ContainerEndpointComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(ContainerEndpointComponent);
+    fixture.componentRef.setInput('space', undefined);
     component = fixture.componentInstance;
   }));
 

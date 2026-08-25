@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Firestore } from '@angular/fire/firestore';
-import { ContactService } from '@sneat/extension-contactus-internal';
+import { ContactService } from '@sneat/extension-contactus';
 import { SneatApiService } from '@sneat/api';
 import { ErrorLogger } from '@sneat/core';
 import { of } from 'rxjs';

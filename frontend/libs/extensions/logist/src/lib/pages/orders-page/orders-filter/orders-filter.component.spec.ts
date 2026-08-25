@@ -17,6 +17,7 @@ describe('OrdersFilterComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(OrdersFilterComponent);
+    fixture.componentRef.setInput('space', undefined);
     component = fixture.componentInstance;
   }));
 

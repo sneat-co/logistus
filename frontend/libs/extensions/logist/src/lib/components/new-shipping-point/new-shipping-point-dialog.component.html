@@ -3,8 +3,8 @@
 </ion-header>
 <ion-content>
   <sneat-new-shipping-point-form
-    [order]="order"
-    [container]="container"
+    [order]="order()"
+    [container]="container()"
     (orderCreated)="onOrderCreated($event)"
   />
 </ion-content>

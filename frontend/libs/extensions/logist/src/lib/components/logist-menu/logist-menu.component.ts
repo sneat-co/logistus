@@ -5,7 +5,7 @@ import {
   RouterModule,
   RouterOutlet,
 } from '@angular/router';
-import { IonList } from '@ionic/angular/standalone';
+import { IonList } from '@ionic/angular';
 import { ISneatAuthState, SneatAuthStateService } from '@sneat/auth-core';
 import { AppVersionComponent } from '@sneat/components';
 import { SpacesMenuComponent } from '@sneat/space-components';

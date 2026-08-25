@@ -23,10 +23,9 @@
     "noFallthroughCasesInSwitch": true,
     "lib": ["ES2023", "DOM"],
     "skipLibCheck": true,
-    "baseUrl": ".",
     "paths": {
-      "@sneat/extension-logistus": ["libs/extensions/logist/src/index.ts"],
-      "@sneat/core/testing": ["libs/testing/src/test-setup.ts"]
+      "@sneat/extension-logistus": ["./libs/extensions/logist/src/index.ts"],
+      "@sneat/core/testing": ["./libs/testing/src/test-setup.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

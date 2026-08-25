@@ -2,12 +2,12 @@ import { JsonPipe } from '@angular/common';
 import {
   AfterViewInit,
   Component,
-  Input,
   OnChanges,
   OnDestroy,
   SimpleChanges,
   ViewChild,
   inject,
+  input
 } from '@angular/core';
 import {
   FormControl,
@@ -23,13 +23,13 @@ import {
   IonItem,
   IonLabel,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   AddressForm,
   AddressFormComponent,
   IAddressFormControls,
-} from '@sneat/extension-contactus-shared';
-import { ContactService } from '@sneat/extension-contactus-internal';
+} from '@sneat/extension-contactus-ui';
+import { ContactService } from '@sneat/extension-contactus';
 import { excludeUndefined } from '@sneat/core';
 import { IAddress } from '@sneat/extension-contactus-contract';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
@@ -70,8 +70,8 @@ export class LogistSpaceSettingsComponent
   private readonly logistSpaceService = inject(LogistSpaceService);
   private readonly contactService = inject(ContactService);
 
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() logistSpace?: ILogistSpaceContext;
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly logistSpace = input<ILogistSpaceContext>();
 
   @ViewChild(AddressFormComponent) addressFormComponent?: AddressFormComponent;
 
@@ -133,7 +133,8 @@ export class LogistSpaceSettingsComponent
       alert('Please make sure address form data are correct.');
       return;
     }
-    if (!this.space) {
+    const space = this.space();
+    if (!space) {
       this.errorLogger.logError('No team context provided.');
       return;
     }
@@ -143,7 +144,7 @@ export class LogistSpaceSettingsComponent
     }
     const request: ISetLogistSpaceSettingsRequest = excludeUndefined({
       roles: this.roles,
-      spaceID: this.space.id,
+      spaceID: space.id,
       address,
       vatNumber: this.vatNumber.value?.trim() || undefined,
       orderNumberPrefix: this.orderNumberPrefix.value || undefined,
@@ -161,19 +162,20 @@ export class LogistSpaceSettingsComponent
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['logistTeam']) {
+      const logistSpace = this.logistSpace();
       if (!this.orderNumberPrefix.dirty) {
         this.orderNumberPrefix.setValue(
-          this.logistSpace?.dbo?.orderNumberPrefix || '',
+          logistSpace?.dbo?.orderNumberPrefix || '',
         );
       }
-      const contactID = this.logistSpace?.dbo?.contactID;
+      const contactID = logistSpace?.dbo?.contactID;
       if (!contactID) {
-        if (this.logistSpace?.dbo == null) {
+        if (logistSpace?.dbo == null) {
           this.address = null;
         }
         return;
       }
-      const space = this.space;
+      const space = this.space();
       if (!space) {
         return;
       }

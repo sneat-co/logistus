@@ -10,7 +10,7 @@
   <ion-row>
     <ion-col [size]="selectedContainer ? 3 : 12">
       <sneat-order-containers-grid
-        [order]="order"
+        [order]="order()"
         (containerSelected)="onContainerSelected($event)"
       />
     </ion-col>
@@ -18,8 +18,8 @@
       <ion-col size="9">
         <ion-card>
           <sneat-order-container
-            [space]="space"
-            [order]="order"
+            [space]="space()"
+            [order]="order()"
             [container]="selectedContainer"
             [i]="indexOfContainer(selectedContainer)"
           />

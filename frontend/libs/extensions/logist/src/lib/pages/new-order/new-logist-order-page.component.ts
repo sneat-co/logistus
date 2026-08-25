@@ -12,8 +12,8 @@ import {
   IonLabel,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
-import { ContactService } from '@sneat/extension-contactus-internal';
+} from '@ionic/angular';
+import { ContactService } from '@sneat/extension-contactus';
 import { excludeUndefined } from '@sneat/core';
 import { IContactContext } from '@sneat/extension-contactus-contract';
 import { first, takeUntil } from 'rxjs';
@@ -168,7 +168,10 @@ export class NewLogistOrderPageComponent extends SpaceBaseComponent {
     });
   };
 
-  onOrderChanged(order: ILogistOrderContext): void {
+  onOrderChanged(order?: ILogistOrderContext): void {
+    if (!order) {
+      return;
+    }
     this.order = order;
   }
 

@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Firestore } from '@angular/fire/firestore';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import { SneatApiService } from '@sneat/api';
 import { ErrorLogger } from '@sneat/core';
 import { of } from 'rxjs';
@@ -54,6 +54,7 @@ describe('OrderContainerComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(OrderContainerComponent);
+    fixture.componentRef.setInput('space', undefined);
     component = fixture.componentInstance;
   }));
 

@@ -1,9 +1,10 @@
 import {
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input,
+  model,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -19,7 +20,7 @@ import {
   IonRow,
   IonText,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CountryFlagPipe } from '@sneat/components';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import {
@@ -65,9 +66,9 @@ export class DispatchPointComponent implements OnChanges {
     OrderContainersSelectorService,
   );
 
-  @Input() dispatchPoint?: IOrderCounterparty;
-  @Input() order?: ILogistOrderContext;
-  @Input() disabled = false;
+  readonly dispatchPoint = input<IOrderCounterparty>();
+  readonly order = input<ILogistOrderContext>();
+  readonly disabled = input(false);
 
   shippingPoint?: IOrderShippingPoint;
   segments?: readonly IContainerSegment[];
@@ -75,7 +76,7 @@ export class DispatchPointComponent implements OnChanges {
   containers?: readonly IOrderContainer[];
   dispatcher?: IOrderCounterparty;
 
-  @Input() deleting = false;
+  readonly deleting = model(false);
 
   notes = new FormControl<string>('');
   address = new FormControl<string>('');
@@ -87,8 +88,8 @@ export class DispatchPointComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['order'] || changes['dispatchPoint']) {
-      const orderDto = this.order?.dbo;
-      const contactID = this.dispatchPoint?.contactID;
+      const orderDto = this.order()?.dbo;
+      const contactID = this.dispatchPoint()?.contactID;
       this.dispatcher = orderDto?.counterparties?.find(
         (c) => c.contactID === contactID && c.role === 'dispatcher',
       );
@@ -104,12 +105,13 @@ export class DispatchPointComponent implements OnChanges {
       this.containerPoints = orderDto?.containerPoints?.filter(
         (cp) => cp.shippingPointID === shippingPointID,
       );
-      this.segments = this.order?.dbo?.segments?.filter(
+      const order = this.order();
+      this.segments = order?.dbo?.segments?.filter(
         (s) =>
           s.from.shippingPointID === shippingPointID ||
           s.to.shippingPointID === shippingPointID,
       );
-      this.containers = this.order?.dbo?.containers?.filter(
+      this.containers = order?.dbo?.containers?.filter(
         (c) =>
           this.segments?.some((s) => s.containerID === c.id) ||
           this.containerPoints?.some((cp) => cp.containerID === c.id),
@@ -126,9 +128,9 @@ export class DispatchPointComponent implements OnChanges {
   assignContainers(event: Event): void {
     event.stopPropagation();
     this.containersSelectorService
-      .selectOrderContainersInModal(this.order)
+      .selectOrderContainersInModal(this.order())
       .then((containers) => {
-        const order = this.order;
+        const order = this.order();
         if (!order?.space?.id) {
           return;
         }
@@ -159,7 +161,7 @@ export class DispatchPointComponent implements OnChanges {
 
   savePoint(event: Event): void {
     event.stopPropagation();
-    const order = this.order,
+    const order = this.order(),
       shippingPoint = this.shippingPoint;
     if (!order || !shippingPoint) {
       return;
@@ -178,22 +180,23 @@ export class DispatchPointComponent implements OnChanges {
   }
 
   deletePoint(): void {
-    if (!this.order || !this.shippingPoint) {
+    const order = this.order();
+    if (!order || !this.shippingPoint) {
       return;
     }
     if (this.shippingPoint) {
       const request: IOrderShippingPointRequest = {
-        spaceID: this.order.space.id,
-        orderID: this.order.id,
+        spaceID: order.space.id,
+        orderID: order.id,
         shippingPointID: this.shippingPoint.id,
       };
-      this.deleting = true;
+      this.deleting.set(true);
       this.orderService.deleteShippingPoint(request).subscribe({
         // eslint-disable-next-line @typescript-eslint/no-empty-function
         next: () => {},
         error: (err) => {
           this.errorLogger.logError(err, 'Failed to delete shipping point');
-          this.deleting = false;
+          this.deleting.set(false);
         },
       });
     }

@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { PopoverController, ToastController } from '@ionic/angular/standalone';
+import { PopoverController, ToastController } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { LogistOrderService } from '../../services';
 

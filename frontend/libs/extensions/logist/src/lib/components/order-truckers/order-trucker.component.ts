@@ -1,9 +1,9 @@
 import {
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import {
   IonButton,
@@ -15,7 +15,7 @@ import {
   IonItemDivider,
   IonLabel,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CountryFlagPipe } from '@sneat/components';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
@@ -57,9 +57,9 @@ export class OrderTruckerComponent implements OnChanges {
   private readonly orderPrintService = inject(OrderPrintService);
   private readonly newSegmentService = inject(NewSegmentService);
 
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() order?: ILogistOrderContext;
-  @Input() trucker?: IOrderCounterparty;
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly order = input<ILogistOrderContext>();
+  readonly trucker = input<IOrderCounterparty>();
 
   // public segments?: ReadonlyArray<IContainerSegment>;
 
@@ -70,15 +70,15 @@ export class OrderTruckerComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     // console.log('OrderTruckerComponent.ngOnChanges', changes);
     if (changes['order'] || changes['trucker']) {
-      const contactID = this.trucker?.contactID;
+      const contactID = this.trucker()?.contactID;
       this.orderSegments = getOrderSegments(
-        this.order?.dbo?.segments?.filter((s) => s.byContactID === contactID),
+        this.order()?.dbo?.segments?.filter((s) => s.byContactID === contactID),
       );
     }
   }
 
   protected addSegment(): void {
-    const order = this.order;
+    const order = this.order();
     if (!order) {
       return;
     }
@@ -92,13 +92,15 @@ export class OrderTruckerComponent implements OnChanges {
   }
 
   deleteTrucker(): void {
-    if (!this.order || !this.trucker) {
+    const trucker = this.trucker();
+    const order = this.order();
+    if (!order || !trucker) {
       return;
     }
     const request: IDeleteCounterpartyRequest = {
-      spaceID: this.order?.space?.id,
-      orderID: this.order.id,
-      contactID: this.trucker?.contactID,
+      spaceID: order?.space?.id,
+      orderID: order.id,
+      contactID: trucker?.contactID,
       role: 'trucker',
     };
     this.deleting = true;
@@ -118,14 +120,15 @@ export class OrderTruckerComponent implements OnChanges {
   }
 
   print(event: Event): void {
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       alert('Can not print without order context');
       return;
     }
     const ctx: IOrderPrintedDocContext = {
-      ...this.order,
+      ...order,
       params: {
-        truckerID: this?.trucker?.contactID,
+        truckerID: this?.trucker()?.contactID,
       },
     };
     this.orderPrintService.openOrderPrintedDocument(

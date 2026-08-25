@@ -1,9 +1,9 @@
 <ion-header>
-  <sneat-dialog-header [dialogTitle]="title" />
+  <sneat-dialog-header [dialogTitle]="title()" />
 </ion-header>
 <ion-content>
   <sneat-order-containers-selector
-    [order]="order"
+    [order]="order()"
     (selectedContainersChange)="onSelectedContainersChanged($event)"
   />
   <div class="ion-padding">

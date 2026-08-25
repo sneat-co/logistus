@@ -3,9 +3,9 @@
     <ion-col size="6">
       <sneat-contact-input
         contactRole="trucker"
-        [label]="endpointSide === 'arrival' ? 'Arrives by' : 'Departs by'"
+        [label]="endpointSide() === 'arrival' ? 'Arrives by' : 'Departs by'"
         [canReset]="true"
-        [space]="space"
+        [space]="space()"
         [contact]="byContact"
         (contactChange)="onByContactChanged($event)"
       />
@@ -20,7 +20,7 @@
       <!--			></sneat-logist-order-counterparty-input>-->
     </ion-col>
     <ion-col size="6">
-      @if (dateTimeTab === "scheduled") {
+      @if (dateTimeTab() === "scheduled") {
         <ion-item>
           <ion-input
             type="date"
@@ -34,7 +34,7 @@
           />
         </ion-item>
       }
-      @if (dateTimeTab === "actual") {
+      @if (dateTimeTab() === "actual") {
         <ion-item>
           <ion-input
             type="date"

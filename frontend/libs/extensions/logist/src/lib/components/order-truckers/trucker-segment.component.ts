@@ -1,9 +1,9 @@
 import {
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import {
   IonButton,
@@ -13,7 +13,7 @@ import {
   IonInput,
   IonItem,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import {
   IDeleteSegmentsRequest,
@@ -47,9 +47,9 @@ export class TruckerSegmentComponent implements OnChanges {
   private readonly orderPrintService = inject(OrderPrintService);
   private readonly errorLogger = inject<IErrorLogger>(ErrorLogger);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() orderSegment?: IOrderSegment;
-  @Input() trucker?: IOrderCounterparty;
+  readonly order = input<ILogistOrderContext>();
+  readonly orderSegment = input<IOrderSegment>();
+  readonly trucker = input<IOrderCounterparty>();
 
   from?: IOrderCounterparty;
   to?: IOrderCounterparty;
@@ -62,25 +62,31 @@ export class TruckerSegmentComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['order'] || changes['segment']) {
-      this.from = this.order?.dbo?.counterparties?.find(
-        (c) =>
-          c.contactID === this.orderSegment?.from?.contactID &&
-          c.role == this.orderSegment?.from?.role,
+      const order = this.order();
+      this.from = order?.dbo?.counterparties?.find(
+        (c) => {
+        const orderSegment = this.orderSegment();
+        return c.contactID === orderSegment?.from?.contactID &&
+          c.role == orderSegment?.from?.role;
+      },
       );
-      this.to = this.order?.dbo?.counterparties?.find(
-        (c) =>
-          c.contactID === this.orderSegment?.to?.contactID &&
-          c.role == this.orderSegment?.to?.role,
+      this.to = order?.dbo?.counterparties?.find(
+        (c) => {
+        const orderSegment = this.orderSegment();
+        return c.contactID === orderSegment?.to?.contactID &&
+          c.role == orderSegment?.to?.role;
+      },
       );
     }
   }
 
   print(event: Event): void {
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       return;
     }
     const ctx: IOrderPrintedDocContext = {
-      ...this.order,
+      ...order,
     };
     this.orderPrintService.openOrderPrintedDocument(
       event,
@@ -90,18 +96,20 @@ export class TruckerSegmentComponent implements OnChanges {
   }
 
   deleteTruckerSegments(): void {
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       throw new Error('order is required');
     }
-    if (!this.orderSegment) {
+    const orderSegment = this.orderSegment();
+    if (!orderSegment) {
       throw new Error('orderSegment is required');
     }
     const request: IDeleteSegmentsRequest = {
-      orderID: this.order.id,
-      spaceID: this.order.space.id,
-      fromShippingPointID: this.orderSegment.from.shippingPointID,
-      toShippingPointID: this.orderSegment.to.shippingPointID,
-      byContactID: this.orderSegment.byContactID,
+      orderID: order.id,
+      spaceID: order.space.id,
+      fromShippingPointID: orderSegment.from.shippingPointID,
+      toShippingPointID: orderSegment.to.shippingPointID,
+      byContactID: orderSegment.byContactID,
     };
 
     this.deleting = true;

@@ -1,11 +1,12 @@
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   SimpleChanges,
   inject,
+  input,
+  model,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -19,7 +20,7 @@ import {
   IonItem,
   IonRow,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { LogistOrderContactRole, ContactType } from '@sneat/extension-contactus-contract';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
@@ -54,26 +55,25 @@ export class OrderCounterpartyComponent implements OnChanges {
   private readonly orderService = inject(LogistOrderService);
   private readonly toastController = inject(ToastController);
 
-  @Input() labelPosition?: 'fixed' | 'stacked' | 'floating';
-  @Input() readonly = false;
-  @Input() useColumns = true;
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() refNumLabel = 'Ref #';
+  readonly labelPosition = input<'fixed' | 'stacked' | 'floating'>();
+  readonly readonly = input(false);
+  readonly useColumns = input(true);
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly refNumLabel = input('Ref #');
 
-  @Input() label?: string = undefined;
+  readonly label = input<string>();
 
-  @Input() canChangeContact = true;
-  @Input() counterpartyRole?: CounterpartyRole;
-  @Input() contactType: ContactType = 'company';
-  @Input() contactRole?: LogistOrderContactRole;
+  readonly canChangeContact = input(true);
+  readonly counterpartyRole = input<CounterpartyRole>();
+  readonly contactType = input<ContactType>('company');
+  readonly contactRole = input<LogistOrderContactRole>();
 
   // We do not need parent contact type as for now it's always 'company' in logist order
-  @Input() parentRole?: LogistOrderContactRole;
-  @Input() parentType: ContactType = 'company';
+  readonly parentRole = input<LogistOrderContactRole>();
+  readonly parentType = input<ContactType>('company');
 
-  @Input() selectOnly = false;
-  @Input() order?: ILogistOrderContext;
-  @Output() readonly orderChange = new EventEmitter<ILogistOrderContext>();
+  readonly selectOnly = input(false);
+  readonly order = model<ILogistOrderContext>();
 
   counterparty?: IOrderCounterparty;
   @Output() readonly counterpartyChange =
@@ -88,10 +88,10 @@ export class OrderCounterpartyComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (
       changes['order'] ||
-      (changes['counterpartyRole'] && this.order && this.counterpartyRole)
+      (changes['counterpartyRole'] && this.order() && this.counterpartyRole())
     ) {
-      this.counterparty = this.order?.dbo?.counterparties?.find(
-        (c) => c.role === this.counterpartyRole,
+      this.counterparty = this.order()?.dbo?.counterparties?.find(
+        (c) => c.role === this.counterpartyRole(),
       );
       if (!this.isRefNumberChanged) {
         this.refNumber = this.counterparty?.refNumber || '';
@@ -99,13 +99,15 @@ export class OrderCounterpartyComponent implements OnChanges {
     }
   }
 
-  protected onOrderChanged(order: ILogistOrderContext): void {
+  protected onOrderChanged(order?: ILogistOrderContext): void {
+    if (!order) {
+      return;
+    }
     this.setAndEmitOrder(order);
   }
 
   private setAndEmitOrder(order: ILogistOrderContext): void {
-    this.order = order;
-    this.orderChange.emit(order);
+    this.order.set(order);
   }
 
   protected onRefNumberChanged(_event: Event): void {
@@ -116,24 +118,25 @@ export class OrderCounterpartyComponent implements OnChanges {
         ...this.counterparty,
         refNumber: this.refNumber,
       };
-      if (this.order?.dbo) {
-        const i = this.order.dbo?.counterparties?.findIndex(
-          (c) => c.role === this.counterpartyRole,
+      const order = this.order();
+      if (order?.dbo) {
+        const i = order.dbo?.counterparties?.findIndex(
+          (c) => c.role === this.counterpartyRole(),
         );
-        this.order = {
-          ...this.order,
+        this.order.set({
+          ...order,
           dbo: {
-            ...this.order.dbo,
+            ...order.dbo,
             counterparties:
-              i !== undefined && i >= 0 && this.order.dbo?.counterparties
+              i !== undefined && i >= 0 && order.dbo?.counterparties
                 ? [
-                    ...this.order.dbo.counterparties.slice(0, i),
+                    ...order.dbo.counterparties.slice(0, i),
                     this.counterparty,
-                    ...this.order.dbo.counterparties.slice(i + 1),
+                    ...order.dbo.counterparties.slice(i + 1),
                   ]
-                : [...(this.order.dbo.counterparties || []), this.counterparty],
+                : [...(order.dbo.counterparties || []), this.counterparty],
           },
-        };
+        });
       }
     }
   }
@@ -144,15 +147,18 @@ export class OrderCounterpartyComponent implements OnChanges {
     if (!this.isRefNumberChanged) {
       return;
     }
-    if (!this.space) {
+    const space = this.space();
+    if (!space) {
       console.error('saveRefNumber(): !this.team');
       return;
     }
-    if (!this.counterpartyRole) {
+    const counterpartyRole = this.counterpartyRole();
+    if (!counterpartyRole) {
       this.errorLogger.logError('saveRefNumber(): !this.counterpartyRole');
       return;
     }
-    if (!this.order?.id) {
+    const order = this.order();
+    if (!order?.id) {
       this.errorLogger.logError('saveRefNumber(): !this.order.id');
       return;
     }
@@ -163,11 +169,11 @@ export class OrderCounterpartyComponent implements OnChanges {
       return;
     }
     const request: ISetOrderCounterpartiesRequest = {
-      spaceID: this.space?.id,
-      orderID: this.order?.id,
+      spaceID: space?.id,
+      orderID: order?.id,
       counterparties: [
         {
-          role: this.counterpartyRole,
+          role: counterpartyRole,
           contactID: this.counterparty?.contactID,
           refNumber: this.refNumber || ' ',
         },

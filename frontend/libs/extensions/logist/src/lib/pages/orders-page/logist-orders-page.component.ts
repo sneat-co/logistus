@@ -9,7 +9,7 @@ import {
   IonLabel,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { excludeEmpty } from '@sneat/core';
 import { SpaceBaseComponent } from '@sneat/space-components';
 import { ClassName } from '@sneat/ui';

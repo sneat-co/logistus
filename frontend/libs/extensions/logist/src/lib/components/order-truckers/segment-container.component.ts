@@ -1,9 +1,9 @@
 import {
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -13,7 +13,7 @@ import {
   IonInput,
   IonItem,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { excludeUndefined } from '@sneat/core';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import {
@@ -43,8 +43,8 @@ export class SegmentContainerComponent implements OnChanges {
   private readonly errorLogger = inject<IErrorLogger>(ErrorLogger);
   private readonly orderService = inject(LogistOrderService);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() segment?: IContainerSegment;
+  readonly order = input<ILogistOrderContext>();
+  readonly segment = input<IContainerSegment>();
 
   readonly freightLoadForm = new FreightLoadForm();
 
@@ -67,13 +67,15 @@ export class SegmentContainerComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['containerID'] || changes['order']) {
-      const containerID = this.segment?.containerID;
-      this.container = this.order?.dbo?.containers?.find(
+      const segment = this.segment();
+      const containerID = segment?.containerID;
+      const order = this.order();
+      this.container = order?.dbo?.containers?.find(
         (c) => c.id === containerID,
       );
 
-      const fromShippingPointID = this.segment?.from?.shippingPointID;
-      this.from = this.order?.dbo?.containerPoints?.find(
+      const fromShippingPointID = segment?.from?.shippingPointID;
+      this.from = order?.dbo?.containerPoints?.find(
         (p) =>
           p.containerID === containerID &&
           p.shippingPointID === fromShippingPointID,
@@ -85,9 +87,10 @@ export class SegmentContainerComponent implements OnChanges {
   }
 
   private setDates(): void {
-    if (this.segment) {
-      this.departureDate.setValue(this.segment.dates?.start || '');
-      this.arrivalDate.setValue(this.segment.dates?.end || '');
+    const segment = this.segment();
+    if (segment) {
+      this.departureDate.setValue(segment.dates?.start || '');
+      this.arrivalDate.setValue(segment.dates?.end || '');
       if (!this.form.enabled) {
         this.form.enable();
       }
@@ -97,22 +100,24 @@ export class SegmentContainerComponent implements OnChanges {
   }
 
   delete(): void {
-    if (!this.order?.id) {
+    const order = this.order();
+    if (!order?.id) {
       return;
     }
-    const containerID = this.segment?.containerID;
+    const segment = this.segment();
+    const containerID = segment?.containerID;
     if (!containerID) {
       return;
     }
     this.deleting = true;
     const request: IDeleteSegmentsRequest =
       excludeUndefined<IDeleteSegmentsRequest>({
-        spaceID: this.order.space.id,
-        orderID: this.order.id,
+        spaceID: order.space.id,
+        orderID: order.id,
         containerIDs: [containerID],
-        fromShippingPointID: this.segment?.from.shippingPointID,
-        toShippingPointID: this.segment?.to.shippingPointID,
-        byContactID: this.segment?.byContactID,
+        fromShippingPointID: segment?.from.shippingPointID,
+        toShippingPointID: segment?.to.shippingPointID,
+        byContactID: segment?.byContactID,
       });
     this.orderService.deleteSegments(request).subscribe({
       error: (err) => {

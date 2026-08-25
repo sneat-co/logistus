@@ -1,10 +1,11 @@
 import {
   ChangeDetectorRef,
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input,
+  model,
 } from '@angular/core';
 import {
   FormControl,
@@ -28,7 +29,7 @@ import {
   IonSegment,
   IonSegmentButton,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import {
@@ -85,10 +86,10 @@ export class OrderContainerComponent implements OnChanges {
   );
   private readonly newShippingPointService = inject(NewShippingPointService);
 
-  @Input() container?: IOrderContainer;
-  @Input() order?: ILogistOrderContext;
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() i?: number;
+  readonly container = model<IOrderContainer>();
+  readonly order = input<ILogistOrderContext>();
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly i = input<number>();
 
   protected tab: 'points' | 'route' | 'notes' = 'points';
 
@@ -115,9 +116,10 @@ export class OrderContainerComponent implements OnChanges {
       this.setFormValues();
     }
     if (changes['order'] || changes['container']) {
-      const containerID = this.container?.id;
+      const container = this.container();
+      const containerID = container?.id;
       this.containerSegments = containerID
-        ? this.order?.dbo?.segments?.filter(
+        ? this.order()?.dbo?.segments?.filter(
             (s) => s.containerID === containerID,
           )
         : undefined;
@@ -128,7 +130,7 @@ export class OrderContainerComponent implements OnChanges {
         this.containerSegments,
       );
       this.containerPoints = containerID
-        ? this.order?.dbo?.containerPoints?.filter(
+        ? this.order()?.dbo?.containerPoints?.filter(
             (cp) => cp.containerID === containerID,
           )
         : undefined;
@@ -140,9 +142,9 @@ export class OrderContainerComponent implements OnChanges {
           this.containerSegments = [];
         }
       }
-      if (this.containerPoints?.length && this.container) {
-        this.container = {
-          ...this.container,
+      if (this.containerPoints?.length && container) {
+        this.container.set({
+          ...container,
           ...this.containerPoints.reduce(
             (total, cp) => ({
               totalLoad: {
@@ -169,14 +171,15 @@ export class OrderContainerComponent implements OnChanges {
             }),
             { totalLoad: {} as IFreightLoad, totalUnload: {} as IFreightLoad },
           ),
-        };
+        });
       }
     }
   }
 
   setFormValues(): void {
-    this.number.setValue(this.container?.number || '');
-    this.instructions.setValue(this.container?.instructions || '');
+    const container = this.container();
+    this.number.setValue(container?.number || '');
+    this.instructions.setValue(container?.instructions || '');
   }
 
   cancelEditing(event: Event): void {
@@ -200,9 +203,9 @@ export class OrderContainerComponent implements OnChanges {
     event.preventDefault();
     this.saving = true;
     this.containerFormGroup.markAsPending();
-    const spaceID = this.space?.id,
-      orderID = this.order?.id,
-      containerID = this.container?.id;
+    const spaceID = this.space()?.id,
+      orderID = this.order()?.id,
+      containerID = this.container()?.id;
     if (!spaceID || !orderID || !containerID) {
       return;
     }
@@ -238,28 +241,31 @@ export class OrderContainerComponent implements OnChanges {
   delete(event: Event): void {
     event.stopPropagation();
     event.preventDefault();
-    if (!this.container) {
+    const container = this.container();
+    if (!container) {
       this.errorLogger.logError(
         'ContainerFormComponent.delete(): container is undefined',
       );
       return;
     }
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       this.errorLogger.logError(
         'ContainerFormComponent.delete(): order is undefined',
       );
       return;
     }
-    if (!this.space) {
+    const space = this.space();
+    if (!space) {
       this.errorLogger.logError(
         'ContainerFormComponent.delete(): team is undefined',
       );
       return;
     }
     const request: IContainerRequest = {
-      spaceID: this.space.id,
-      orderID: this.order.id,
-      containerID: this.container.id,
+      spaceID: space.id,
+      orderID: order.id,
+      containerID: container.id,
     };
     this.deleting = true;
     this.orderService.deleteContainer(request).subscribe({
@@ -276,8 +282,8 @@ export class OrderContainerComponent implements OnChanges {
   addPoints(event: Event): void {
     event.stopPropagation();
     event.preventDefault();
-    const order = this.order;
-    const container = this.container;
+    const order = this.order();
+    const container = this.container();
     if (!order || !container) {
       return;
     }
@@ -291,7 +297,7 @@ export class OrderContainerComponent implements OnChanges {
     } else {
       const props: INewShippingPointParams = {
         order: order,
-        container: this.container,
+        container: this.container(),
       };
       this.newShippingPointService
         .openNewShippingPointDialog(props)
@@ -312,12 +318,13 @@ export class OrderContainerComponent implements OnChanges {
   async addSegment(event: Event): Promise<void> {
     event.stopPropagation();
     event.preventDefault();
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       return;
     }
     await this.newSegmentService.openNewSegmentDialog({
-      order: this.order,
-      container: this.container,
+      order: order,
+      container: this.container(),
     });
   }
 }

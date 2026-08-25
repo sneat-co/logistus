@@ -1,9 +1,9 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import {
   IonContent,
   IonHeader,
   ModalController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { DialogHeaderComponent } from '@sneat/components';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ILogistOrderContext, IOrderContainer } from '../../dto';
@@ -25,18 +25,19 @@ export class NewSegmentDialogComponent {
   private readonly modalController = inject(ModalController);
   private readonly orderNavService = inject(OrderNavService);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() container?: IOrderContainer;
+  readonly order = input<ILogistOrderContext>();
+  readonly container = input<IOrderContainer>();
 
   protected close(): void {
     // this.modalController
     // 	.dismiss()
     // 	.catch(this.errorLogger.logErrorHandler('failed to close NewSegmentComponent'));
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       throw new Error('order is required');
     }
     this.orderNavService
-      .goOrderPage('back', this.order)
+      .goOrderPage('back', order)
       .catch(this.errorLogger.logErrorHandler('failed to go to order page'));
   }
 }

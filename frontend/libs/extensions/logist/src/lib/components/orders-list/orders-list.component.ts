@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { IonCard, IonCardContent } from '@ionic/angular/standalone';
+import { Component, input } from '@angular/core';
+import { IonCard, IonCardContent } from '@ionic/angular';
 import { ISpaceContext } from '@sneat/space-models';
 import { ILogistOrderContext } from '../../dto/order-dto';
 import { OrderCardComponent } from '../order-card/order-card.component';
@@ -10,6 +10,6 @@ import { OrderCardComponent } from '../order-card/order-card.component';
   imports: [OrderCardComponent, IonCard, IonCardContent],
 })
 export class OrdersListComponent {
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() orders?: ILogistOrderContext[];
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly orders = input<ILogistOrderContext[]>();
 }

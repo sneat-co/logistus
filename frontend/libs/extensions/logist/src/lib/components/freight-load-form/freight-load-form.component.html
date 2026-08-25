@@ -4,8 +4,8 @@
   >
   <ion-input
     type="number"
-    [formGroup]="form.group"
-    [formControl]="form.numberOfPallets"
+    [formGroup]="form().group"
+    [formControl]="form().numberOfPallets"
     (ionChange)="onChanged()"
     (keyup.enter)="keyUpEnter.emit($event)"
   />
@@ -13,8 +13,8 @@
   <ion-label color="medium">Gross (kg)</ion-label>
   <ion-input
     type="number"
-    [formGroup]="form.group"
-    [formControl]="form.grossWeightKg"
+    [formGroup]="form().group"
+    [formControl]="form().grossWeightKg"
     (ionChange)="onChanged()"
     (keyup.enter)="keyUpEnter.emit($event)"
   />
@@ -22,8 +22,8 @@
   <ion-label color="medium">Volume (m<sup>3</sup>)</ion-label>
   <ion-input
     type="number"
-    [formGroup]="form.group"
-    [formControl]="form.volumeM3"
+    [formGroup]="form().group"
+    [formControl]="form().volumeM3"
     (ionChange)="onChanged()"
     (keyup.enter)="keyUpEnter.emit($event)"
   />
@@ -34,7 +34,7 @@
   >
   <ion-textarea
     (ionChange)="onChanged()"
-    [formGroup]="form.group"
-    [formControl]="form.note"
+    [formGroup]="form().group"
+    [formControl]="form().note"
   />
 </ion-item>

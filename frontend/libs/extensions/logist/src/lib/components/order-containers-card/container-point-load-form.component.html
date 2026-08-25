@@ -9,7 +9,7 @@
       <ion-label [color]="checked ? 'dark' : 'medium'">{{ label() }}</ion-label>
     </ion-item>
   </ion-col>
-  @if (does(task)) {
+  @if (does(task())) {
     <ion-col size="4">
       <ion-item>
         <ion-label [color]="palletsInput.value ? 'medium' : 'danger'"
@@ -30,7 +30,7 @@
       </ion-item>
     </ion-col>
   }
-  @if (does(task)) {
+  @if (does(task())) {
     <ion-col size="4">
       <ion-item>
         <ion-label [color]="weightInput.value ? 'medium' : 'danger'"

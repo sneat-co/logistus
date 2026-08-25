@@ -1,8 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter, RouteReuseStrategy } from '@angular/router';
-import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { DefaultSneatAppApiBaseUrl, SneatApiBaseUrl } from '@sneat/api';
 import { TelegramAuthService } from '@sneat/auth-core';
 import { authRoutes } from '@sneat/auth-ui';
@@ -21,7 +22,7 @@ import {
 import { RANDOM_ID_OPTIONS } from '@sneat/random';
 import { provideAssetusInternal } from '@sneat/extension-assetus-internal';
 import { provideCalendariusInternal } from '@sneat/extension-calendarius-internal';
-import { provideContactusInternal } from '@sneat/extension-contactus-internal';
+import { provideContactus } from '@sneat/extension-contactus';
 import { routes } from './app/logist-app-routing.module';
 import { LogistAppComponent } from './app/logist-app.component';
 import { contactRolesByType } from './app/contact-roles-by-type';
@@ -37,6 +38,7 @@ if (logistAppEnvironmentConfig.posthog) {
 
 bootstrapApplication(LogistAppComponent, {
   providers: [
+    provideZonelessChangeDetection(),
     provideHttpClient(),
     provideErrorLogger(),
     provideIonicAngular(),
@@ -65,7 +67,7 @@ bootstrapApplication(LogistAppComponent, {
     // that inject by token (ContactInputComponent/ContactsSelectorService →
     // CONTACT_SERVICE, asset/calendar tokens, etc.) resolve instead of NG0201.
     ...provideAssetusInternal(),
-    ...provideContactusInternal(),
+    ...provideContactus(),
     ...provideCalendariusInternal(),
     provideRouter([...routes, ...authRoutes]),
     ...(logistAppEnvironmentConfig.sentry

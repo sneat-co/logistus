@@ -1,10 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -23,7 +23,7 @@ import {
   IonSegmentButton,
   IonSpinner,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import {
@@ -67,10 +67,10 @@ export class OrderContainerPointComponent implements OnChanges {
   private readonly orderService = inject(LogistOrderService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() order?: ILogistOrderContext;
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly order = input<ILogistOrderContext>();
   // @Input() shippingPoint?: IOrderShippingPoint;
-  @Input() containerPoint?: IContainerPoint;
+  readonly containerPoint = input<IContainerPoint>();
 
   protected dateTimeTab: 'scheduled' | 'actual' = 'scheduled';
 
@@ -87,17 +87,17 @@ export class OrderContainerPointComponent implements OnChanges {
   }
 
   cancelRefNumberChanges(): void {
-    this.refNumber.setValue(this.containerPoint?.refNumber || '');
+    this.refNumber.setValue(this.containerPoint()?.refNumber || '');
     this.refNumber.markAsPristine();
   }
 
   cancelNotesChanges(): void {
-    this.notes.setValue(this.containerPoint?.notes || '');
+    this.notes.setValue(this.containerPoint()?.notes || '');
     this.notes.markAsPristine();
   }
 
   onSpecialInstructionsChanged(): void {
-    if (this.notes.value === (this.containerPoint?.notes || '')) {
+    if (this.notes.value === (this.containerPoint()?.notes || '')) {
       this.notes.markAsPristine();
     }
   }
@@ -117,10 +117,11 @@ export class OrderContainerPointComponent implements OnChanges {
   ): void {
     event?.preventDefault();
     event?.stopPropagation();
-    const spaceID = this.space?.id,
-      orderID = this.order?.id,
-      containerID = this.containerPoint?.containerID,
-      shippingPointID = this.containerPoint?.shippingPointID;
+    const containerPoint = this.containerPoint();
+    const spaceID = this.space()?.id,
+      orderID = this.order()?.id,
+      containerID = containerPoint?.containerID,
+      shippingPointID = containerPoint?.shippingPointID;
     if (!spaceID || !orderID || !containerID || !shippingPointID) {
       return;
     }
@@ -151,17 +152,18 @@ export class OrderContainerPointComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['containerPoint'] || changes['order']) {
-      this.shippingPoint = this.containerPoint?.shippingPointID
-        ? this.order?.dbo?.shippingPoints?.find(
-            (sp) => sp.id === this.containerPoint?.shippingPointID,
+      this.shippingPoint = this.containerPoint()?.shippingPointID
+        ? this.order()?.dbo?.shippingPoints?.find(
+            (sp) => sp.id === this.containerPoint()?.shippingPointID,
           )
         : undefined;
-      if (this.containerPoint) {
+      const containerPoint = this.containerPoint();
+      if (containerPoint) {
         if (!this.notes.dirty) {
-          this.notes.setValue(this.containerPoint.notes || '');
+          this.notes.setValue(containerPoint.notes || '');
         }
         if (!this.refNumber.dirty) {
-          this.refNumber.setValue(this.containerPoint.refNumber || '');
+          this.refNumber.setValue(containerPoint.refNumber || '');
         }
       }
     }
@@ -169,25 +171,26 @@ export class OrderContainerPointComponent implements OnChanges {
 
   delete(_event: Event): void {
     // console.log('ContainerPointComponent.delete()', event);
-    const spaceID = this.space?.id;
+    const spaceID = this.space()?.id;
     if (!spaceID) {
       throw new Error(
         'ContainerPointComponent.delete(): spaceID is not defined',
       );
     }
-    const orderID = this.order?.id;
+    const orderID = this.order()?.id;
     if (!orderID) {
       throw new Error(
         'ContainerPointComponent.delete(): orderID is not defined',
       );
     }
-    const containerID = this.containerPoint?.containerID;
+    const containerPoint = this.containerPoint();
+    const containerID = containerPoint?.containerID;
     if (!containerID) {
       throw new Error(
         'ContainerPointComponent.delete(): containerPoint is not defined',
       );
     }
-    const shippingPointID = this.containerPoint?.shippingPointID;
+    const shippingPointID = containerPoint?.shippingPointID;
     if (!shippingPointID) {
       throw new Error(
         'ContainerPointComponent.delete(): shippingPointID is not defined',

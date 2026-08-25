@@ -11,9 +11,9 @@
   @for (counterparty of counterparties; track counterparty) {
     <sneat-logist-order-counterparty
       [label]="counterparty.role | titlecase"
-      [space]="space"
-      [order]="order"
-      [readonly]="readonly"
+      [space]="space()"
+      [order]="order()"
+      [readonly]="readonly()"
       [canChangeContact]="false"
       [counterpartyRole]="counterparty.role"
       contactType="company"

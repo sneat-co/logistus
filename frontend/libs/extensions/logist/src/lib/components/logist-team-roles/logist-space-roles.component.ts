@@ -1,11 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, model } from '@angular/core';
 import {
   IonCard,
   IonCheckbox,
   IonItem,
   IonItemDivider,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { LogistSpaceRole, LogistSpaceRoles } from '../../dto';
 
 @Component({
@@ -21,17 +21,15 @@ export class LogistSpaceRolesComponent {
     .toSorted((a, b) => (a[1] > b[1] ? 1 : -1))
     .map((role) => ({ id: role[0] as LogistSpaceRole, title: role[1] }));
 
-  @Input() selectedRoles: readonly string[] = [];
-  @Output() selectedRolesChange = new EventEmitter<readonly string[]>();
+  readonly selectedRoles = model<readonly string[]>([]);
 
   protected onRoleChanged(event: Event): void {
     const ce: CustomEvent = event as CustomEvent;
     const role = ce.detail.value as LogistSpaceRole;
     if (ce.detail.checked) {
-      this.selectedRoles = [...this.selectedRoles, role];
+      this.selectedRoles.set([...this.selectedRoles(), role]);
     } else {
-      this.selectedRoles = this.selectedRoles.filter((r) => r !== role);
+      this.selectedRoles.set(this.selectedRoles().filter((r) => r !== role));
     }
-    this.selectedRolesChange.emit(this.selectedRoles);
   }
 }

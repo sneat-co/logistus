@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonCard,
@@ -9,7 +9,7 @@ import {
   IonItemDivider,
   IonLabel,
   IonRow,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { excludeZeroValues } from '@sneat/core';
 import { ILogistOrderContext } from '../../dto';
 
@@ -29,7 +29,7 @@ import { ILogistOrderContext } from '../../dto';
   ],
 })
 export class NewOrderContainersFormComponent {
-  @Input() order?: ILogistOrderContext;
+  readonly order = input<ILogistOrderContext>();
   @Output() readonly numberOfContainersChange = new EventEmitter<
     Record<string, number>
   >();

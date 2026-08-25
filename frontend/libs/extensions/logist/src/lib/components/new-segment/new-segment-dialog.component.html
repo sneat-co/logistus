@@ -3,8 +3,8 @@
 </ion-header>
 <ion-content>
   <sneat-new-segment-form
-    [order]="order"
-    [container]="container"
+    [order]="order()"
+    [container]="container()"
     [isInModal]="true"
     (created)="close()"
     (canceled)="close()"

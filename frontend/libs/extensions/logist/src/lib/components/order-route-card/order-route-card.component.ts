@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import {
   IonButton,
   IonButtons,
@@ -9,7 +9,7 @@ import {
   IonItem,
   IonLabel,
   IonRow,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ILogistOrderContext, ITransitPoint } from '../../dto';
 import { TransitPointItemComponent } from './transit-point-item.component';
 
@@ -30,7 +30,7 @@ import { TransitPointItemComponent } from './transit-point-item.component';
   ],
 })
 export class OrderRouteCardComponent {
-  @Input() order: ILogistOrderContext = { id: '', space: { id: '' } };
+  readonly order = input<ILogistOrderContext>({ id: '', space: { id: '' } });
   @Output() orderChange = new EventEmitter<ILogistOrderContext>();
 
   protected addTransitPoint(event: Event): void {
@@ -39,9 +39,12 @@ export class OrderRouteCardComponent {
     alert('Not implemented yet');
   }
 
-  onTransitPointChanged(point: ITransitPoint): void {
+  onTransitPointChanged(point?: ITransitPoint): void {
+    if (!point) {
+      return;
+    }
     // console.log('OrderRouteCardComponent.onTransitPointChanged()', point);
-    let order = this.order;
+    let order = this.order();
     if (!order?.dbo) {
       return;
     }

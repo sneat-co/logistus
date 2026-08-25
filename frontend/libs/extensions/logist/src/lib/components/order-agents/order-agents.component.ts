@@ -2,11 +2,11 @@ import { TitleCasePipe } from '@angular/common';
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import {
   PopoverController,
@@ -17,11 +17,11 @@ import {
   IonItemDivider,
   IonItemGroup,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   ContactsSelectorService,
   IContactSelectorOptions,
-} from '@sneat/extension-contactus-shared';
+} from '@sneat/extension-contactus-ui';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import {
@@ -49,9 +49,9 @@ export class OrderAgentsComponent implements OnChanges {
   private readonly errorLogger = inject<IErrorLogger>(ErrorLogger);
   private readonly popoverController = inject(PopoverController);
 
-  @Input() public readonly = false;
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() order?: ILogistOrderContext;
+  public readonly readonly = input(false);
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly order = input<ILogistOrderContext>();
 
   @Output() added = new EventEmitter<IOrderCounterparty[]>();
 
@@ -59,7 +59,7 @@ export class OrderAgentsComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['order']) {
-      this.counterparties = this.order?.dbo?.counterparties?.filter((c) =>
+      this.counterparties = this.order()?.dbo?.counterparties?.filter((c) =>
         c.role.endsWith('_agent'),
       );
     }
@@ -71,8 +71,8 @@ export class OrderAgentsComponent implements OnChanges {
         event: event,
         component: AgentRoleMenuComponent,
         componentProps: {
-          space: this.space,
-          order: this.order,
+          space: this.space(),
+          order: this.order(),
           selected: (counterparty: IOrderCounterparty) => {
             this.added.emit([counterparty]);
           },
@@ -108,12 +108,13 @@ export class AgentRoleMenuComponent {
   protected readonly popoverController = inject(PopoverController);
   private readonly contactSelectorService = inject(ContactsSelectorService);
 
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() order?: ILogistOrderContext;
-  @Input() selected?: (counterparty: IOrderCounterparty) => void;
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly order = input<ILogistOrderContext>();
+  readonly selected = input<(counterparty: IOrderCounterparty) => void>();
 
   protected openContactSelector(event: Event, role: CounterpartyRole): void {
-    if (!this.space) {
+    const space = this.space();
+    if (!space) {
       this.errorLogger.logError(
         'OrderAgentsComponent.openContactSelector(): team is required',
         undefined,
@@ -122,7 +123,7 @@ export class AgentRoleMenuComponent {
     }
     const selectorOptions: IContactSelectorOptions = {
       componentProps: {
-        space: this.space,
+        space: space,
         contactType: 'company',
         contactRole: role,
       },
@@ -148,12 +149,13 @@ export class AgentRoleMenuComponent {
           address: contactBrief.address,
           countryID: contactBrief.countryID || '--',
         };
-        if (!this.selected) {
+        const selected = this.selected();
+        if (!selected) {
           throw new Error(
             'OrderAgentsComponent.openContactSelector(): selected callback is required',
           );
         }
-        this.selected(counterparty);
+        selected(counterparty);
       })
       .catch(
         this.errorLogger.logErrorHandler('failed to open contact selector'),

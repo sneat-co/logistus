@@ -4,7 +4,7 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ClassName } from '@sneat/ui';
 import { LogistSpaceSettingsComponent } from '../../components/logist-team-settings/logist-space-settings.component';
 import { LogistSpaceService } from '../../services';

@@ -1,5 +1,5 @@
 <ion-card>
-  @if (orderSegment) {
+  @if (orderSegment()) {
     <ion-item
       color="light"
       class="sneat-no-end-padding"
@@ -11,10 +11,10 @@
       <ion-input readonly [value]="to?.title" />
       <ion-buttons slot="end">
         <ion-button color="medium" (click)="assignSegmentsToTransporter()">
-          @if (!trucker) {
+          @if (!trucker()) {
             <ion-label>Assign</ion-label>
           }
-          @if (trucker) {
+          @if (trucker()) {
             <ion-label>Reassign</ion-label>
           }
         </ion-button>
@@ -38,7 +38,7 @@
   <!--&lt;!&ndash;			</ion-button>&ndash;&gt;-->
   <!--&lt;!&ndash;		</ion-buttons>&ndash;&gt;-->
   <!--	</ion-item-divider>-->
-  @for (segment of orderSegment?.containerSegments; track segment) {
-    <sneat-segment-container [order]="order" [segment]="segment" />
+  @for (segment of orderSegment()?.containerSegments; track segment) {
+    <sneat-segment-container [order]="order()" [segment]="segment" />
   }
 </ion-card>

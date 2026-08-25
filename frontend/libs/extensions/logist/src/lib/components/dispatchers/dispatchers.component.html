@@ -5,7 +5,7 @@
 }
 @for (dispatcher of dispatchers; track counterpartyKey($index, dispatcher)) {
   <sneat-order-dispatcher
-    [(order)]="order"
+    [order]="order()"
     [counterparty]="dispatcher"
     (orderChange)="orderChange.emit($event)"
     [orderDispatchers]="dispatchers"

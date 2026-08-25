@@ -14,7 +14,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ClassName } from '@sneat/ui';
 import { LogistSpaceMenuItemsComponent } from '../../components/logist-team-menu-items/logist-space-menu-items.component';
 import { LogistSpaceSettingsComponent } from '../../components/logist-team-settings/logist-space-settings.component';

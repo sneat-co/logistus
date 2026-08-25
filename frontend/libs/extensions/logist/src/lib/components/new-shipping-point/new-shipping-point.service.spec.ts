@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ModalController, NavController } from '@ionic/angular/standalone';
+import { ModalController, NavController } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { OrderNavService } from '../../services';
 import { NewShippingPointService } from './new-shipping-point.service';

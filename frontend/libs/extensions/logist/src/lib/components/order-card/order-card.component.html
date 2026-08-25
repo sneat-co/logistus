@@ -1,12 +1,12 @@
 <ion-card>
-  @if (showHeader) {
+  @if (showHeader()) {
     <ion-item
       color="light"
-      [routerLink]="'../order/' + order?.id"
+      [routerLink]="'../order/' + order()?.id"
       class="sneat-tiny-end-padding"
     >
-      <ion-label [color]="readonly ? 'primary' : undefined">
-        Order # {{ order?.id }} - {{ order?.brief?.direction }}
+      <ion-label [color]="readonly() ? 'primary' : undefined">
+        Order # {{ order()?.id }} - {{ order()?.brief?.direction }}
       </ion-label>
       <ion-buttons slot="end">
         <ion-button
@@ -33,7 +33,7 @@
           <!--					<ion-input [value]="order?.dto?.created?.at" readonly="readonly"></ion-input>-->
           <ion-input
             [value]="
-              (order?.dbo?.createdAt?.seconds || 0) * 1000 | date: 'dd MMM yyyy'
+              (order()?.dbo?.createdAt?.seconds || 0) * 1000 | date: 'dd MMM yyyy'
             "
             readonly="readonly"
           />
@@ -44,9 +44,9 @@
           <ion-label color="medium">Status</ion-label>
           <!--		<ion-input [value]="order?.dto?.status" readonly="readonly"></ion-input>-->
           <ion-select
-            [disabled]="!space || !order?.id"
+            [disabled]="!space() || !order()?.id"
             interface="popover"
-            [value]="order?.dbo?.status"
+            [value]="order()?.dbo?.status"
             (ionChange)="onUserChangedOrderStatus($event)"
           >
             <ion-select-option value="active">Active</ion-select-option>
@@ -68,7 +68,7 @@
     </ion-row>
   </ion-grid>
 
-  @if (readonly) {
+  @if (readonly()) {
     <ion-grid class="ion-grid-layout">
       <ion-row>
         <ion-col size="6">
@@ -101,9 +101,9 @@
     </ion-item-divider>
     <sneat-logist-order-counterparty
       label="Buyer"
-      [space]="space"
-      [order]="order"
-      [readonly]="readonly"
+      [space]="space()"
+      [order]="order()"
+      [readonly]="readonly()"
       counterpartyRole="buyer"
       contactType="company"
       contactRole="buyer"
@@ -111,9 +111,9 @@
     />
     <sneat-logist-order-counterparty
       label="Consignee"
-      [space]="space"
-      [order]="order"
-      [readonly]="readonly"
+      [space]="space()"
+      [order]="order()"
+      [readonly]="readonly()"
       counterpartyRole="consignee"
       contactType="company"
       contactRole="consignee"
@@ -121,9 +121,9 @@
     />
     <sneat-logist-order-counterparty
       label="Notify party"
-      [space]="space"
-      [order]="order"
-      [readonly]="readonly"
+      [space]="space()"
+      [order]="order()"
+      [readonly]="readonly()"
       counterpartyRole="notify_party"
       contactType="company"
       contactRole="notify_party"
@@ -136,9 +136,9 @@
     </ion-item-divider>
     <sneat-logist-order-counterparty
       label="🏗️ From port"
-      [space]="space"
-      [order]="order"
-      [readonly]="readonly"
+      [space]="space()"
+      [order]="order()"
+      [readonly]="readonly()"
       counterpartyRole="port_from"
       contactRole="port"
       contactType="company"
@@ -146,9 +146,9 @@
     />
     <sneat-logist-order-counterparty
       label="🏗️ To port"
-      [space]="space"
-      [order]="order"
-      [readonly]="readonly"
+      [space]="space()"
+      [order]="order()"
+      [readonly]="readonly()"
       counterpartyRole="port_to"
       contactRole="port"
       contactType="company"
@@ -156,9 +156,9 @@
     />
     <sneat-logist-order-counterparty
       label="🚢 Ship"
-      [space]="space"
-      [order]="order"
-      [readonly]="readonly"
+      [space]="space()"
+      [order]="order()"
+      [readonly]="readonly()"
       parentType="company"
       parentRole="shipping_line"
       contactRole="ship"
@@ -168,7 +168,7 @@
       refNumLabel="Voyage"
     />
   </ion-item-group>
-  <sneat-order-agents [space]="space" [order]="order" />
+  <sneat-order-agents [space]="space()" [order]="order()" />
 
   <!--	<sneat-logist-order-counterparties-->
   <!--		[team]="team"-->

@@ -5,7 +5,7 @@ import {
   RouterModule,
   RouterOutlet,
 } from '@angular/router';
-import { IonItem, IonLabel, IonList } from '@ionic/angular/standalone';
+import { IonItem, IonLabel, IonList } from '@ionic/angular';
 import { AuthMenuItemComponent } from '@sneat/auth-ui';
 import { SpaceBaseComponent } from '@sneat/space-components';
 import { ClassName } from '@sneat/ui';

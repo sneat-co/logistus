@@ -1,7 +1,8 @@
-@if (container) {
+@let currentContainer = container();
+@if (currentContainer) {
   <ion-card>
     <ion-item>
-      <ion-label>Container: {{ container.type }}</ion-label>
+      <ion-label>Container: {{ currentContainer.type }}</ion-label>
     </ion-item>
   </ion-card>
 }
@@ -14,7 +15,7 @@
     contactType="company"
     contactRole="trucker"
     [readonly]="readonly"
-    [order]="order"
+    [order]="order()"
     [contact]="byContact"
     [refNumber]="byRefNumber"
     (contactChange)="onByContactChanged($event)"
@@ -51,7 +52,7 @@
       <sneat-segment-counterparty
         [endpointDirection]="'from'"
         [readonly]="readonly"
-        [order]="order"
+        [order]="order()"
         [(contact)]="fromContact"
         [(date)]="fromDate"
         (dateChange)="onFromDateChanged($event)"
@@ -73,7 +74,7 @@
       <sneat-segment-counterparty
         [endpointDirection]="'to'"
         [readonly]="readonly"
-        [order]="order"
+        [order]="order()"
         [(contact)]="toContact"
         [(date)]="toDate"
         [(refNumber)]="toRefNumber"
@@ -84,9 +85,9 @@
   </ion-row>
 </ion-grid>
 
-@if (!container) {
+@if (!container()) {
   <sneat-order-containers-selector
-    [order]="order"
+    [order]="order()"
     (selectedContainersChange)="onSelectedContainersChanged($event)"
   >
     ></sneat-order-containers-selector
@@ -95,7 +96,7 @@
 
 <div class="ion-padding">
   <ion-button (click)="submitAddSegment($event)">Add segment</ion-button>
-  @if (isInModal) {
+  @if (isInModal()) {
     <ion-button
       color="medium"
       fill="clear"

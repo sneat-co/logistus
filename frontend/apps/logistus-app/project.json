@@ -12,7 +12,7 @@
         "outputPath": "dist/apps/logistus-app",
         "index": "apps/logistus-app/src/index.html",
         "browser": "apps/logistus-app/src/main.ts",
-        "polyfills": ["zone.js"],
+        "polyfills": [],
         "allowedCommonJsDependencies": ["qrcode"],
         "tsConfig": "apps/logistus-app/tsconfig.app.json",
         "inlineStyleLanguage": "scss",

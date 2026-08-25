@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Firestore } from '@angular/fire/firestore';
-import { ToastController } from '@ionic/angular/standalone';
+import { ToastController } from '@ionic/angular';
 import { SneatApiService } from '@sneat/api';
 import { ErrorLogger } from '@sneat/core';
 import { of } from 'rxjs';
@@ -50,6 +50,7 @@ describe('OrderCounterpartyComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(OrderCounterpartyComponent);
+    fixture.componentRef.setInput('space', undefined);
     component = fixture.componentInstance;
   }));
 

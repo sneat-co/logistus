@@ -1,16 +1,17 @@
 <ion-item-group>
+  @let index = i();
   <ion-item-divider color="medium">
-    @if (i || i === 0) {
+    @if (index || index === 0) {
       <ion-label>
-        Container #{{ i + 1 }} - <b>{{ container?.type }}</b>
+        Container #{{ index + 1 }} - <b>{{ container()?.type }}</b>
       </ion-label>
     }
     <ion-buttons slot="end">
       @if (!saving && !deleting && !containerFormGroup.dirty) {
         <ion-button
           (click)="print($event)"
-          routerLink="/space/{{ space?.type }}/{{ space?.id }}/order/{{
-            order?.id
+          routerLink="/space/{{ space()?.type }}/{{ space()?.id }}/order/{{
+            order()?.id
           }}/print/container-doc"
           fragment="print"
           target="_blank"
@@ -64,7 +65,7 @@
             label="Pallets"
             [readonly]="true"
             [disabled]="true"
-            [value]="container?.totalLoad?.numberOfPallets"
+            [value]="container()?.totalLoad?.numberOfPallets"
           />
         </ion-item>
       </ion-col>
@@ -75,7 +76,7 @@
             label="Gross (kg)"
             [readonly]="true"
             [disabled]="true"
-            [value]="container?.totalLoad?.grossWeightKg"
+            [value]="container()?.totalLoad?.grossWeightKg"
           />
         </ion-item>
       </ion-col>
@@ -150,14 +151,14 @@
       track containerPointKey(containerPoint)
     ) {
       <sneat-order-container-point
-        [space]="space"
-        [order]="order"
+        [space]="space()"
+        [order]="order()"
         [containerPoint]="containerPoint"
       />
     }
   }
 
   @if (tab === "route") {
-    <sneat-container-segments [order]="order" [container]="container" />
+    <sneat-container-segments [order]="order()" [container]="container()" />
   }
 </ion-item-group>

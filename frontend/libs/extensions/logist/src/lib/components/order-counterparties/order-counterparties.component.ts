@@ -2,11 +2,11 @@ import { LowerCasePipe } from '@angular/common';
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import {
   IonButton,
@@ -15,7 +15,7 @@ import {
   IonItem,
   IonItemDivider,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   ContactRole,
   ContactType,
@@ -24,7 +24,7 @@ import {
 import {
   ContactsSelectorService,
   IContactSelectorOptions,
-} from '@sneat/extension-contactus-shared';
+} from '@sneat/extension-contactus-ui';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import {
@@ -59,17 +59,17 @@ export class OrderCounterpartiesComponent implements OnChanges {
   private readonly contactSelectorService = inject(ContactsSelectorService);
   private readonly ordersService = inject(LogistOrderService);
 
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() order?: ILogistOrderContext;
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly order = input<ILogistOrderContext>();
   @Output() readonly orderChange = new EventEmitter<ILogistOrderContext>();
-  @Input() readonly = false;
-  @Input() emoji?: string;
-  @Input() plural = 'plural TO BE SET';
-  @Input() singular = 'singular TO BE SET';
-  @Input() parentRole?: 'dispatcher' | 'what else?' = 'dispatcher';
-  @Input() contactRole: LogistOrderContactRole = 'location';
-  @Input() counterpartyRole: CounterpartyRole = 'dispatch_point';
-  @Input() contactType?: ContactType;
+  readonly readonly = input(false);
+  readonly emoji = input<string>();
+  readonly plural = input('plural TO BE SET');
+  readonly singular = input('singular TO BE SET');
+  readonly parentRole = input<('dispatcher' | 'what else?') | undefined>('dispatcher');
+  readonly contactRole = input<LogistOrderContactRole>('location');
+  readonly counterpartyRole = input<CounterpartyRole>('dispatch_point');
+  readonly contactType = input<ContactType>();
 
   readonly deleting: IOrderCounterpartyRef[] = [];
 
@@ -84,10 +84,10 @@ export class OrderCounterpartiesComponent implements OnChanges {
   }
 
   private setCounterparties(): void {
-    const counterparties = this.order?.dbo?.counterparties || [];
+    const counterparties = this.order()?.dbo?.counterparties || [];
 
     this.counterparties = counterparties
-      .filter((c) => c.role === this.contactRole)
+      .filter((c) => c.role === this.contactRole())
       .map((c) =>
         c.parent
           ? Object.assign(c, {
@@ -102,7 +102,7 @@ export class OrderCounterpartiesComponent implements OnChanges {
   addCounterparty(event: Event): void {
     event.stopPropagation();
     event.preventDefault();
-    const space = this.space;
+    const space = this.space();
     if (!space) {
       this.errorLogger.logError(
         'ContactInputComponent.openContactSelector(): team is required',
@@ -113,9 +113,9 @@ export class OrderCounterpartiesComponent implements OnChanges {
     const selectorOptions: IContactSelectorOptions = {
       componentProps: {
         space: space,
-        contactRole: this.contactRole as ContactRole,
-        parentRole: this.parentRole as ContactRole,
-        contactType: this.contactType,
+        contactRole: this.contactRole() as ContactRole,
+        parentRole: this.parentRole() as ContactRole,
+        contactType: this.contactType(),
         excludeContacts: this.counterparties?.map((c) => ({
           id: c.contactID,
           space,
@@ -129,35 +129,36 @@ export class OrderCounterpartiesComponent implements OnChanges {
           'OrderCounterpartiesCardComponent.openContactSelector() contact:',
           contact,
         );
-        if (!this.order?.dbo) {
+        const order = this.order();
+        if (!order?.dbo) {
           return;
         }
         if (!contact?.brief) {
           return;
         }
-        if (!this.order?.dbo) {
+        if (!order?.dbo) {
           return;
         }
         const counterparty: IOrderCounterparty = {
           contactID: contact.id,
           title: contact.brief.title || contact.id,
-          role: this.counterpartyRole,
+          role: this.counterpartyRole(),
           address: contact.brief.address,
           countryID: contact.brief.address?.countryID || '--',
         };
         this.order = {
-          ...this.order,
+          ...order,
           dbo: {
-            ...this.order.dbo,
+            ...order.dbo,
             counterparties: [
-              ...(this.order.dbo.counterparties || []),
+              ...(order.dbo.counterparties || []),
               counterparty,
             ],
           },
         };
         const request: IAddOrderShippingPointRequest = {
           spaceID: space.id,
-          orderID: this.order.id,
+          orderID: order.id,
           tasks: ['load'],
           locationContactID: contact.id,
         };
@@ -180,19 +181,21 @@ export class OrderCounterpartiesComponent implements OnChanges {
   }
 
   private emitOrder(): void {
-    this.orderChange.emit(this.order);
+    this.orderChange.emit(this.order());
   }
 
   remove(counterparty: ICounterparty): void {
-    if (!this.space?.id) {
+    const space = this.space();
+    if (!space?.id) {
       throw new Error('space is required');
     }
-    if (!this.order?.id) {
+    const order = this.order();
+    if (!order?.id) {
       throw new Error('space is required');
     }
     const request: IDeleteCounterpartyRequest = {
-      spaceID: this.space.id,
-      orderID: this.order.id,
+      spaceID: space.id,
+      orderID: order.id,
       role: counterparty.role,
       contactID: counterparty.contactID,
     };

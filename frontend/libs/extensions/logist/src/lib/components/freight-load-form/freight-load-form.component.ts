@@ -1,10 +1,11 @@
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   SimpleChanges,
+  input,
+  model,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -12,7 +13,7 @@ import {
   IonItem,
   IonLabel,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { undefinedIfEmpty } from '@sneat/core';
 import { IFreightLoad } from '../../dto';
 
@@ -38,15 +39,11 @@ export class FreightLoadForm {
 export class FreightLoadFormComponent implements OnChanges {
   label = 'TO BE SET';
 
-  @Input() operation?: 'pick' | 'drop';
+  readonly operation = input<'pick' | 'drop'>();
 
-  @Input() form = new FreightLoadForm();
+  readonly form = input(new FreightLoadForm());
 
-  @Input() freightLoad?: IFreightLoad;
-
-  @Output() readonly freightLoadChange = new EventEmitter<
-    IFreightLoad | undefined
-  >();
+  readonly freightLoad = model<IFreightLoad>();
 
   @Output() readonly keyUpEnter = new EventEmitter<Event>();
 
@@ -54,7 +51,7 @@ export class FreightLoadFormComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['operation']) {
-      switch (this.operation) {
+      switch (this.operation()) {
         case 'pick':
           this.label = 'To pick';
           break;
@@ -66,37 +63,40 @@ export class FreightLoadFormComponent implements OnChanges {
       }
     }
     if (changes['freightLoad']) {
-      const freightLoad = this.freightLoad;
-      if (!this.form.numberOfPallets.dirty)
-        this.form.numberOfPallets.setValue(
+      const freightLoad = this.freightLoad();
+      const form = this.form();
+      if (!form.numberOfPallets.dirty)
+        form.numberOfPallets.setValue(
           freightLoad?.numberOfPallets || null,
         );
-      if (!this.form.grossWeightKg.dirty)
-        this.form.grossWeightKg.setValue(freightLoad?.grossWeightKg || null);
-      if (!this.form.volumeM3.dirty)
-        this.form.volumeM3.setValue(freightLoad?.volumeM3 || null);
-      if (!this.form.note.dirty) {
-        this.form.note.setValue(freightLoad?.note || null);
+      if (!form.grossWeightKg.dirty)
+        form.grossWeightKg.setValue(freightLoad?.grossWeightKg || null);
+      if (!form.volumeM3.dirty)
+        form.volumeM3.setValue(freightLoad?.volumeM3 || null);
+      if (!form.note.dirty) {
+        form.note.setValue(freightLoad?.note || null);
       }
     }
   }
 
   onChanged(): void {
-    this.freightLoad = undefinedIfEmpty({
+    const form = this.form();
+    const formValue = this.form();
+    const formVal = this.form();
+    this.freightLoad.set(undefinedIfEmpty({
       numberOfPallets:
-        this.form.numberOfPallets.value === null
+        form.numberOfPallets.value === null
           ? undefined
-          : this.form.numberOfPallets.value,
+          : form.numberOfPallets.value,
       grossWeightKg:
-        this.form.grossWeightKg.value === null
+        formValue.grossWeightKg.value === null
           ? undefined
-          : this.form.grossWeightKg.value,
+          : formValue.grossWeightKg.value,
       volumeM3:
-        this.form.volumeM3.value === null
+        formVal.volumeM3.value === null
           ? undefined
-          : this.form.volumeM3.value,
-      note: this.form.note.value || undefined,
-    });
-    this.freightLoadChange.emit(this.freightLoad);
+          : formVal.volumeM3.value,
+      note: this.form().note.value || undefined,
+    }));
   }
 }

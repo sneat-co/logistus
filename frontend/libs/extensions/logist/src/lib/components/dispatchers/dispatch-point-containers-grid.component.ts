@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, OnChanges, input } from '@angular/core';
 import { DataGridComponent } from '@sneat/datagrid';
 import { IGridColumn } from '@sneat/grid';
 import {
@@ -27,9 +27,9 @@ interface IDispatchPointContainerRow {
   imports: [DataGridComponent],
 })
 export class DispatchPointContainersGridComponent implements OnChanges {
-  @Input() order?: ILogistOrderContext;
-  @Input() counterparty?: IOrderCounterparty;
-  @Input() shippingPoint?: IOrderShippingPoint;
+  readonly order = input<ILogistOrderContext>();
+  readonly counterparty = input<IOrderCounterparty>();
+  readonly shippingPoint = input<IOrderShippingPoint>();
 
   protected containerPoints: IDispatchPointContainerRow[] = [];
 
@@ -77,10 +77,10 @@ export class DispatchPointContainersGridComponent implements OnChanges {
   ];
 
   ngOnChanges(/*changes: SimpleChanges*/): void {
-    const shippingPointID = this.shippingPoint?.id;
+    const shippingPointID = this.shippingPoint()?.id;
 
     const containerPoints = shippingPointID
-      ? this.order?.dbo?.containerPoints?.filter(
+      ? this.order()?.dbo?.containerPoints?.filter(
           (cp) => cp.shippingPointID === shippingPointID,
         )
       : [];
@@ -88,7 +88,7 @@ export class DispatchPointContainersGridComponent implements OnChanges {
       cp: IContainerPoint,
       i: number,
     ): IDispatchPointContainerRow => {
-      const container = this.order?.dbo?.containers?.find(
+      const container = this.order()?.dbo?.containers?.find(
         (c) => c.id === cp.containerID,
       );
       const tasks = cp.tasks
@@ -130,7 +130,7 @@ export class DispatchPointContainersGridComponent implements OnChanges {
       'this.containerPoints:',
       this.containerPoints,
       'order',
-      this.order?.dbo,
+      this.order()?.dbo,
     );
   }
 }

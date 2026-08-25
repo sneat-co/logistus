@@ -12,9 +12,9 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CONTACT_ROLES_BY_TYPE, IContactRole } from '@sneat/app';
-import { NewCompanyFormComponent } from '@sneat/extension-contactus-shared';
+import { NewCompanyFormComponent } from '@sneat/extension-contactus-ui';
 import { ClassName, ISelectItem } from '@sneat/ui';
 import {
   ContactRole,

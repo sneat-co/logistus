@@ -1,10 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -13,9 +13,9 @@ import {
   IonInput,
   IonItem,
   IonRow,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { IContactContext } from '@sneat/extension-contactus-contract';
-import { ContactInputComponent } from '@sneat/extension-contactus-shared';
+import { ContactInputComponent } from '@sneat/extension-contactus-ui';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
 import {
@@ -63,12 +63,12 @@ export class ContainerEndpointComponent implements OnChanges {
   private readonly orderService = inject(LogistOrderService);
   private readonly changedDetectorRef = inject(ChangeDetectorRef);
 
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() order?: ILogistOrderContext;
-  @Input() containerPoint?: IContainerPoint;
-  @Input() shippingPointID?: string;
-  @Input() endpointSide?: EndpointSide;
-  @Input() dateTimeTab: 'scheduled' | 'actual' = 'scheduled';
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly order = input<ILogistOrderContext>();
+  readonly containerPoint = input<IContainerPoint>();
+  readonly shippingPointID = input<string>();
+  readonly endpointSide = input<EndpointSide>();
+  readonly dateTimeTab = input<'scheduled' | 'actual'>('scheduled');
 
   protected endpoint?: IContainerEndpoint;
   protected byContact?: IContactContext;
@@ -134,7 +134,7 @@ export class ContainerEndpointComponent implements OnChanges {
       .subscribe({
         error: this.errorLogger.logErrorHandler(
           `Failed to set byContactID field for container endpoint ` +
-            this.endpointSide,
+            this.endpointSide(),
         ),
       });
   }
@@ -157,7 +157,8 @@ export class ContainerEndpointComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['containerPoint'] || changes['endpointSide']) {
-      switch (this.endpointSide) {
+      const endpointSide = this.endpointSide();
+      switch (endpointSide) {
         case 'arrival':
           this.labelActual = 'Arrives';
           break;
@@ -168,12 +169,12 @@ export class ContainerEndpointComponent implements OnChanges {
           this.labelActual = 'Endpoint Side';
           break;
       }
-      this.endpoint = this.endpointSide
-        ? this.containerPoint?.[this.endpointSide]
+      this.endpoint = endpointSide
+        ? this.containerPoint()?.[endpointSide]
         : undefined;
       console.log(
         'ContainerEndpointComponent.ngOnChanges()',
-        this.endpointSide,
+        endpointSide,
         this.endpoint,
       );
 
@@ -183,10 +184,11 @@ export class ContainerEndpointComponent implements OnChanges {
       this.actualTime.setValue(this.endpoint?.actualTime || '');
 
       // this.actualDate.setValue(this.endpoint?.actualDate || '');
-      const byCounterparty = this.order?.dbo?.counterparties?.find(
+      const byCounterparty = this.order()?.dbo?.counterparties?.find(
         (c) => c.contactID === this.endpoint?.byContactID,
       );
-      if (this.space) {
+      const space = this.space();
+      if (space) {
         this.byContact = byCounterparty && {
           id: byCounterparty?.contactID,
           brief: {
@@ -194,18 +196,20 @@ export class ContainerEndpointComponent implements OnChanges {
             title: byCounterparty.title,
             countryID: byCounterparty.countryID,
           },
-          space: this.space,
+          space: space,
         };
       }
     }
   }
 
   private createSetContainerEndpointFieldsRequest(): ISetContainerEndpointFieldsRequest {
-    const endpointSide = this.endpointSide,
-      shippingPointID = this.shippingPointID,
-      containerID = this.containerPoint?.containerID,
-      orderID = this.order?.id,
-      spaceID = this.order?.space?.id;
+    const containerPoint = this.containerPoint();
+    const order = this.order();
+    const endpointSide = this.endpointSide(),
+      shippingPointID = this.shippingPointID(),
+      containerID = containerPoint?.containerID,
+      orderID = order?.id,
+      spaceID = order?.space?.id;
 
     if (
       !endpointSide ||
@@ -213,7 +217,7 @@ export class ContainerEndpointComponent implements OnChanges {
       !shippingPointID ||
       !orderID ||
       !spaceID ||
-      !this.containerPoint
+      !containerPoint
     ) {
       throw new Error(
         `ContainerEndpointComponent.createSetContainerEndpointFieldsRequest(): invalid parameters: endpointSide=${endpointSide}, containerID=${containerID}, shippingPointID=${shippingPointID}, orderID=${orderID}, spaceID=${spaceID}`,

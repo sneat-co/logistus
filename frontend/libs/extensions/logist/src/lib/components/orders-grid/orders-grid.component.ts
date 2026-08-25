@@ -1,16 +1,16 @@
 import {
   Component,
-  Input,
   NgZone,
   OnChanges,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import {
   IonCard,
   IonCardContent,
   NavController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { DataGridComponent } from '@sneat/datagrid';
 import { IGridColumn } from '@sneat/grid';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
@@ -40,8 +40,8 @@ export class OrdersGridComponent implements OnChanges {
   private readonly navController = inject(NavController);
   private readonly zone = inject(NgZone);
 
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() orders?: ILogistOrderContext[];
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly orders = input<ILogistOrderContext[]>();
 
   rows?: OrderRow[];
 
@@ -114,7 +114,7 @@ export class OrdersGridComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     // console.log('OrdersGridComponent.ngOnChanges():', changes);
     if (changes['orders']) {
-      this.rows = this.orders?.map((o) => ({
+      this.rows = this.orders()?.map((o) => ({
         id: o.id,
         status: o.brief?.status,
         direction: o.brief?.direction,
@@ -135,12 +135,13 @@ export class OrdersGridComponent implements OnChanges {
 
   protected readonly rowClick = (event: Event, row: unknown) => {
     // console.log('OrdersGridComponent.rowClick():', event, row);
-    if (!this.space) {
+    const spaceValue = this.space();
+    if (!spaceValue) {
       alert('No team context provided!');
       return;
     }
     const data = (row as { getData: () => { id: string } }).getData();
-    const space = this.space;
+    const space = spaceValue;
     if (!space) {
       alert('No space context provided!');
       return;

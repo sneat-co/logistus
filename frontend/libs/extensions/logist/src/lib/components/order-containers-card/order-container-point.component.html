@@ -84,31 +84,31 @@
 @if (!showNotes) {
   <sneat-container-endpoint
     endpointSide="arrival"
-    [space]="space"
-    [order]="order"
+    [space]="space()"
+    [order]="order()"
     [shippingPointID]="shippingPoint?.id"
     [dateTimeTab]="dateTimeTab"
-    [containerPoint]="containerPoint"
+    [containerPoint]="containerPoint()"
   />
   <sneat-container-endpoint
     endpointSide="departure"
-    [space]="space"
-    [order]="order"
+    [space]="space()"
+    [order]="order()"
     [shippingPointID]="shippingPoint?.id"
     [dateTimeTab]="dateTimeTab"
-    [containerPoint]="containerPoint"
+    [containerPoint]="containerPoint()"
   />
   <sneat-container-point-load-form
-    [order]="order"
+    [order]="order()"
     [task]="'load'"
     [shippingPoint]="shippingPoint"
-    [containerPoint]="containerPoint"
+    [containerPoint]="containerPoint()"
   />
   <sneat-container-point-load-form
-    [order]="order"
+    [order]="order()"
     [task]="'unload'"
     [shippingPoint]="shippingPoint"
-    [containerPoint]="containerPoint"
+    [containerPoint]="containerPoint()"
   />
 }
 

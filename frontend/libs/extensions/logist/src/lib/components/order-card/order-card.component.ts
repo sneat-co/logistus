@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, Input, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   PopoverController,
@@ -19,7 +19,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { LogistOrderContactRole } from '@sneat/extension-contactus-contract';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
@@ -60,11 +60,11 @@ export class OrderCardComponent {
   private readonly orderService = inject(LogistOrderService);
   private readonly toastController = inject(ToastController);
 
-  @Input() public readonly = false;
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() order?: ILogistOrderContext;
-  @Input() hideDispatchers = false;
-  @Input() showHeader = true;
+  public readonly readonly = input(false);
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly order = input<ILogistOrderContext>();
+  readonly hideDispatchers = input(false);
+  readonly showHeader = input(true);
   readonly roles: LogistOrderContactRole[] = [
     'buyer',
     'consignee',
@@ -77,7 +77,7 @@ export class OrderCardComponent {
   protected copyNumberToClipboard(event: Event): void {
     event.stopPropagation();
     event.preventDefault();
-    const text = this.order?.id;
+    const text = this.order()?.id;
     if (text) {
       navigator.clipboard
         .writeText(text)
@@ -101,8 +101,8 @@ export class OrderCardComponent {
     const popover = await this.popoverController.create({
       component: OrderPrintMenuComponent,
       componentProps: {
-        space: this.space,
-        order: this.order,
+        space: this.space(),
+        order: this.order(),
       },
     });
     await popover.present(event as MouseEvent);
@@ -116,15 +116,15 @@ export class OrderCardComponent {
     if (!status) {
       return;
     }
-    const space = this.space;
+    const space = this.space();
     if (!space) {
       throw new Error('No space context');
     }
-    const order = this.order;
+    const order = this.order();
     if (!order?.id) {
       throw new Error('No order context');
     }
-    if (this.order?.dbo?.status === status) {
+    if (this.order()?.dbo?.status === status) {
       return;
     }
     this.orderService

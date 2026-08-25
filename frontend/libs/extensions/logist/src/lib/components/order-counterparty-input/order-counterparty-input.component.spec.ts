@@ -39,6 +39,7 @@ describe('OrderCounterpartyInputComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(OrderCounterpartyInputComponent);
+    fixture.componentRef.setInput('space', undefined);
     component = fixture.componentInstance;
   }));
 
