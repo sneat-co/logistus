@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -14,9 +14,9 @@ import {
   IonSegment,
   IonSegmentButton,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CountryInputComponent } from '@sneat/components';
-import { ContactInputComponent } from '@sneat/extension-contactus-shared';
+import { ContactInputComponent } from '@sneat/extension-contactus-ui';
 import { excludeEmpty } from '@sneat/core';
 import { IContactContext, ContactRole } from '@sneat/extension-contactus-contract';
 import { ISpaceContext } from '@sneat/space-models';
@@ -45,7 +45,7 @@ import { IOrdersFilter, OrderDirection } from '../../../dto';
   ],
 })
 export class OrdersFilterComponent {
-  @Input({ required: true }) space?: ISpaceContext;
+  readonly space = input.required<ISpaceContext | undefined>();
 
   @Output() readonly filterChange = new EventEmitter<IOrdersFilter>();
 

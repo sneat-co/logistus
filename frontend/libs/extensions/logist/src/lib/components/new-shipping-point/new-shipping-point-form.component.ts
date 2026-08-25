@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Output, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -6,8 +6,8 @@ import {
   IonItem,
   IonLabel,
   IonText,
-} from '@ionic/angular/standalone';
-import { ContactInputComponent } from '@sneat/extension-contactus-shared';
+} from '@ionic/angular';
+import { ContactInputComponent } from '@sneat/extension-contactus-ui';
 import { excludeUndefined } from '@sneat/core';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { IContactContext } from '@sneat/extension-contactus-contract';
@@ -39,8 +39,8 @@ export class NewShippingPointFormComponent {
   private readonly errorLogger = inject<IErrorLogger>(ErrorLogger);
   private readonly orderService = inject(LogistOrderService);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() container?: IOrderContainer;
+  readonly order = input<ILogistOrderContext>();
+  readonly container = input<IOrderContainer>();
   @Output() readonly orderCreated = new EventEmitter<ILogistOrderContext>();
   contact?: IContactContext;
 
@@ -63,7 +63,7 @@ export class NewShippingPointFormComponent {
   }
 
   addShippingPoint(): void {
-    const order = this.order;
+    const order = this.order();
     if (!order?.id) {
       this.errorLogger.logError('No order context');
     }

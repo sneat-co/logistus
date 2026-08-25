@@ -18,6 +18,7 @@ describe('LogistMenuComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(LogistSpaceMenuItemsComponent);
+    fixture.componentRef.setInput('space', undefined);
     component = fixture.componentInstance;
   }));
 

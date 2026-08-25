@@ -9,7 +9,7 @@ import {
   IonItemDivider,
   IonLabel,
   IonRow,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ClassName } from '@sneat/ui';
 import { LogistOrderService } from '../../services';
 import { OrderPrintPageBaseComponent } from '../order-print-page-base.component';

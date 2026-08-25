@@ -14,7 +14,7 @@ import {
 import { SpaceNavService, SpaceService } from '@sneat/space-services';
 import { Firestore } from '@angular/fire/firestore';
 import { SneatApiService } from '@sneat/api';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 
 export function provideLogistMocks(): Provider[] {
   return [

@@ -1,5 +1,5 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { IonItemDivider, IonLabel } from '@ionic/angular/standalone';
+import { Component, OnChanges, SimpleChanges, input } from '@angular/core';
+import { IonItemDivider, IonLabel } from '@ionic/angular';
 import { DataGridComponent } from '@sneat/datagrid';
 import { IGridColumn } from '@sneat/grid';
 import {
@@ -28,8 +28,8 @@ interface IContainerRouteRow {
   ],
 })
 export class ContainerSegmentsComponent implements OnChanges {
-  @Input() container?: IOrderContainer;
-  @Input() order?: ILogistOrderContext;
+  readonly container = input<IOrderContainer>();
+  readonly order = input<ILogistOrderContext>();
 
   protected containerSegments?: readonly IContainerSegment[];
   protected routeRows?: IContainerRouteRow[];
@@ -75,9 +75,9 @@ export class ContainerSegmentsComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['order'] || changes['container']) {
-      const containerID = this.container?.id;
+      const containerID = this.container()?.id;
       this.containerSegments = containerID
-        ? this.order?.dbo?.segments?.filter(
+        ? this.order()?.dbo?.segments?.filter(
             (s) => s.containerID === containerID,
           )
         : undefined;
@@ -85,14 +85,15 @@ export class ContainerSegmentsComponent implements OnChanges {
         this.selectedSegment = this.containerSegments[0];
       }
       this.routeRows = this.containerSegments?.map((segment, i) => {
+        const order = this.order();
         const fromPoint: IOrderShippingPoint | undefined =
-          this.order?.dbo?.shippingPoints?.find(
+          order?.dbo?.shippingPoints?.find(
             (sp) => sp.id === segment.from.shippingPointID,
           );
-        const toPoint = this.order?.dbo?.shippingPoints?.find(
+        const toPoint = order?.dbo?.shippingPoints?.find(
           (sp) => sp.id === segment.to.shippingPointID,
         );
-        const by = this.order?.dbo?.counterparties?.find(
+        const by = order?.dbo?.counterparties?.find(
           (c) => c.contactID === segment.byContactID,
         );
         const from = fromPoint

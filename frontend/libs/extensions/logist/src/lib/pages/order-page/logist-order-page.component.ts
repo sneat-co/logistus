@@ -20,7 +20,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ClassName } from '@sneat/ui';
 import { first } from 'rxjs';
 import { DispatchersComponent } from '../../components';

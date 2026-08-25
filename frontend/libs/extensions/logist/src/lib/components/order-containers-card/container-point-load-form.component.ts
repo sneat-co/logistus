@@ -1,10 +1,11 @@
 import {
   ChangeDetectorRef,
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input,
+  model,
 } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -15,7 +16,7 @@ import {
   IonLabel,
   IonRow,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { excludeEmpty } from '@sneat/core';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import {
@@ -61,10 +62,10 @@ export class ContainerPointLoadFormComponent implements OnChanges {
   private readonly orderService = inject(LogistOrderService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() task?: ShippingPointTask;
-  @Input() shippingPoint?: IOrderShippingPoint;
-  @Input() containerPoint?: IContainerPoint;
+  readonly order = input<ILogistOrderContext>();
+  readonly task = input<ShippingPointTask>();
+  readonly shippingPoint = input<IOrderShippingPoint>();
+  readonly containerPoint = model<IContainerPoint>();
 
   protected freightLoad?: IFreightLoad;
   protected checked?: boolean;
@@ -82,8 +83,10 @@ export class ContainerPointLoadFormComponent implements OnChanges {
   private readonly $weight = new BehaviorSubject<number | undefined>(undefined);
   private readonly weight$ = debounce(this.$weight);
 
-  protected readonly label = () =>
-    this.task ? this.task[0].toUpperCase() + this.task.slice(1) : '';
+  protected readonly label = () => {
+    const task = this.task();
+    return task ? task[0].toUpperCase() + task.slice(1) : '';
+  };
 
   protected readonly onPalletsInput = (event: Event): void =>
     this.$pallets.next(+(event as CustomEvent).detail.value);
@@ -103,7 +106,7 @@ export class ContainerPointLoadFormComponent implements OnChanges {
 
   protected does(task?: ShippingPointTask): boolean {
     // noinspection UnnecessaryLocalVariableJS
-    const v = !!task && !!this.containerPoint?.tasks?.includes(task);
+    const v = !!task && !!this.containerPoint()?.tasks?.includes(task);
     // console.log('does', task, v);
     return v;
   }
@@ -111,15 +114,18 @@ export class ContainerPointLoadFormComponent implements OnChanges {
   protected onTaskChecked(event: Event): boolean | void {
     const checked = !!(event as CustomEvent).detail.checked;
 
-    if (checked === this.does(this.task)) {
+    const taskValue = this.task();
+    if (checked === this.does(taskValue)) {
       return;
     }
 
-    const task = this.task,
-      shippingPointID = this.shippingPoint?.id,
-      containerID = this.containerPoint?.containerID,
-      orderID = this.order?.id,
-      spaceID = this.order?.space?.id;
+    const containerPoint = this.containerPoint();
+    const order = this.order();
+    const task = taskValue,
+      shippingPointID = this.shippingPoint()?.id,
+      containerID = containerPoint?.containerID,
+      orderID = order?.id,
+      spaceID = order?.space?.id;
 
     if (
       !task ||
@@ -127,12 +133,12 @@ export class ContainerPointLoadFormComponent implements OnChanges {
       !shippingPointID ||
       !orderID ||
       !spaceID ||
-      !this.containerPoint
+      !containerPoint
     ) {
       return false;
     }
 
-    if (!checked && this.containerPoint.tasks?.length === 1) {
+    if (!checked && containerPoint.tasks?.length === 1) {
       requestAnimationFrame(() => {
         this.checked = this.does(task);
         this.changeDetector.detectChanges();
@@ -142,15 +148,15 @@ export class ContainerPointLoadFormComponent implements OnChanges {
     }
 
     if (checked) {
-      this.containerPoint = {
-        ...this.containerPoint,
-        tasks: [...(this.containerPoint.tasks || []), task],
-      };
+      this.containerPoint.set({
+        ...containerPoint,
+        tasks: [...(containerPoint.tasks || []), task],
+      });
     } else {
-      this.containerPoint = {
-        ...this.containerPoint,
-        tasks: this.containerPoint.tasks?.filter((t) => t !== task),
-      };
+      this.containerPoint.set({
+        ...containerPoint,
+        tasks: containerPoint.tasks?.filter((t) => t !== task),
+      });
     }
     const request: ISetContainerPointTaskRequest = {
       spaceID: spaceID,
@@ -170,13 +176,13 @@ export class ContainerPointLoadFormComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['task']) {
-      this.checked = this.does(this.task);
-      switch (this.task) {
+      this.checked = this.does(this.task());
+      switch (this.task()) {
         case 'load':
-          this.freightLoad = this.containerPoint?.toLoad;
+          this.freightLoad = this.containerPoint()?.toLoad;
           break;
         case 'unload':
-          this.freightLoad = this.containerPoint?.toUnload;
+          this.freightLoad = this.containerPoint()?.toUnload;
           break;
       }
       this.pallets.setValue(this.freightLoad?.numberOfPallets);
@@ -215,11 +221,13 @@ export class ContainerPointLoadFormComponent implements OnChanges {
       name,
       number,
     );
-    const task = this.task,
-      shippingPointID = this.shippingPoint?.id,
-      containerID = this.containerPoint?.containerID,
-      orderID = this.order?.id,
-      spaceID = this.order?.space?.id;
+    const containerPoint = this.containerPoint();
+    const order = this.order();
+    const task = this.task(),
+      shippingPointID = this.shippingPoint()?.id,
+      containerID = containerPoint?.containerID,
+      orderID = order?.id,
+      spaceID = order?.space?.id;
 
     if (
       !task ||
@@ -227,7 +235,7 @@ export class ContainerPointLoadFormComponent implements OnChanges {
       !shippingPointID ||
       !orderID ||
       !spaceID ||
-      !this.containerPoint
+      !containerPoint
     ) {
       return;
     }

@@ -1,4 +1,4 @@
-@if (order && !containerSegments?.length) {
+@if (order() && !containerSegments?.length) {
   <ion-item-divider>
     <ion-label color="medium">
       No shipping segments have been added for the container yet.
@@ -19,5 +19,5 @@
 }
 
 @if (selectedSegment) {
-  <sneat-container-segment [order]="order" [segment]="selectedSegment" />
+  <sneat-container-segment [order]="order()" [segment]="selectedSegment" />
 }

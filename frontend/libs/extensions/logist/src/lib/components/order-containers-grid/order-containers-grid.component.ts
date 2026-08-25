@@ -1,12 +1,12 @@
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   inject,
+  input
 } from '@angular/core';
-import { IonCard, IonCardContent } from '@ionic/angular/standalone';
+import { IonCard, IonCardContent } from '@ionic/angular';
 import { DataGridComponent } from '@sneat/datagrid';
 import { IGridColumn } from '@sneat/grid';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
@@ -33,7 +33,7 @@ export class OrderContainersGridComponent implements OnChanges {
 
   protected containers?: IOrderContainer[];
 
-  @Input() order?: ILogistOrderContext;
+  readonly order = input<ILogistOrderContext>();
   @Output() readonly containerSelected = new EventEmitter<IOrderContainer>();
 
   protected readonly rowContextMenu: RowContextMenuSignature = [
@@ -43,7 +43,7 @@ export class OrderContainersGridComponent implements OnChanges {
         row.select();
         const data = row.getData() as IOrderContainerWithIndex;
         this.containerSelected.emit(
-          this.order?.dbo?.containers?.find((c) => c.id === data.id),
+          this.order()?.dbo?.containers?.find((c) => c.id === data.id),
         );
       },
     },
@@ -56,8 +56,9 @@ export class OrderContainersGridComponent implements OnChanges {
         row.select();
         const data = row.getData() as IOrderContainerWithIndex;
         // console.log('Delete row', data);
-        const orderID = this.order?.id,
-          spaceID = this.order?.space?.id;
+        const order = this.order();
+        const orderID = order?.id,
+          spaceID = order?.space?.id;
         if (!orderID || !spaceID) {
           return;
         }
@@ -144,7 +145,7 @@ export class OrderContainersGridComponent implements OnChanges {
   protected selectedContainer?: IOrderContainer;
 
   ngOnChanges(/*changes: SimpleChanges*/): void {
-    const containers = this.order?.dbo?.containers?.map((c, i) => ({
+    const containers = this.order()?.dbo?.containers?.map((c, i) => ({
       ...c,
       i: i + 1,
     }));

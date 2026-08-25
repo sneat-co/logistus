@@ -5,8 +5,8 @@
       [class.deleting-list-item]="deleting"
       slot="start"
     >
-      {{ counterparty?.countryID | countryFlag }}
-      {{ counterparty?.title }}
+      {{ counterparty()?.countryID | countryFlag }}
+      {{ counterparty()?.title }}
     </ion-label>
     <ion-label color="medium">Ref</ion-label>
     <ion-input
@@ -80,7 +80,7 @@
       [dispatchPoint]="location"
       [disabled]="deleting"
       [deleting]="deleting"
-      [order]="order"
+      [order]="order()"
     />
   }
 </ion-card>

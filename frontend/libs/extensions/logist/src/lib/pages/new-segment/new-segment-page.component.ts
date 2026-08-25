@@ -6,7 +6,7 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ClassName } from '@sneat/ui';
 import { NewSegmentFormComponent } from '../../components/new-segment';
 import { LogistOrderService, OrderNavService } from '../../services';

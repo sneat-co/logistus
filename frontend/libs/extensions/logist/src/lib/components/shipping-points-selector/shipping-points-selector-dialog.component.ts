@@ -1,11 +1,11 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import {
   ModalController,
   IonButton,
   IonContent,
   IonHeader,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { DialogHeaderComponent } from '@sneat/components';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import {
@@ -36,9 +36,9 @@ export class ShippingPointsSelectorDialogComponent {
   private readonly orderService = inject(LogistOrderService);
   private readonly modalController = inject(ModalController);
 
-  @Input() title = 'Select shipping points for container';
-  @Input() order?: ILogistOrderContext;
-  @Input() container?: IOrderContainer;
+  readonly title = input('Select shipping points for container');
+  readonly order = input<ILogistOrderContext>();
+  readonly container = input<IOrderContainer>();
 
   protected submitting = false;
   protected tasksByID?: TasksByID;
@@ -52,8 +52,8 @@ export class ShippingPointsSelectorDialogComponent {
   }
 
   protected submit(): void {
-    const order = this.order;
-    const containerID = this.container?.id;
+    const order = this.order();
+    const containerID = this.container()?.id;
     const tasksByID = this.tasksByID;
     if (!order || !containerID || !tasksByID) {
       return;

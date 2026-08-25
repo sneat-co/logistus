@@ -1,12 +1,12 @@
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import {
   IonButton,
@@ -17,7 +17,7 @@ import {
   IonItemDivider,
   IonLabel,
   IonRow,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { excludeEmpty } from '@sneat/core';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { IContactContext } from '@sneat/extension-contactus-contract';
@@ -57,9 +57,9 @@ export class NewSegmentFormComponent implements OnInit, OnChanges {
   private readonly errorLogger = inject<IErrorLogger>(ErrorLogger);
   private readonly orderService = inject(LogistOrderService);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() container?: IOrderContainer;
-  @Input() isInModal?: boolean;
+  readonly order = input<ILogistOrderContext>();
+  readonly container = input<IOrderContainer>();
+  readonly isInModal = input<boolean>();
 
   @Output() readonly created = new EventEmitter<void>();
   @Output() readonly canceled = new EventEmitter<void>();
@@ -134,17 +134,18 @@ export class NewSegmentFormComponent implements OnInit, OnChanges {
   }
 
   private autoFillPort(): void {
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       return;
     }
-    const toPorts = this.order?.dbo?.counterparties?.filter(
+    const toPorts = order?.dbo?.counterparties?.filter(
       (c) => c.role === 'port_from',
     );
     if (toPorts?.length == 1) {
       const toPort = toPorts[0];
       this.toContact = {
         id: toPort.contactID,
-        space: this.order.space,
+        space: order.space,
         brief: {
           type: 'company',
           countryID: toPort.countryID,
@@ -157,11 +158,12 @@ export class NewSegmentFormComponent implements OnInit, OnChanges {
 
   submitAddSegment(event: Event): void {
     void event;
-    if (!this.order?.id) {
+    const order = this.order();
+    if (!order?.id) {
       alert('order is required');
       return;
     }
-    if (!this.order.space) {
+    if (!order.space) {
       alert('space is required');
       return;
     }
@@ -196,8 +198,8 @@ export class NewSegmentFormComponent implements OnInit, OnChanges {
     }
 
     const request: IAddSegmentsRequest = excludeEmpty({
-      orderID: this.order.id,
-      spaceID: this.order.space?.id,
+      orderID: order.id,
+      spaceID: order.space?.id,
       containers: this.selectedContainers.map((c) => ({
         id: c.id,
         tasks: c.tasks || [],

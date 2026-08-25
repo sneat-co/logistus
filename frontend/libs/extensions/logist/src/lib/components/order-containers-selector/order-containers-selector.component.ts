@@ -1,11 +1,12 @@
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
+  input,
+  model,
 } from '@angular/core';
 import { ILogistOrderContext } from '../../dto/order-dto';
 import { IContainer } from './condainer-interface';
@@ -17,14 +18,13 @@ import { OrderContainerFormComponent } from './order-container-form.component';
   imports: [OrderContainerFormComponent],
 })
 export class OrderContainersSelectorComponent implements OnChanges, OnInit {
-  @Input({ required: true }) order?: ILogistOrderContext;
-  @Input() container?: IContainer;
-  @Input() disabled?: boolean;
+  readonly order = input.required<ILogistOrderContext | undefined>();
+  readonly container = input<IContainer>();
+  readonly disabled = input<boolean>();
 
   protected containers?: IContainer[];
 
-  @Input() selectedContainerIDs: string[] = [];
-  @Output() readonly selectedContainerIDsChange = new EventEmitter<string[]>();
+  readonly selectedContainerIDs = model<string[]>([]);
   @Output() selectedContainersChange = new EventEmitter<IContainer[]>();
 
   protected hasUncheckedContainers(): boolean {
@@ -36,8 +36,7 @@ export class OrderContainersSelectorComponent implements OnChanges, OnInit {
       c.id === container.id ? container : c,
     );
     const selectedContainers = this.containers?.filter((c) => c.checked) || [];
-    this.selectedContainerIDs = selectedContainers.map((c) => c.id);
-    this.selectedContainerIDsChange.emit(this.selectedContainerIDs);
+    this.selectedContainerIDs.set(selectedContainers.map((c) => c.id));
     this.selectedContainersChange.emit(selectedContainers);
   }
 
@@ -54,11 +53,12 @@ export class OrderContainersSelectorComponent implements OnChanges, OnInit {
   }
 
   private setContainers(): void {
-    if (this.container) {
-      this.containers = [this.container];
+    const container = this.container();
+    if (container) {
+      this.containers = [container];
       return;
     }
-    this.containers = this.order?.dbo?.containers?.map((c) => ({
+    this.containers = this.order()?.dbo?.containers?.map((c) => ({
       id: c.id,
       type: c.type,
       number: c.number,

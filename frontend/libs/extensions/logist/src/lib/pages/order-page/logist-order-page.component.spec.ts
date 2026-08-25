@@ -6,7 +6,7 @@ import {
   NavController,
   PopoverController,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { SneatAuthStateService, SneatUserService } from '@sneat/auth-core';
 import {
   AnalyticsService,

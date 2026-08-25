@@ -1,11 +1,10 @@
 import {
   Component,
-  EventEmitter,
-  Input,
   OnChanges,
-  Output,
   SimpleChanges,
   inject,
+  input,
+  model,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -18,13 +17,13 @@ import {
   IonItemDivider,
   IonLabel,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CountryFlagPipe } from '@sneat/components';
 import { excludeUndefined } from '@sneat/core';
 import {
   ContactsSelectorService,
   IContactSelectorOptions,
-} from '@sneat/extension-contactus-shared';
+} from '@sneat/extension-contactus-ui';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import {
   IAddOrderShippingPointRequest,
@@ -59,11 +58,9 @@ export class DispatcherComponent implements OnChanges {
   private readonly contactSelectorService = inject(ContactsSelectorService);
   private readonly ordersService = inject(LogistOrderService);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() counterparty?: IOrderCounterparty;
-  @Input() orderDispatchers?: readonly IOrderCounterparty[];
-
-  @Output() orderChange = new EventEmitter<ILogistOrderContext>();
+  readonly order = model<ILogistOrderContext>();
+  readonly counterparty = input<IOrderCounterparty>();
+  readonly orderDispatchers = input<readonly IOrderCounterparty[]>();
 
   locations?: IOrderCounterparty[];
 
@@ -94,12 +91,13 @@ export class DispatcherComponent implements OnChanges {
   }
 
   private setOrder(counterpartyChanged: boolean): void {
-    const contactID = this.counterparty?.contactID;
-    this.locations = this.order?.dbo?.counterparties?.filter(
+    const counterparty = this.counterparty();
+    const contactID = counterparty?.contactID;
+    this.locations = this.order()?.dbo?.counterparties?.filter(
       (l) => l.parent?.contactID === contactID,
     );
     if (counterpartyChanged && !this.refNumber.dirty) {
-      this.refNumber.setValue(this.counterparty?.refNumber || '');
+      this.refNumber.setValue(counterparty?.refNumber || '');
       // this.specialInstructions.setValue(this.counterparty?.specialInstructions || '');
     }
   }
@@ -107,7 +105,7 @@ export class DispatcherComponent implements OnChanges {
   addShippingPoint(event: Event): void {
     event.stopPropagation();
     event.preventDefault();
-    const space = this.order?.space;
+    const space = this.order()?.space;
     if (!space) {
       this.errorLogger.logError(
         'ContactInputComponent.openContactSelector(): team is required',
@@ -115,7 +113,7 @@ export class DispatcherComponent implements OnChanges {
       );
       return;
     }
-    const dispatcher = this.counterparty;
+    const dispatcher = this.counterparty();
     if (!dispatcher) {
       alert('dispatcher is required');
       return;
@@ -135,7 +133,7 @@ export class DispatcherComponent implements OnChanges {
             countryID: dispatcher.countryID,
           },
         },
-        excludeContacts: this.orderDispatchers?.map((c) => ({
+        excludeContacts: this.orderDispatchers()?.map((c) => ({
           id: c.contactID,
           space,
         })),
@@ -148,7 +146,8 @@ export class DispatcherComponent implements OnChanges {
           'OrderCounterpartiesCardComponent.openContactSelector() contact:',
           contact,
         );
-        if (!this.order?.dbo) {
+        const orderValue = this.order();
+        if (!orderValue?.dbo) {
           alert('Order is not loaded');
           return;
         }
@@ -156,7 +155,7 @@ export class DispatcherComponent implements OnChanges {
           alert('Contact is not loaded');
           return;
         }
-        const space = this.order.space;
+        const space = orderValue.space;
         // const counterparty: IOrderCounterparty = {
         // 	contactID: contact.id,
         // 	title: contact.brief.title || contact.id,
@@ -166,14 +165,13 @@ export class DispatcherComponent implements OnChanges {
         // };
         const request: IAddOrderShippingPointRequest = {
           spaceID: space.id,
-          orderID: this.order.id,
+          orderID: orderValue.id,
           tasks: ['load'],
           locationContactID: contact.id,
         };
         this.ordersService.addShippingPoint(space, request).subscribe({
           next: (order) => {
-            this.order = { ...order, space: this.order?.space || space };
-            this.orderChange.emit(this.order);
+            this.order.set({ ...order, space: this.order()?.space || space });
           },
           error: (e) => {
             this.errorLogger.logError(
@@ -189,20 +187,22 @@ export class DispatcherComponent implements OnChanges {
   }
 
   saveChanges(): void {
+    const counterparty = this.counterparty();
+    const order = this.order();
     if (
-      !this.order ||
-      !this.counterparty?.contactID ||
-      !this.counterparty?.role
+      !order ||
+      !counterparty?.contactID ||
+      !counterparty?.role
     ) {
       return;
     }
     const request: ISetOrderCounterpartiesRequest = {
-      spaceID: this.order.space.id,
-      orderID: this.order.id,
+      spaceID: order.space.id,
+      orderID: order.id,
       counterparties: [
         excludeUndefined({
-          contactID: this.counterparty.contactID,
-          role: this.counterparty.role,
+          contactID: counterparty.contactID,
+          role: counterparty.role,
           refNumber: this.refNumber.value || undefined,
           // specialInstructions: this.specialInstructions.value || undefined,
         }),
@@ -225,13 +225,15 @@ export class DispatcherComponent implements OnChanges {
   }
 
   deleteDispatcher(): void {
-    if (!this.order || !this.counterparty) {
+    const counterparty = this.counterparty();
+    const order = this.order();
+    if (!order || !counterparty) {
       return;
     }
     const request: IDeleteCounterpartyRequest = {
-      spaceID: this.order?.space?.id,
-      orderID: this.order.id,
-      contactID: this.counterparty?.contactID,
+      spaceID: order?.space?.id,
+      orderID: order.id,
+      contactID: counterparty?.contactID,
       role: 'dispatcher',
     };
     this.deleting = true;

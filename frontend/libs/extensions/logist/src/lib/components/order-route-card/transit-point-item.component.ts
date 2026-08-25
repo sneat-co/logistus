@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import {
   IonItemDivider,
   IonItemGroup,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CountryInputComponent } from '@sneat/components';
 import { ITransitPoint } from '../../dto';
 
@@ -13,18 +13,18 @@ import { ITransitPoint } from '../../dto';
   imports: [IonItemGroup, IonItemDivider, IonLabel, CountryInputComponent],
 })
 export class TransitPointItemComponent {
-  @Input() label = 'Transit point';
+  readonly label = input('Transit point');
 
-  @Input() transitPoint?: ITransitPoint;
-  @Output() transitPointChange = new EventEmitter<ITransitPoint>();
+  readonly transitPoint = model<ITransitPoint>();
 
   public onCountryChanged(countryID: string): void {
     // console.log('TransitPointItemComponent.onCountryChanged()', countryID);
-    const transitPoint = this.transitPoint;
-    if (!transitPoint) {
-      throw new Error('!transitPoint');
+    if (!this.transitPoint()) {
+      return;
     }
-    this.transitPoint = { ...transitPoint, countryID };
-    this.transitPointChange.emit(this.transitPoint);
+    this.transitPoint.update((transitPoint) => ({
+      ...transitPoint!,
+      countryID,
+    }));
   }
 }

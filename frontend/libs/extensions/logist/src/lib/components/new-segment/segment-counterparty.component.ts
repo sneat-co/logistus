@@ -1,5 +1,5 @@
 import { TitleCasePipe } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonCard,
@@ -9,9 +9,9 @@ import {
   IonLabel,
   IonSegment,
   IonSegmentButton,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { IContactContext } from '@sneat/extension-contactus-contract';
-import { ContactInputComponent } from '@sneat/extension-contactus-shared';
+import { ContactInputComponent } from '@sneat/extension-contactus-ui';
 import { ILogistOrderContext } from '../../dto';
 
 export type SegmentEndpointType = 'port' | 'dispatcher';
@@ -33,18 +33,18 @@ export type SegmentEndpointType = 'port' | 'dispatcher';
   ],
 })
 export class SegmentCounterpartyComponent {
-  @Input() endpointDirection?: 'from' | 'to';
-  @Input() order?: ILogistOrderContext;
-  @Input() endpointType?: SegmentEndpointType;
-  @Input() readonly = false;
+  readonly endpointDirection = input<'from' | 'to'>();
+  readonly order = input<ILogistOrderContext>();
+  readonly endpointType = input<SegmentEndpointType>();
+  readonly readonly = input(false);
 
-  @Input() contact?: IContactContext;
+  readonly contact = input<IContactContext>();
   @Output() readonly contactChange = new EventEmitter<IContactContext>();
 
-  @Input() date = '';
+  readonly date = input('');
   @Output() readonly dateChange = new EventEmitter<string>();
 
-  @Input() refNumber = '';
+  readonly refNumber = input('');
   @Output() readonly refNumberChange = new EventEmitter<string>();
 
   @Output() readonly endpointTypeChange =
@@ -55,18 +55,18 @@ export class SegmentCounterpartyComponent {
     if (!ce.detail.value) {
       return; // Prevent emitting on initial load
     }
-    this.endpointTypeChange.emit(this.endpointType);
+    this.endpointTypeChange.emit(ce.detail.value);
   }
 
   onContactChanged(contact?: IContactContext): void {
     this.contactChange.emit(contact);
   }
 
-  onDateChanged(): void {
-    this.dateChange.emit(this.date);
+  onDateChanged(date: string): void {
+    this.dateChange.emit(date);
   }
 
-  onRefNumberChanged(): void {
-    this.refNumberChange.emit(this.refNumber);
+  onRefNumberChanged(refNumber: string): void {
+    this.refNumberChange.emit(refNumber);
   }
 }

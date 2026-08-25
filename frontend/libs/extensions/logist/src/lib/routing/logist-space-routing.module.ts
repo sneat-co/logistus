@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { contactusRoutes, membersRoutes } from '@sneat/extension-contactus-internal';
+import { contactusRoutes, membersRoutes } from '@sneat/extension-contactus';
 import { calendariusRoutes } from '@sneat/extension-calendarius-internal';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 import { LogistSpaceMenuComponent } from '../components';

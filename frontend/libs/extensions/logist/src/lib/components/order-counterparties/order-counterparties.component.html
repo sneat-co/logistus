@@ -1,9 +1,9 @@
 <ion-item-divider class="sneat-tiny-end-padding" color="light">
-  <ion-label color="medium">{{ emoji }} {{ plural | titlecase }}</ion-label>
+  <ion-label color="medium">{{ emoji() }} {{ plural() | titlecase }}</ion-label>
   <ion-buttons slot="end">
     <ion-button
-      title="Add {{ singular }}"
-      [disabled]="readonly"
+      title="Add {{ singular() }}"
+      [disabled]="readonly()"
       (click)="addCounterparty($event)"
     >
       <!--				<ion-icon name="add-outline" color="medium"></ion-icon>-->
@@ -14,7 +14,7 @@
 </ion-item-divider>
 @if (counterparties && !counterparties.length) {
   <ion-item-divider>
-    <ion-label>No {{ plural | lowercase }} have been added yet</ion-label>
+    <ion-label>No {{ plural() | lowercase }} have been added yet</ion-label>
   </ion-item-divider>
 }
 @for (counterparty of counterparties; track index($index, counterparty)) {

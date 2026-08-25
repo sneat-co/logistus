@@ -47,7 +47,7 @@
     label="Counterparty"
     [labelPosition]="'stacked'"
     [canReset]="true"
-    [space]="space"
+    [space]="space()"
     [contact]="contactByRole['consignee']"
     (contactChange)="onContactChanged('consignee', $event)"
   />

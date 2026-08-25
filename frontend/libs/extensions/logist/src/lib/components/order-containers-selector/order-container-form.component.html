@@ -4,15 +4,15 @@
       <ion-item>
         <!--				<ion-checkbox slot="start" [(ngModel)]="container.checked" (ionChange)="toggled.emit(this.container)"></ion-checkbox>-->
         <ion-label>
-          {{ container.type | uppercase }}
-          @if (container.number) {
+          {{ container().type | uppercase }}
+          @if (container().number) {
             <span>#</span>
           }
         </ion-label>
-        @if (container.number) {
+        @if (container().number) {
           <ion-input
             readonly="readonly"
-            [value]="container.number"
+            [value]="container().number"
             style="font-weight: bold"
           />
         }

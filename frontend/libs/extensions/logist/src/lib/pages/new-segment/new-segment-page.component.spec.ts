@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Firestore } from '@angular/fire/firestore';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { SneatApiService } from '@sneat/api';
 import { of } from 'rxjs';
 import { provideLogistMocks } from '../../testing/test-utils';

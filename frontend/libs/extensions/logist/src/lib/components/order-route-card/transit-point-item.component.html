@@ -1,10 +1,11 @@
 <ion-item-group>
   <ion-item-divider>
-    <ion-label style="font-weight: bold">{{ label }}</ion-label>
+    <ion-label style="font-weight: bold">{{ label() }}</ion-label>
   </ion-item-divider>
-  @if (transitPoint) {
+  @let currentTransitPoint = transitPoint();
+  @if (currentTransitPoint) {
     <sneat-country-input
-      [countryID]="transitPoint.countryID || ''"
+      [countryID]="currentTransitPoint.countryID || ''"
       (countryIDChange)="onCountryChanged($event)"
     />
   }

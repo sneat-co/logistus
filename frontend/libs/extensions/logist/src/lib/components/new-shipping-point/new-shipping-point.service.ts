@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ILogistOrderContext, IOrderContainer } from '../../dto';
 import { OrderNavService } from '../../services';

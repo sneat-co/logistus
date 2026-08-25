@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { IonCard, IonItemDivider, IonLabel } from '@ionic/angular/standalone';
+import { Component, input } from '@angular/core';
+import { IonCard, IonItemDivider, IonLabel } from '@ionic/angular';
 import { ISpaceContext } from '@sneat/space-models';
 import { ILogistOrderContext } from '../../dto';
 
@@ -9,6 +9,6 @@ import { ILogistOrderContext } from '../../dto';
   imports: [IonCard, IonItemDivider, IonLabel],
 })
 export class OrderSegmentsComponent {
-  @Input({ required: true }) space?: ISpaceContext;
-  @Input() order?: ILogistOrderContext;
+  readonly space = input.required<ISpaceContext | undefined>();
+  readonly order = input<ILogistOrderContext>();
 }

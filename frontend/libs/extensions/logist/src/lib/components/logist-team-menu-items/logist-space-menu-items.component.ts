@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, ViewChild, input } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import {
   IonButton,
@@ -6,7 +6,7 @@ import {
   IonIcon,
   IonItem,
   IonLabel,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { spacePageUrl } from '@sneat/space-components';
 import { ISpaceContext } from '@sneat/space-models';
 
@@ -18,7 +18,7 @@ import { ISpaceContext } from '@sneat/space-models';
 export class LogistSpaceMenuItemsComponent {
   @ViewChild(RouterOutlet) outlet?: RouterOutlet;
 
-  @Input({ required: true }) public space?: ISpaceContext;
+  public readonly space = input.required<ISpaceContext | undefined>();
 
   contactGroups: { type: string; title: string; icon: string }[] = [
     { type: 'agent', title: 'Agents', icon: 'body-outline' },
@@ -28,5 +28,5 @@ export class LogistSpaceMenuItemsComponent {
     { type: 'shipper', title: 'Shippers', icon: 'boat-outline' },
   ];
 
-  readonly spacePageUrl = (page: string) => spacePageUrl(this.space, page);
+  readonly spacePageUrl = (page: string) => spacePageUrl(this.space(), page);
 }

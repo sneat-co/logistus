@@ -2,11 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import {
   ModalController,
@@ -16,7 +16,7 @@ import {
   IonItemDivider,
   IonLabel,
   IonRow,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ISpaceContext } from '@sneat/space-models';
 import { ILogistOrderContext, IOrderContainer } from '../../dto';
 import { OrderContainersGridComponent } from '../order-containers-grid/order-containers-grid.component';
@@ -40,9 +40,9 @@ import { OrderContainerComponent } from './order-container.component';
 export class OrderContainersComponent implements OnChanges {
   private readonly modalController = inject(ModalController);
 
-  @Input({ required: true }) space?: ISpaceContext;
+  readonly space = input.required<ISpaceContext | undefined>();
 
-  @Input() order?: ILogistOrderContext;
+  readonly order = input<ILogistOrderContext>();
   @Output() orderChange = new EventEmitter<ILogistOrderContext>();
 
   protected selectedContainer?: IOrderContainer;
@@ -51,7 +51,7 @@ export class OrderContainersComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['order']) {
-      this.containers = this.order?.dbo?.containers || [];
+      this.containers = this.order()?.dbo?.containers || [];
       if (this.containers?.length) {
         const selectedContainer = this.selectedContainer;
         if (selectedContainer) {

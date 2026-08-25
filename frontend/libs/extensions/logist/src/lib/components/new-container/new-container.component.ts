@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, inject } from '@angular/core';
+import { Component, ViewChild, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -11,7 +11,7 @@ import {
   IonLabel,
   IonSpinner,
   ModalController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { DialogHeaderComponent } from '@sneat/components';
 import {
   createSetFocusToInput,
@@ -56,8 +56,8 @@ export class NewContainerComponent {
   private readonly modalController = inject(ModalController);
   private readonly orderService = inject(LogistOrderService);
 
-  @Input() order?: ILogistOrderContext;
-  @Input({ required: true }) space?: ISpaceContext;
+  readonly order = input<ILogistOrderContext>();
+  readonly space = input.required<ISpaceContext | undefined>();
 
   @ViewChild('containerNumberInput', { static: false })
   containerNumberInput?: IonInput;
@@ -94,10 +94,12 @@ export class NewContainerComponent {
   }
 
   addContainer(event: Event): void {
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       return;
     }
-    if (!this.space?.id) {
+    const space = this.space();
+    if (!space?.id) {
       this.errorLogger.logError('No team id provided');
       return;
     }
@@ -107,7 +109,7 @@ export class NewContainerComponent {
     }
     if (
       this.containerNumber?.trim() &&
-      this?.order?.dbo?.containers?.some(
+      order?.dbo?.containers?.some(
         (c) => c.number === this.containerNumber.trim(),
       )
     ) {
@@ -116,7 +118,7 @@ export class NewContainerComponent {
       );
       return;
     }
-    if (this.order.id) {
+    if (order.id) {
       const getPoints: () => INewContainerPoint[] = () => {
         return Object.entries(this.tasksByShippingPoint || {})
           .filter(([, selected]) => selected?.tasks?.length)
@@ -130,8 +132,8 @@ export class NewContainerComponent {
       };
       this.isSubmitting = true;
       const request: IAddContainersRequest = {
-        orderID: this.order.id,
-        spaceID: this.space.id,
+        orderID: order.id,
+        spaceID: space.id,
         containers: [
           {
             type: this.containerType as ContainerType,

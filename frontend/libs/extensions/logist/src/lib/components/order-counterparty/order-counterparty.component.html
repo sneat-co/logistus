@@ -1,34 +1,34 @@
 <ion-grid class="ion-grid-layout">
   <ion-row>
-    <ion-col [size]="counterparty && useColumns ? 8 : 12">
+    <ion-col [size]="counterparty && useColumns() ? 8 : 12">
       <sneat-logist-order-counterparty-input
-        [label]="label"
-        [space]="space"
-        [order]="order"
-        [selectOnly]="selectOnly"
+        [label]="label()"
+        [space]="space()"
+        [order]="order()"
+        [selectOnly]="selectOnly()"
         (orderChange)="onOrderChanged($event)"
-        [readonly]="readonly"
-        [counterpartyRole]="counterpartyRole"
-        [contactRole]="contactRole"
-        [contactType]="contactType"
-        [parentRole]="parentRole"
-        [canChangeContact]="canChangeContact"
-        [labelPosition]="labelPosition"
+        [readonly]="readonly()"
+        [counterpartyRole]="counterpartyRole()"
+        [contactRole]="contactRole()"
+        [contactType]="contactType()"
+        [parentRole]="parentRole()"
+        [canChangeContact]="canChangeContact()"
+        [labelPosition]="labelPosition()"
       />
     </ion-col>
     @if (counterparty) {
-      <ion-col [size]="useColumns ? 4 : 12">
+      <ion-col [size]="useColumns() ? 4 : 12">
         <ion-item class="sneat-no-end-padding">
           <ion-input
-            [label]="refNumLabel"
+            [label]="refNumLabel()"
             class="sneat-label-color-medium"
-            [readonly]="readonly"
+            [readonly]="readonly()"
             [(ngModel)]="refNumber"
             [disabled]="savingRefNumber"
             (ionInput)="onRefNumberChanged($event)"
             (keyup.enter)="saveRefNumber($event)"
           />
-          @if (order?.id && !selectOnly) {
+          @if (order()?.id && !selectOnly()) {
             <ion-buttons slot="end">
               @if (isRefNumberChanged && !savingRefNumber) {
                 <ion-button

@@ -1,12 +1,12 @@
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   SimpleChanges,
+  input
 } from '@angular/core';
-import { IonCard, IonItemDivider } from '@ionic/angular/standalone';
+import { IonCard, IonItemDivider } from '@ionic/angular';
 import { ILogistOrderContext, IOrderCounterparty } from '../../dto';
 import { DispatcherComponent } from './dispatcher.component';
 
@@ -16,7 +16,7 @@ import { DispatcherComponent } from './dispatcher.component';
   imports: [IonItemDivider, DispatcherComponent, IonCard],
 })
 export class DispatchersComponent implements OnChanges {
-  @Input() order?: ILogistOrderContext;
+  readonly order = input<ILogistOrderContext>();
   @Output() readonly orderChange = new EventEmitter<ILogistOrderContext>();
 
   protected dispatchers?: readonly IOrderCounterparty[];
@@ -25,16 +25,17 @@ export class DispatchersComponent implements OnChanges {
     `${c.contactID}&${c.role}`;
 
   ngOnChanges(_changes: SimpleChanges): void {
-    if (this.order?.dbo) {
+    const order = this.order();
+    if (order?.dbo) {
       this.dispatchers =
-        this.order.dbo.counterparties?.filter((c) => c.role === 'dispatcher') ||
+        order.dbo.counterparties?.filter((c) => c.role === 'dispatcher') ||
         [];
     } else {
       this.dispatchers = undefined;
     }
     console.log(
       'DispatchersComponent.ngOnChanges',
-      this.order,
+      order,
       this.dispatchers,
     );
   }

@@ -1,6 +1,6 @@
 <sneat-contact-input
   [label]="'At'"
-  [space]="order?.space"
+  [space]="order()?.space"
   [contactType]="'location'"
   [contactRole]="'location'"
   [contact]="contact"
@@ -15,7 +15,7 @@
   </p>
 }
 
-@if (contact && !order?.dbo?.containers?.length) {
+@if (contact && !order()?.dbo?.containers?.length) {
   <ion-item>
     <ion-checkbox [(ngModel)]="load" slot="start" />
     <ion-label>Load</ion-label>
@@ -26,11 +26,11 @@
   </ion-item>
 }
 
-@if (contact && order?.dbo?.containers?.length) {
+@if (contact && order()?.dbo?.containers?.length) {
   <sneat-order-containers-selector
     [disabled]="creating"
-    [order]="order"
-    [container]="container"
+    [order]="order()"
+    [container]="container()"
     (selectedContainersChange)="onSelectedContainersChanged($event)"
   />
 }

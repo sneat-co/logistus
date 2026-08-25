@@ -1,5 +1,5 @@
 import { Injectable, NgModule, inject } from '@angular/core';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { ILogistOrderContext } from '../dto';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 

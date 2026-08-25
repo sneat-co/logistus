@@ -39,6 +39,7 @@ describe('OrderContainerPointComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(OrderContainerPointComponent);
+    fixture.componentRef.setInput('space', undefined);
     component = fixture.componentInstance;
   }));
 

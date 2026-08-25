@@ -6,8 +6,8 @@
   <ion-icon name="boat-outline" slot="start" />
   <ion-label>
     <a
-      routerLink="/space/{{ space?.type }}/{{ space?.id }}/order/{{
-        order?.id
+      routerLink="/space/{{ space()?.type }}/{{ space()?.id }}/order/{{
+        order()?.id
       }}/print/shipping-doc"
       fragment="print"
       target="_blank"
@@ -19,8 +19,8 @@
   <ion-icon name="car-outline" slot="start" />
   <ion-label>
     <a
-      routerLink="/space/{{ space?.type }}/{{ space?.id }}/order/{{
-        order?.id
+      routerLink="/space/{{ space()?.type }}/{{ space()?.id }}/order/{{
+        order()?.id
       }}/print/expedition-doc"
       fragment="print"
       target="_blank"

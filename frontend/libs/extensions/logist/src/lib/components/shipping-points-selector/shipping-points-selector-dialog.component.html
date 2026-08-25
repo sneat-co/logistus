@@ -1,10 +1,10 @@
 <ion-header>
-  <sneat-dialog-header [dialogTitle]="title" />
+  <sneat-dialog-header [dialogTitle]="title()" />
 </ion-header>
 <ion-content>
   <sneat-shipping-points-selector
-    [order]="order"
-    [container]="container"
+    [order]="order()"
+    [container]="container()"
     (tasksByShippingPointChange)="onTasksByShippingPointIDChanged($event)"
   />
 

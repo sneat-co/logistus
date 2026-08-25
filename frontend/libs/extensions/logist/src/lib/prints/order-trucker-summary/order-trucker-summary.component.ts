@@ -9,7 +9,7 @@ import {
   IonItemDivider,
   IonLabel,
   IonRow,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   IContainerSegment,
   IFreightLoad,

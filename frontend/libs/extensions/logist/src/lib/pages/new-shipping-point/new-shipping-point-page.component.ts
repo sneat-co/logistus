@@ -6,7 +6,7 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ClassName } from '@sneat/ui';
 import { LogistOrderService } from '../../services';
 import { OrderPageBaseComponent } from '../order-page-base.component';

@@ -1,10 +1,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -18,7 +18,7 @@ import {
   IonItem,
   IonLabel,
   IonRow,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { excludeUndefined } from '@sneat/core';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import {
@@ -59,8 +59,8 @@ export class ContainerSegmentComponent implements OnChanges {
   private readonly orderService = inject(LogistOrderService);
   private readonly changedDetectorRef = inject(ChangeDetectorRef);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() segment?: IContainerSegment;
+  readonly order = input<ILogistOrderContext>();
+  readonly segment = input<IContainerSegment>();
 
   freightLoadForm = new FreightLoadForm();
 
@@ -88,15 +88,20 @@ export class ContainerSegmentComponent implements OnChanges {
   deleting = false;
 
   private setForm(): void {
-    this.from = this.order?.dbo?.counterparties?.find(
-      (c) =>
-        c.contactID === this.segment?.from?.contactID &&
-        c.role == this.segment?.from?.role,
+    this.from = this.order()?.dbo?.counterparties?.find(
+      (c) => {
+      const segment = this.segment();
+      return c.contactID === segment?.from?.contactID &&
+        c.role == segment?.from?.role;
+    },
     );
-    this.fromPoint = this.order?.dbo?.containerPoints?.find(
-      (p) =>
-        p.containerID == this.segment?.containerID &&
-        p.shippingPointID === this.segment?.from?.shippingPointID,
+    const order = this.order();
+    this.fromPoint = order?.dbo?.containerPoints?.find(
+      (p) => {
+      const segment = this.segment();
+      return p.containerID == segment?.containerID &&
+        p.shippingPointID === segment?.from?.shippingPointID;
+    },
     );
     if (this.fromPoint) {
       if (!this.departDate.dirty) {
@@ -108,13 +113,15 @@ export class ContainerSegmentComponent implements OnChanges {
         this.arriveDate.setValue(this.fromPoint?.arrival?.scheduledDate || '');
       }
     }
-    this.to = this.order?.dbo?.counterparties?.find(
-      (c) =>
-        c.contactID === this.segment?.to?.contactID &&
-        c.role == this.segment?.to?.role,
+    this.to = order?.dbo?.counterparties?.find(
+      (c) => {
+      const segment = this.segment();
+      return c.contactID === segment?.to?.contactID &&
+        c.role == segment?.to?.role;
+    },
     );
-    this.by = this.order?.dbo?.counterparties?.find(
-      (c) => c.contactID === this.segment?.byContactID && c.role == 'trucker',
+    this.by = order?.dbo?.counterparties?.find(
+      (c) => c.contactID === this.segment()?.byContactID && c.role == 'trucker',
     );
   }
 
@@ -144,17 +151,18 @@ export class ContainerSegmentComponent implements OnChanges {
   }
 
   delete(): void {
-    if (!this.order?.id) {
+    const order = this.order();
+    if (!order?.id) {
       return;
     }
-    const containerID = this.segment?.containerID;
+    const containerID = this.segment()?.containerID;
     if (!containerID) {
       return;
     }
     this.deleting = true;
     const request: IDeleteSegmentsRequest = {
-      spaceID: this.order.space.id,
-      orderID: this.order.id,
+      spaceID: order.space.id,
+      orderID: order.id,
       containerIDs: [containerID],
     };
     this.orderService.deleteSegments(request).subscribe({
@@ -166,7 +174,7 @@ export class ContainerSegmentComponent implements OnChanges {
   }
 
   get segmentDates(): string {
-    const dates = this?.segment?.dates;
+    const dates = this?.segment()?.dates;
     if (!dates || (!dates?.start && !dates.end)) {
       return 'no dates yet';
     }
@@ -204,12 +212,13 @@ export class ContainerSegmentComponent implements OnChanges {
   }
 
   saveChanges(_event: Event): void {
-    if (!this.order || !this.fromPoint) {
+    const order = this.order();
+    if (!order || !this.fromPoint) {
       return;
     }
     const request: IUpdateContainerPointRequest = excludeUndefined({
-      spaceID: this.order.space.id,
-      orderID: this.order.id,
+      spaceID: order.space.id,
+      orderID: order.id,
       containerID: this.fromPoint.containerID,
       shippingPointID: this.fromPoint.shippingPointID,
       departsDate: this.departDate.value || '',

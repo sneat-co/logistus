@@ -17,6 +17,7 @@ describe('OrderContainersSelectorComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(OrderContainersSelectorComponent);
+    fixture.componentRef.setInput('order', undefined);
     component = fixture.componentInstance;
   }));
 

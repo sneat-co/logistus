@@ -1,9 +1,9 @@
 import {
   Component,
-  Input,
   OnChanges,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -18,8 +18,8 @@ import {
   IonLabel,
   IonRow,
   IonSpinner,
-} from '@ionic/angular/standalone';
-import { ContactsSelectorService } from '@sneat/extension-contactus-shared';
+} from '@ionic/angular';
+import { ContactsSelectorService } from '@sneat/extension-contactus-ui';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import {
   getSegmentCounterparty,
@@ -63,9 +63,9 @@ export class ContainerPointComponent implements OnChanges {
   private readonly contactSelectorService = inject(ContactsSelectorService);
   private readonly ordersService = inject(LogistOrderService);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() shippingPoint?: IOrderShippingPoint;
-  @Input() container?: IOrderContainer;
+  readonly order = input<ILogistOrderContext>();
+  readonly shippingPoint = input<IOrderShippingPoint>();
+  readonly container = input<IOrderContainer>();
 
   saving = false;
 
@@ -93,10 +93,12 @@ export class ContainerPointComponent implements OnChanges {
   });
 
   ngOnChanges(changes: SimpleChanges): void {
+    const orderValue = this.order();
     if (changes['order'] || changes['container'] || changes['shippingPoint']) {
-      const containerID = this.container?.id;
-      const shippingPointID = this.shippingPoint?.id;
-      this.containerPoint = this.order?.dbo?.containerPoints?.find(
+      const containerID = this.container()?.id;
+      const shippingPointID = this.shippingPoint()?.id;
+      const order = this.order();
+      this.containerPoint = order?.dbo?.containerPoints?.find(
         (cp) =>
           cp.containerID === containerID &&
           cp.shippingPointID === shippingPointID,
@@ -118,14 +120,14 @@ export class ContainerPointComponent implements OnChanges {
       }
 
       const containerSegments = getSegmentsByContainerID(
-        this.order?.dbo?.segments,
-        this.container?.id,
+        order?.dbo?.segments,
+        this.container()?.id,
       );
       this.arriveSegment = containerSegments?.find(
-        (s) => s.to?.shippingPointID === this.shippingPoint?.id,
+        (s) => s.to?.shippingPointID === this.shippingPoint()?.id,
       );
       this.departSegment = containerSegments?.find(
-        (s) => s.from?.shippingPointID === this.shippingPoint?.id,
+        (s) => s.from?.shippingPointID === this.shippingPoint()?.id,
       );
 
       if (this.arriveSegment?.dates?.end) {
@@ -136,24 +138,24 @@ export class ContainerPointComponent implements OnChanges {
       }
 
       this.truckerTo = getSegmentCounterparty(
-        this.order?.dbo,
+        order?.dbo,
         this.arriveSegment,
       );
       this.truckerFrom = getSegmentCounterparty(
-        this.order?.dbo,
+        orderValue?.dbo,
         this.departSegment,
       );
     }
     console.log(
       'ContainerPointComponent.ngOnChanges',
       'order',
-      this.order,
+      orderValue,
     );
     console.log(
       'container',
-      this.container,
+      this.container(),
       'shippingPoint',
-      this.shippingPoint,
+      this.shippingPoint(),
       'arriveSegment',
       this.arriveSegment,
       'truckerTo',
@@ -170,7 +172,10 @@ export class ContainerPointComponent implements OnChanges {
   }
 
   saveChanges(): void {
-    if (this.saving || !this.order || !this.shippingPoint || !this.container) {
+    const container = this.container();
+    const shippingPoint = this.shippingPoint();
+    const order = this.order();
+    if (this.saving || !order || !shippingPoint || !container) {
       return;
     }
     let toPick: IFreightLoad = {};
@@ -186,10 +191,10 @@ export class ContainerPointComponent implements OnChanges {
     }
 
     const request: IUpdateContainerPointRequest = {
-      spaceID: this.order.space.id,
-      orderID: this.order.id,
-      shippingPointID: this.shippingPoint.id,
-      containerID: this.container?.id,
+      spaceID: order.space.id,
+      orderID: order.id,
+      shippingPointID: shippingPoint.id,
+      containerID: container?.id,
       toLoad: toPick,
     };
     this.saving = true;

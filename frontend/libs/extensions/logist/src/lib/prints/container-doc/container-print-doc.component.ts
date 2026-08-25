@@ -8,7 +8,7 @@ import {
   IonLabel,
   IonText,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { IAddress } from '@sneat/extension-contactus-contract';
 import { ClassName } from '@sneat/ui';
 import {

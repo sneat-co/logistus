@@ -1,18 +1,19 @@
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   SimpleChanges,
   inject,
+  input,
+  model,
 } from '@angular/core';
 import {
   IContactContext,
   LogistOrderContactRole,
   ContactType,
 } from '@sneat/extension-contactus-contract';
-import { ContactInputComponent } from '@sneat/extension-contactus-shared';
+import { ContactInputComponent } from '@sneat/extension-contactus-ui';
 import { LogistOrderService } from '../../services';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ISpaceContext } from '@sneat/space-models';
@@ -34,27 +35,26 @@ export class OrderCounterpartyInputComponent implements OnChanges {
   private readonly errorLogger = inject<IErrorLogger>(ErrorLogger);
   private readonly orderService = inject(LogistOrderService);
 
-  @Input() label?: string = undefined;
-  @Input() canReset = false;
-  @Input() labelPosition?: 'fixed' | 'stacked' | 'floating';
-  @Input() readonly = false;
-  @Input({ required: true }) space?: ISpaceContext;
+  readonly label = input<string>();
+  readonly canReset = input(false);
+  readonly labelPosition = input<'fixed' | 'stacked' | 'floating'>();
+  readonly readonly = input(false);
+  readonly space = input.required<ISpaceContext | undefined>();
 
-  @Input() counterpartyRole?: CounterpartyRole;
+  readonly counterpartyRole = input<CounterpartyRole>();
 
-  @Input() contactRole?: LogistOrderContactRole;
-  @Input() contactType?: ContactType;
+  readonly contactRole = input<LogistOrderContactRole>();
+  readonly contactType = input<ContactType>();
 
-  @Input() parentType: ContactType = 'company';
-  @Input() parentRole?: LogistOrderContactRole;
+  readonly parentType = input<ContactType>('company');
+  readonly parentRole = input<LogistOrderContactRole>();
 
-  @Input() canChangeContact = true;
-  @Input() contactID?: string;
+  readonly canChangeContact = input(true);
+  readonly contactID = input<string>();
 
-  @Input() selectOnly = false;
+  readonly selectOnly = input(false);
 
-  @Input() order?: ILogistOrderContext;
-  @Output() orderChange = new EventEmitter<ILogistOrderContext>();
+  readonly order = model<ILogistOrderContext>();
 
   @Output() counterpartyChange = new EventEmitter<IOrderCounterpartyRef>();
 
@@ -77,10 +77,11 @@ export class OrderCounterpartyInputComponent implements OnChanges {
   }
 
   private setContacts(): void {
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       return;
     }
-    const space = this.space;
+    const space = this.space();
     if (!space) {
       throw new Error('Space is not set');
     }
@@ -97,19 +98,19 @@ export class OrderCounterpartyInputComponent implements OnChanges {
       },
     });
     this.contact = undefined;
-    const counterparties = this.contactID
-      ? this.order?.dbo?.counterparties?.filter(
+    const counterparties = this.contactID()
+      ? order?.dbo?.counterparties?.filter(
           (c) =>
-            c.contactID === this.contactID && c.role === this.counterpartyRole,
+            c.contactID === this.contactID() && c.role === this.counterpartyRole(),
         )
-      : this.order?.dbo?.counterparties?.filter(
-          (c) => c.role === this.counterpartyRole,
+      : order?.dbo?.counterparties?.filter(
+          (c) => c.role === this.counterpartyRole(),
         );
     if (counterparties && counterparties.length === 1) {
       const counterparty = counterparties[0];
       this.contact = contactFromCounterparty(counterparty);
       if (counterparty.parent) {
-        const parentCounterparty = this.order?.dbo?.counterparties?.find(
+        const parentCounterparty = order?.dbo?.counterparties?.find(
           (c) => c.contactID === counterparty.parent?.contactID,
         );
         if (parentCounterparty) {
@@ -120,18 +121,20 @@ export class OrderCounterpartyInputComponent implements OnChanges {
   }
 
   protected onContactChanged(contact?: IContactContext): void {
-    if (this.selectOnly) {
+    if (this.selectOnly()) {
       return;
     }
-    if (!this.space) {
+    const space = this.space();
+    if (!space) {
       console.error('onContactChanged(): !this.team');
       return;
     }
-    if (!this.counterpartyRole) {
+    const counterpartyRole = this.counterpartyRole();
+    if (!counterpartyRole) {
       console.error('onContactChanged(): !this.counterpartyRole');
       return;
     }
-    let order = this.order;
+    let order = this.order();
     if (!order) {
       return;
     }
@@ -149,9 +152,9 @@ export class OrderCounterpartyInputComponent implements OnChanges {
       console.error('Not implemented counterparty removal');
       const request: IDeleteCounterpartyRequest = {
         orderID: order.id,
-        spaceID: this.space.id,
+        spaceID: space.id,
         contactID: this.contact.id,
-        role: this.counterpartyRole,
+        role: counterpartyRole,
       };
       this.deleting = true;
       this.orderService.deleteCounterparty(request).subscribe({
@@ -163,23 +166,24 @@ export class OrderCounterpartyInputComponent implements OnChanges {
           this.deleting = false;
           this.errorLogger.logError(
             err,
-            `Failed to remove counterparty with role=${this.counterpartyRole} from the order`,
+            `Failed to remove counterparty with role=${this.counterpartyRole()} from the order`,
           );
         },
       });
       return;
     }
 
-    if (!this.order?.id) {
+    const orderValue = this.order();
+    if (!orderValue?.id) {
       const newCounterparty: IOrderCounterparty = {
         contactID: contact.id,
-        role: this.counterpartyRole,
+        role: counterpartyRole,
         title: contact?.brief?.title || contact.id,
         countryID: contact?.brief?.countryID || '--',
       };
       const i =
         orderDto.counterparties?.findIndex(
-          (c) => c.role === this.contactRole,
+          (c) => c.role === this.contactRole(),
         ) ?? -1;
       if (i >= 0) {
         if (orderDto.counterparties) {
@@ -205,7 +209,7 @@ export class OrderCounterpartyInputComponent implements OnChanges {
       if (!orderDto.route) {
         orderDto = { ...orderDto, route: {} };
       }
-      switch (this.contactRole) {
+      switch (this.contactRole()) {
         case 'consignee':
         case 'notify_party':
           if (orderDto.route) {
@@ -243,23 +247,24 @@ export class OrderCounterpartyInputComponent implements OnChanges {
       return;
     }
     let request: ISetOrderCounterpartiesRequest = {
-      spaceID: this.space.id,
-      orderID: this.order.id,
+      spaceID: space.id,
+      orderID: orderValue.id,
       counterparties: [
         {
           contactID: contact.id.substring(contact.id.indexOf(':') + 1),
-          role: this.counterpartyRole,
+          role: counterpartyRole,
         },
       ],
     };
-    if (contact.parentContact && this.parentRole) {
+    const parentRole = this.parentRole();
+    if (contact.parentContact && parentRole) {
       request = {
         ...request,
         counterparties: [
           ...request.counterparties,
           {
             contactID: contact.parentContact.id,
-            role: this.parentRole,
+            role: parentRole,
           },
         ],
       };
@@ -270,7 +275,7 @@ export class OrderCounterpartyInputComponent implements OnChanges {
           'onContactChanged(): setOrderCounterparties() =>',
           counterparty,
         );
-        if (!this.order?.brief) {
+        if (!this.order()?.brief) {
           return;
         }
       },
@@ -281,7 +286,6 @@ export class OrderCounterpartyInputComponent implements OnChanges {
   }
 
   private emitOrder(order: ILogistOrderContext): void {
-    this.order = order;
-    this.orderChange.emit(order);
+    this.order.set(order);
   }
 }

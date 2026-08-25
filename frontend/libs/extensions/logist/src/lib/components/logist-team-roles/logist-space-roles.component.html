@@ -6,7 +6,7 @@
     <ion-item>
       <ion-checkbox
         [value]="role.id"
-        [checked]="selectedRoles.includes(role.id)"
+        [checked]="selectedRoles().includes(role.id)"
         slot="start"
         (ionChange)="onRoleChanged($event)"
       />

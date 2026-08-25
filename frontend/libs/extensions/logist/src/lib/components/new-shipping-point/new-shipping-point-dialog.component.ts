@@ -1,9 +1,9 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import {
   IonContent,
   IonHeader,
   ModalController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { DialogHeaderComponent } from '@sneat/components';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { ILogistOrderContext, IOrderContainer } from '../../dto';
@@ -23,8 +23,8 @@ export class NewShippingPointDialogComponent {
   private readonly errorLogger = inject<IErrorLogger>(ErrorLogger);
   protected readonly modalController = inject(ModalController);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() container?: IOrderContainer;
+  readonly order = input<ILogistOrderContext>();
+  readonly container = input<IOrderContainer>();
 
   protected onOrderCreated(order: ILogistOrderContext): void {
     this.modalController

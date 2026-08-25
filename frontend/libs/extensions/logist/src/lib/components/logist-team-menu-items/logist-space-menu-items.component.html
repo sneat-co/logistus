@@ -34,7 +34,7 @@
   <ion-label>Contacts</ion-label>
   <ion-buttons slot="end" class="sneat-hide-if-width-less-240">
     <ion-button
-      routerLink="/space/{{ space?.type }}/{{ space?.id }}/new-company"
+      routerLink="/space/{{ space()?.type }}/{{ space()?.id }}/new-company"
       (click)="$event.stopPropagation()"
     >
       <ion-icon name="add-outline" />

@@ -1,11 +1,11 @@
 import {
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   SimpleChanges,
   inject,
+  input
 } from '@angular/core';
 import {
   IonButton,
@@ -19,7 +19,7 @@ import {
   IonItemGroup,
   IonLabel,
   IonRow,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ErrorLogger, IErrorLogger } from '@sneat/core';
 import { IContactContext } from '@sneat/extension-contactus-contract';
 import {
@@ -58,8 +58,8 @@ export class ShippingPointsSelectorComponent implements OnChanges {
   private readonly errorLogger = inject<IErrorLogger>(ErrorLogger);
   private readonly newShippingPointService = inject(NewShippingPointService);
 
-  @Input() order?: ILogistOrderContext;
-  @Input() container?: IOrderContainer;
+  readonly order = input<ILogistOrderContext>();
+  readonly container = input<IOrderContainer>();
   @Output() tasksByShippingPointChange = new EventEmitter<TasksByID>();
 
   tab: 'new' | 'existing' = 'existing';
@@ -77,14 +77,14 @@ export class ShippingPointsSelectorComponent implements OnChanges {
   }
 
   setShippingPoints(): void {
-    this.order?.dbo?.shippingPoints?.forEach((sp) => {
+    this.order()?.dbo?.shippingPoints?.forEach((sp) => {
       const selected = this.tasksByShippingPoint[sp.id];
       if (!selected?.dirty) {
-        const container = this.container;
+        const container = this.container();
         let tasks: readonly ShippingPointTask[] = [];
         if (container) {
           tasks =
-            this.order?.dbo?.containerPoints?.find(
+            this.order()?.dbo?.containerPoints?.find(
               (cp) =>
                 cp.containerID === container.id && cp.shippingPointID === sp.id,
             )?.tasks || [];
@@ -93,19 +93,20 @@ export class ShippingPointsSelectorComponent implements OnChanges {
       }
     });
     this.shippingPoints = [
-      ...(this.order?.dbo?.shippingPoints || []),
+      ...(this.order()?.dbo?.shippingPoints || []),
       ...(this.newShippingPoints || []),
     ];
   }
 
   protected addShippingPoint(): void {
-    if (!this.order) {
+    const order = this.order();
+    if (!order) {
       return;
     }
     this.newShippingPointService
       .openNewShippingPointDialog({
-        order: this.order,
-        container: this.container,
+        order: order,
+        container: this.container(),
       })
       .catch(
         this.errorLogger.logErrorHandler(
@@ -136,10 +137,10 @@ export class ShippingPointsSelectorComponent implements OnChanges {
       this.tasksByShippingPoint[shippingPointID] = { tasks, dirty: true };
     }
     if (tasks) {
-      const container = this.container;
+      const container = this.container();
       if (container) {
         const containerTasks =
-          this.order?.dbo?.containerPoints?.find(
+          this.order()?.dbo?.containerPoints?.find(
             (cp) =>
               cp.containerID === container.id &&
               cp.shippingPointID === shippingPointID,
