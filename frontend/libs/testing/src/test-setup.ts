@@ -4,9 +4,8 @@ import {
   setupAngularTestingEnvironment,
   setupGlobalMocks,
 } from './base-test-setup';
-import { ErrorLogger, AnalyticsService } from '@sneat/core';
-import { Firestore } from '@angular/fire/firestore';
-import { Auth } from '@angular/fire/auth';
+import { ErrorLogger, AnalyticsService, SNEAT_FIREBASE_AUTH } from '@sneat/core';
+import { Firestore } from 'firebase/firestore';
 
 export function configureGlobalTestBed() {
   try {
@@ -29,7 +28,7 @@ export function configureGlobalTestBed() {
           },
         },
         {
-          provide: Auth,
+          provide: SNEAT_FIREBASE_AUTH,
           useValue: {
             onIdTokenChanged: vi.fn(() => () => void 0),
             onAuthStateChanged: vi.fn(() => () => void 0),

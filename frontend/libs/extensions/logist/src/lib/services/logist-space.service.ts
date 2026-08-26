@@ -1,11 +1,11 @@
 import { Injectable, NgModule, Injector, inject } from '@angular/core';
 import {
-  Firestore as AngularFirestore,
+  Firestore,
   CollectionReference,
   DocumentReference,
   collection,
   doc,
-} from '@angular/fire/firestore';
+} from 'firebase/firestore';
 import { SneatApiService, SneatFirestoreService } from '@sneat/api';
 import { Observable } from 'rxjs';
 import {
@@ -22,7 +22,7 @@ function briefFromDto(id: string, dto: ILogistSpaceDbo): ILogistSpaceBrief {
 @Injectable()
 export class LogistSpaceService {
   private readonly sneatApiService = inject(SneatApiService);
-  private readonly afs = inject(AngularFirestore);
+  private readonly afs = inject(Firestore);
 
   private readonly sfs: SneatFirestoreService<
     ILogistSpaceBrief,
@@ -55,7 +55,7 @@ export class LogistSpaceService {
 }
 
 function logistSpaceDocRef(
-  afs: AngularFirestore,
+  afs: Firestore,
   spaceID: string,
 ): DocumentReference<ILogistSpaceDbo> {
   const spacesCollection = collection(afs, 'spaces');
@@ -68,7 +68,7 @@ function logistSpaceDocRef(
 }
 
 export function logistSpaceModuleSubCollection<Dbo>(
-  afs: AngularFirestore,
+  afs: Firestore,
   spaceID: string,
   collectionName: string,
 ): CollectionReference<Dbo> {

@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore } from 'firebase/firestore';
 import { ModalController } from '@ionic/angular';
 import { SneatApiService } from '@sneat/api';
 import { ErrorLogger } from '@sneat/core';
@@ -11,7 +11,7 @@ import { NewShippingPointService } from '../new-shipping-point/new-shipping-poin
 import { ShippingPointsSelectorService } from '../shipping-points-selector/shipping-points-selector.service';
 import { OrderContainerComponent } from './order-container.component';
 
-vi.mock('@angular/fire/firestore');
+vi.mock('firebase/firestore');
 
 describe('OrderContainerComponent', () => {
   let component: OrderContainerComponent;

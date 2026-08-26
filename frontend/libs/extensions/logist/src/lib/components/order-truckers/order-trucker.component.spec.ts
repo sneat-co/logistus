@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore } from 'firebase/firestore';
 import { ModalController, NavController } from '@ionic/angular';
 import { SneatApiService } from '@sneat/api';
 import { ErrorLogger } from '@sneat/core';
@@ -10,7 +10,7 @@ import { OrderPrintService } from '../../prints/order-print.service';
 import { NewSegmentService } from '../new-segment/new-segment.service';
 import { OrderTruckerComponent } from './order-trucker.component';
 
-vi.mock('@angular/fire/firestore');
+vi.mock('firebase/firestore');
 
 describe('OrderTruckerComponent', () => {
   let component: OrderTruckerComponent;

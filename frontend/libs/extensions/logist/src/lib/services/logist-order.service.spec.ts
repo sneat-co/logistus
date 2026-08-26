@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore } from 'firebase/firestore';
 import { SneatApiService } from '@sneat/api';
 import { of } from 'rxjs';
 import { LogistOrderService } from './logist-order.service';
 
-vi.mock('@angular/fire/firestore');
+vi.mock('firebase/firestore');
 
 describe('LogistOrderService', () => {
   beforeEach(() => {

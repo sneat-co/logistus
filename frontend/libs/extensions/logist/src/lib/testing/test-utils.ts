@@ -12,7 +12,7 @@ import {
   ErrorLogger,
 } from '@sneat/core';
 import { SpaceNavService, SpaceService } from '@sneat/space-services';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore } from 'firebase/firestore';
 import { SneatApiService } from '@sneat/api';
 import { NavController } from '@ionic/angular';
 

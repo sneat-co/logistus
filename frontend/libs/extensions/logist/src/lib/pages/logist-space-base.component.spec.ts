@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore } from 'firebase/firestore';
 import { SneatApiService } from '@sneat/api';
 import { of } from 'rxjs';
 import { provideLogistMocks } from '../testing/test-utils';
 import { LogistSpaceService } from '../services';
 import { LogistSpaceBaseComponent } from './logist-space-base.component';
 
-vi.mock('@angular/fire/firestore');
+vi.mock('firebase/firestore');
 
 @Component({
   selector: 'sneat-test-logist-space-base',

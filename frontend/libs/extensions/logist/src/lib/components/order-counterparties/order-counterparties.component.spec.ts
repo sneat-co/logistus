@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore } from 'firebase/firestore';
 import { ContactsSelectorService } from '@sneat/extension-contactus-ui';
 import { SneatApiService } from '@sneat/api';
 import { ErrorLogger } from '@sneat/core';
@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { LogistOrderService } from '../../services';
 import { OrderCounterpartiesComponent } from './order-counterparties.component';
 
-vi.mock('@angular/fire/firestore');
+vi.mock('firebase/firestore');
 
 describe('OrderCounterpartiesComponent', () => {
   let component: OrderCounterpartiesComponent;

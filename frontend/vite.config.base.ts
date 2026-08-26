@@ -43,7 +43,7 @@ export function createBaseViteConfig(
         '@angular/platform-browser',
         '@angular/platform-browser-dynamic',
         '@angular/router',
-        '@angular/fire',
+        'firebase',
         'rxjs',
         'zone.js',
       ],
@@ -97,7 +97,7 @@ export function createBaseViteConfig(
           inline: [
             '@ionic/angular',
             '@ionic/angular',
-            '@angular/fire',
+            'firebase',
             /@angular\//,
             /@sneat\//,
             /@stencil\//,

@@ -1,13 +1,13 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore } from 'firebase/firestore';
 import { SneatApiService } from '@sneat/api';
 import { of } from 'rxjs';
 import { provideLogistMocks } from '../../testing/test-utils';
 import { LogistOrderService } from '../../services';
 import { OrderTruckerSummaryComponent } from './order-trucker-summary.component';
 
-vi.mock('@angular/fire/firestore');
+vi.mock('firebase/firestore');
 
 describe('OrderTruckerSummaryComponent', () => {
   let component: OrderTruckerSummaryComponent;
