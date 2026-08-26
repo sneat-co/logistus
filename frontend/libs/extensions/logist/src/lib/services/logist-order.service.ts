@@ -1,9 +1,9 @@
 import { Injectable, Injector, NgModule, inject } from '@angular/core';
 import {
   CollectionReference,
-  Firestore as AngularFirestore,
+  Firestore,
   orderBy,
-} from '@angular/fire/firestore';
+} from 'firebase/firestore';
 import { IFilter, SneatApiService, SneatFirestoreService } from '@sneat/api';
 import { ISpaceContext } from '@sneat/space-models';
 import { map, Observable, throwError } from 'rxjs';
@@ -61,7 +61,7 @@ function contextFromDto(
 @Injectable()
 export class LogistOrderService {
   private readonly sneatApiService = inject(SneatApiService);
-  private readonly afs = inject(AngularFirestore);
+  private readonly afs = inject(Firestore);
 
   private readonly sfs: SneatFirestoreService<
     IFreightOrderBrief,

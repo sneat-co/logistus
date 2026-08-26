@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore } from 'firebase/firestore';
 import { NavController } from '@ionic/angular';
 import { SneatApiService } from '@sneat/api';
 import { of } from 'rxjs';
@@ -8,7 +8,7 @@ import { provideLogistMocks } from '../../testing/test-utils';
 import { LogistOrderService, OrderNavService } from '../../services';
 import { NewSegmentPageComponent } from './new-segment-page.component';
 
-vi.mock('@angular/fire/firestore');
+vi.mock('firebase/firestore');
 
 describe('NewSegmentPageComponent', () => {
   let component: NewSegmentPageComponent;

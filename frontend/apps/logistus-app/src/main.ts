@@ -20,15 +20,15 @@ import {
   provideSneatAnalytics,
 } from '@sneat/logging';
 import { RANDOM_ID_OPTIONS } from '@sneat/random';
-import { provideAssetusInternal } from '@sneat/extension-assetus-internal';
-import { provideCalendariusInternal } from '@sneat/extension-calendarius-internal';
+import { provideSneatFirebase } from '@sneat/app-auth';
+import { provideAssetus } from '@sneat/extension-assetus';
+import { provideCalendarius } from '@sneat/extension-calendarius';
 import { provideContactus } from '@sneat/extension-contactus';
 import { routes } from './app/logist-app-routing.module';
 import { LogistAppComponent } from './app/logist-app.component';
 import { contactRolesByType } from './app/contact-roles-by-type';
 import { CONTACT_ROLES_BY_TYPE } from './contact-extensions';
 import { logistAppEnvironmentConfig } from './environments/environment';
-import { getAngularFireProviders } from './init-firebase';
 import { registerIonicons } from './register-ionicons';
 import { registerPosthog } from './register-posthog';
 
@@ -52,7 +52,7 @@ bootstrapApplication(LogistAppComponent, {
         : DefaultSneatAppApiBaseUrl,
     },
     { provide: RANDOM_ID_OPTIONS, useValue: { len: 9 } },
-    ...getAngularFireProviders(logistAppEnvironmentConfig.firebaseConfig),
+    provideSneatFirebase(logistAppEnvironmentConfig.firebaseConfig),
     provideSneatAnalytics(logistAppEnvironmentConfig),
     TopMenuService,
     TelegramAuthService,
@@ -66,9 +66,9 @@ bootstrapApplication(LogistAppComponent, {
     // Bind split-extension DI tokens to their concrete services so components
     // that inject by token (ContactInputComponent/ContactsSelectorService →
     // CONTACT_SERVICE, asset/calendar tokens, etc.) resolve instead of NG0201.
-    ...provideAssetusInternal(),
+    ...provideAssetus(),
     ...provideContactus(),
-    ...provideCalendariusInternal(),
+    ...provideCalendarius(),
     provideRouter([...routes, ...authRoutes]),
     ...(logistAppEnvironmentConfig.sentry
       ? [provideSentryAppInitializer(logistAppEnvironmentConfig.sentry)]

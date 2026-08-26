@@ -12,7 +12,7 @@ import {
 } from '@sneat/core';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 import { SpaceNavService, SpaceService } from '@sneat/space-services';
-import { Firestore } from '@angular/fire/firestore';
+import { Firestore } from 'firebase/firestore';
 import { ClassName } from '@sneat/ui';
 import { of } from 'rxjs';
 
