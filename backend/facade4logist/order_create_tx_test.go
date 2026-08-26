@@ -3,18 +3,20 @@ package facade4logist
 import (
 	"context"
 	"testing"
+	"time"
 
-	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
+	"github.com/sneat-co/sneat-core-modules/linkage/dbo4linkage"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dal4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -29,6 +31,8 @@ func seedContact(ctx context.Context, t *testing.T, tx dal.ReadwriteTransaction,
 	contact.Data.Title = title
 	contact.Data.CountryID = countryID
 	contact.Data.Status = "active"
+	contact.Data.CreatedFields = dbmodels.NewWithModified(time.Now(), "u1").CreatedFields
+	contact.Data.RelatedIDs = []string{dbo4linkage.NoRelatedID}
 	require.NoError(t, tx.Insert(ctx, contact.Record))
 }
 
