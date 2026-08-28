@@ -5,22 +5,14 @@
 // multiple spec files into one shared worker on low-core CI. The fix lives in
 // vite.config.base.ts: keep `pool: 'forks'` (process-per-file isolation).
 // 'vmThreads' and 'threads' were both tried and BROKEN here — do not re-try them.
-import '@analogjs/vitest-angular/setup-zone';
+import '@angular/compiler';
+import '@analogjs/vitest-angular/setup-snapshots';
+import '@analogjs/vitest-angular/setup-serializers';
+import { setupTestBed } from '@analogjs/vitest-angular/setup-testbed';
 import { TestBed } from '@angular/core/testing';
-import {
-  BrowserDynamicTestingModule,
-  platformBrowserDynamicTesting,
-} from '@angular/platform-browser-dynamic/testing';
 
 export function setupAngularTestingEnvironment() {
-  try {
-    TestBed.initTestEnvironment(
-      BrowserDynamicTestingModule,
-      platformBrowserDynamicTesting(),
-    );
-  } catch {
-    // ignore
-  }
+  setupTestBed();
 }
 
 export function setupGlobalMocks() {

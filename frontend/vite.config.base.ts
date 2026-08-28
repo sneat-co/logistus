@@ -45,7 +45,6 @@ export function createBaseViteConfig(
         '@angular/router',
         'firebase',
         'rxjs',
-        'zone.js',
       ],
     },
     plugins: [
@@ -67,9 +66,9 @@ export function createBaseViteConfig(
       //
       // Pools tried (do NOT re-try the broken ones):
       //   - 'vmThreads' — leaks TestBed across VM contexts in a shared thread. BROKEN (69/71 failed in CI).
-      //   - 'threads'   — worker_threads. Still leaks (zone.js global patches survive the per-file
-      //                   module reset) AND was much slower here. BROKEN (71/71 failed, ~250s in CI).
-      //   - 'forks'     — process-per-file. Fresh realm + fresh zone.js patches per file. WORKS. Chosen.
+      //   - 'threads'   — worker_threads. Still leaks across per-file module resets
+      //                   and was much slower here. BROKEN (71/71 failed, ~250s in CI).
+      //   - 'forks'     — process-per-file. Fresh realm per file. WORKS. Chosen.
       // 'forks' is slower than vmThreads but is the only one that reliably isolates here.
       // See also src/test-setup.ts.
       pool: 'forks',
