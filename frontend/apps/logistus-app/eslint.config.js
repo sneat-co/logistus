@@ -9,6 +9,10 @@ module.exports = [
     files: ['**/*.ts'],
     rules: {
       '@angular-eslint/prefer-standalone': 'off',
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: '@ionic/angular', message: 'Use focused Ionic public entry points.' }] },
+      ],
     },
   },
 ];

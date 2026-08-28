@@ -1,16 +1,14 @@
 import { AfterViewInit, Component, inject, ViewChild } from '@angular/core';
-import {
-  IonApp,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonMenu,
-  IonRouterOutlet,
-  IonSplitPane,
-  IonText,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonApp } from '@ionic/angular/ion-app';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonMenu } from '@ionic/angular/ion-menu';
+import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
+import { IonSplitPane } from '@ionic/angular/ion-split-pane';
+import { IonText } from '@ionic/angular/ion-text';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
 import { SneatBaseAppComponent } from '@sneat/app';
 import { TopMenuService } from '@sneat/core';
 
