@@ -1,12 +1,12 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContainerSegmentsComponent } from './container-segments.component';
 
 describe('ContainerSegmentsComponent', () => {
   let component: ContainerSegmentsComponent;
   let fixture: ComponentFixture<ContainerSegmentsComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ContainerSegmentsComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -18,7 +18,7 @@ describe('ContainerSegmentsComponent', () => {
 
     fixture = TestBed.createComponent(ContainerSegmentsComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

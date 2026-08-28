@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Firestore } from 'firebase/firestore';
 import { ModalController } from '@ionic/angular';
 import { SneatApiService } from '@sneat/api';
@@ -14,7 +14,7 @@ describe('NewContainerComponent', () => {
   let component: NewContainerComponent;
   let fixture: ComponentFixture<NewContainerComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NewContainerComponent],
       providers: [
@@ -48,7 +48,7 @@ describe('NewContainerComponent', () => {
 
     fixture = TestBed.createComponent(NewContainerComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

@@ -1,12 +1,12 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OrderContainersSelectorComponent } from './order-containers-selector.component';
 
 describe('OrderContainersSelectorComponent', () => {
   let component: OrderContainersSelectorComponent;
   let fixture: ComponentFixture<OrderContainersSelectorComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OrderContainersSelectorComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -19,7 +19,7 @@ describe('OrderContainersSelectorComponent', () => {
     fixture = TestBed.createComponent(OrderContainersSelectorComponent);
     fixture.componentRef.setInput('order', undefined);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

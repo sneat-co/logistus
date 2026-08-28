@@ -1,12 +1,12 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FreightLoadFormComponent } from './freight-load-form.component';
 
 describe('FreightLoadFormComponent', () => {
   let component: FreightLoadFormComponent;
   let fixture: ComponentFixture<FreightLoadFormComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [FreightLoadFormComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -18,7 +18,7 @@ describe('FreightLoadFormComponent', () => {
 
     fixture = TestBed.createComponent(FreightLoadFormComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

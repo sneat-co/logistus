@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalController } from '@ionic/angular';
 import { OrderContainersComponent } from './order-containers.component';
 
@@ -7,7 +7,7 @@ describe('OrderContainersComponent', () => {
   let component: OrderContainersComponent;
   let fixture: ComponentFixture<OrderContainersComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OrderContainersComponent],
       providers: [{ provide: ModalController, useValue: { create: vi.fn() } }],
@@ -20,7 +20,7 @@ describe('OrderContainersComponent', () => {
 
     fixture = TestBed.createComponent(OrderContainersComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PopoverController } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { OrderAgentsComponent } from './order-agents.component';
@@ -8,7 +8,7 @@ describe('OrderAgentsComponent', () => {
   let component: OrderAgentsComponent;
   let fixture: ComponentFixture<OrderAgentsComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OrderAgentsComponent],
       providers: [
@@ -33,7 +33,7 @@ describe('OrderAgentsComponent', () => {
 
     fixture = TestBed.createComponent(OrderAgentsComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

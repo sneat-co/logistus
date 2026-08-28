@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Firestore } from 'firebase/firestore';
 import { ContactsSelectorService } from '@sneat/extension-contactus-ui';
 import { SneatApiService } from '@sneat/api';
@@ -14,7 +14,7 @@ describe('DispatcherComponent', () => {
   let component: DispatcherComponent;
   let fixture: ComponentFixture<DispatcherComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DispatcherComponent],
       providers: [
@@ -45,7 +45,7 @@ describe('DispatcherComponent', () => {
 
     fixture = TestBed.createComponent(DispatcherComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

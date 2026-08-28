@@ -1,12 +1,12 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DispatchPointContainersGridComponent } from './dispatch-point-containers-grid.component';
 
 describe('DispatchPointContainersGridComponent', () => {
   let component: DispatchPointContainersGridComponent;
   let fixture: ComponentFixture<DispatchPointContainersGridComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DispatchPointContainersGridComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -18,7 +18,7 @@ describe('DispatchPointContainersGridComponent', () => {
 
     fixture = TestBed.createComponent(DispatchPointContainersGridComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PopoverController } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { OrderPrintMenuComponent } from './order-print-menu.component';
@@ -8,7 +8,7 @@ describe('OrderPrintMenuComponent', () => {
   let component: OrderPrintMenuComponent;
   let fixture: ComponentFixture<OrderPrintMenuComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OrderPrintMenuComponent],
       providers: [
@@ -31,7 +31,7 @@ describe('OrderPrintMenuComponent', () => {
     fixture = TestBed.createComponent(OrderPrintMenuComponent);
     fixture.componentRef.setInput('space', undefined);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

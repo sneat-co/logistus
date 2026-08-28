@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalController } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { NewShippingPointDialogComponent } from './new-shipping-point-dialog.component';
@@ -8,7 +8,7 @@ describe('NewShippingPointDialogComponent', () => {
   let component: NewShippingPointDialogComponent;
   let fixture: ComponentFixture<NewShippingPointDialogComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NewShippingPointDialogComponent],
       providers: [
@@ -30,7 +30,7 @@ describe('NewShippingPointDialogComponent', () => {
 
     fixture = TestBed.createComponent(NewShippingPointDialogComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

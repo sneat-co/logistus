@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PopoverController, ToastController } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { LogistOrderService } from '../../services';
@@ -10,7 +10,7 @@ describe('FreightCardComponent', () => {
   let component: OrderCardComponent;
   let fixture: ComponentFixture<OrderCardComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OrderCardComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -31,7 +31,7 @@ describe('FreightCardComponent', () => {
 
     fixture = TestBed.createComponent(OrderCardComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

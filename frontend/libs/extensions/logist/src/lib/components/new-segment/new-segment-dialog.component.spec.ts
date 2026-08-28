@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalController, NavController } from '@ionic/angular';
 import { ErrorLogger } from '@sneat/core';
 import { OrderNavService } from '../../services';
@@ -9,7 +9,7 @@ describe('NewSegmentDialogComponent', () => {
   let component: NewSegmentDialogComponent;
   let fixture: ComponentFixture<NewSegmentDialogComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NewSegmentDialogComponent],
       providers: [
@@ -39,7 +39,7 @@ describe('NewSegmentDialogComponent', () => {
 
     fixture = TestBed.createComponent(NewSegmentDialogComponent);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

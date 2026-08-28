@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Firestore } from 'firebase/firestore';
 import { ToastController } from '@ionic/angular';
 import { SneatApiService } from '@sneat/api';
@@ -14,7 +14,7 @@ describe('OrderCounterpartyComponent', () => {
   let component: OrderCounterpartyComponent;
   let fixture: ComponentFixture<OrderCounterpartyComponent>;
 
-  beforeEach(waitForAsync(async () => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OrderCounterpartyComponent],
       providers: [
@@ -52,7 +52,7 @@ describe('OrderCounterpartyComponent', () => {
     fixture = TestBed.createComponent(OrderCounterpartyComponent);
     fixture.componentRef.setInput('space', undefined);
     component = fixture.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
