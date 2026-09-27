@@ -1,67 +1,17 @@
 allowBuilds:
-  '@firebase/util': true
-  '@parcel/watcher': true
-  '@swc/core': true
-  core-js: true
-  esbuild: true
-  less: true
-  lmdb: true
-  msgpackr-extract: true
-  nx: true
-  oxc-resolver: true
-  protobufjs: true
-  unrs-resolver: true
-
-minimumReleaseAgeExclude:
-  - '@sneat/extension-assetus@0.2.0'
-  - '@sneat/extension-assetus-contract@0.2.0'
-  - '@sneat/extension-calendarius@0.24.0'
-  - '@sneat/extension-calendarius-ui@0.24.0'
-  - '@sneat/api-firebase-auth@0.27.2'
-  - '@sneat/api-public@0.27.2'
-  - '@sneat/api@0.27.2'
-  - '@sneat/app-auth@0.27.2'
-  - '@sneat/app-ionic@0.27.2'
-  - '@sneat/app-public@0.27.2'
-  - '@sneat/app@0.27.2'
-  - '@sneat/auth-core@0.27.2'
-  - '@sneat/auth-models@0.27.2'
-  - '@sneat/auth-ui@0.27.2'
-  - '@sneat/components@0.27.2'
-  - '@sneat/core-public@0.27.2'
-  - '@sneat/core@0.27.2'
-  - '@sneat/data@0.27.2'
-  - '@sneat/datagrid@0.27.2'
-  - '@sneat/dto@0.27.2'
-  - '@sneat/extension-calendarius-contract@0.27.3'
-  - '@sneat/extension-contactus-ui@0.14.2'
-  - '@sneat/grid@0.27.2'
-  - '@sneat/logging@0.27.2'
-  - '@sneat/space-components@0.27.2'
-  - '@sneat/space-models@0.27.2'
-  - '@sneat/space-services@0.27.2'
-  - '@sneat/ui@0.27.2'
-  - '@sneat/wizard@0.27.2'
-  - '@sneat/extension-contactus@0.14.2'
-  - '@sneat/extension-contactus-contract@0.12.3'
-
-onlyBuiltDependencies:
-  - '@firebase/util'
-  - '@parcel/watcher'
-  - '@swc/core'
-  - core-js
-  - esbuild
-  - less
-  - lmdb
-  - msgpackr-extract
-  - nx
-  - oxc-resolver
-  - protobufjs
-  - unrs-resolver
-
+  '@firebase/util': set this to true or false
+  '@parcel/watcher': set this to true or false
+  '@swc/core': set this to true or false
+  core-js: set this to true or false
+  esbuild: set this to true or false
+  less: set this to true or false
+  lmdb: set this to true or false
+  msgpackr-extract: set this to true or false
+  nx: set this to true or false
+  oxc-resolver: set this to true or false
+  protobufjs: set this to true or false
 overrides:
-  # This zoneless workspace must not auto-install the optional zone.js peers
-  # declared by Angular and the Ionic/Vitest toolchain.
+  js-yaml: ">=4.3.2"
   'zone.js': '-'
   '@angular/router': 22.1.3
   '@angular/platform-server': 22.1.3
@@ -82,18 +32,9 @@ overrides:
   '@sneat/extension-calendarius-contract': 0.27.3
   '@sneat/space-nav-ionic': 0.27.2
   '@sneat/space-nav-router': 0.27.2
-  # @angular-devkit/{core,schematics} and @schematics/angular are forced to
-  # the workspace's own 22.1.5 everywhere. This previously worked around
-  # @angular/fire@20.0.1's bundled `ng add` schematics, which pinned
-  # @angular-devkit/{core,schematics}@20.3.18; @angular/fire is gone as of
-  # this repo's 0.27.0 platform bump, but the override is kept as general
-  # devkit-version-consistency insurance.
   '@angular-devkit/core': 22.1.5
   '@angular-devkit/schematics': 22.1.5
   '@schematics/angular': 22.1.5
-  # Dedupe @sneat/* core libs to a single 0.27.2 so the new split extension
-  # packages (which peer-pin older minor ranges) don't pull duplicate copies,
-  # which would break DI token / class identity across the bundle.
   '@sneat/api': 0.27.2
   '@sneat/auth-core': 0.27.2
   '@sneat/auth-models': 0.27.2

@@ -19,7 +19,8 @@
       "unrs-resolver"
     ],
     "overrides": {
-      "rxfire>tslib": "~2.8.0"
+      "rxfire>tslib": "~2.8.0",
+      "js-yaml": "4.3.2"
     }
   },
   "dependencies": {
