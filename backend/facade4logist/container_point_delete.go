@@ -26,18 +26,13 @@ func txDeleteContainerPoints(_ context.Context, _ dal.ReadwriteTransaction, para
 		return nil // Nothing to delete
 	}
 
-	if err := deleteContainerPoints(request, orderDto, params); err != nil {
-		return err
-	}
-
-	if err := deleteContainerSegments(request, orderDto, params); err != nil {
-		return err
-	}
+	deleteContainerPoints(request, orderDto, params)
+	deleteContainerSegments(request, orderDto, params)
 
 	return nil
 }
 
-func deleteContainerPoints(request dto4logist.ContainerPointsRequest, orderDto *dbo4logist.OrderDbo, params *OrderWorkerParams) error {
+func deleteContainerPoints(request dto4logist.ContainerPointsRequest, orderDto *dbo4logist.OrderDbo, params *OrderWorkerParams) {
 	containerPoints := make([]*dbo4logist.ContainerPoint, 0, len(orderDto.ContainerPoints))
 	for _, cp := range orderDto.ContainerPoints {
 		if cp.ContainerID == request.ContainerID && slice.Index(request.ShippingPointIDs, cp.ShippingPointID) >= 0 {
@@ -46,11 +41,10 @@ func deleteContainerPoints(request dto4logist.ContainerPointsRequest, orderDto *
 		containerPoints = append(containerPoints, cp)
 	}
 	if len(containerPoints) == len(orderDto.ContainerPoints) {
-		return nil // Nothing to delete
+		return // Nothing to delete
 	}
 	orderDto.ContainerPoints = containerPoints
 	params.Changed.ContainerPoints = true
-	return nil
 }
 
 //func deleteRefsToContainerPointsFromShippingPoints(request dto4logist.ContainerPointsRequest, orderDto *dbo4logist.OrderDbo, params *OrderWorkerParams) error {
@@ -58,7 +52,7 @@ func deleteContainerPoints(request dto4logist.ContainerPointsRequest, orderDto *
 //	return nil
 //}
 
-func deleteContainerSegments(request dto4logist.ContainerPointsRequest, orderDto *dbo4logist.OrderDbo, params *OrderWorkerParams) error {
+func deleteContainerSegments(request dto4logist.ContainerPointsRequest, orderDto *dbo4logist.OrderDbo, params *OrderWorkerParams) {
 	segments := make([]*dbo4logist.ContainerSegment, 0, len(orderDto.Segments))
 	for _, segment := range orderDto.Segments {
 		if segment.ContainerID == request.ContainerID {
@@ -71,5 +65,4 @@ func deleteContainerSegments(request dto4logist.ContainerPointsRequest, orderDto
 	}
 	orderDto.Segments = segments
 	params.Changed.Segments = true
-	return nil
 }

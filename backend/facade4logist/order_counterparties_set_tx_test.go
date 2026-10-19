@@ -2,6 +2,7 @@ package facade4logist
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -18,6 +19,8 @@ import (
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"github.com/strongo/strongoapp/with"
 	"go.uber.org/mock/gomock"
 )
 
@@ -271,4 +274,247 @@ func TestSetOrderCounterpartyTxWorker_RefNumberUpdateOnExisting(t *testing.T) {
 	_, cp := order.GetCounterpartyByRoleAndContactID(dbo4logist.CounterpartyRoleDispatcher, mocks4logist.Dispatcher1ContactID)
 	assert.NotNil(t, cp)
 	assert.Equal(t, "REF-1", cp.RefNumber)
+}
+
+func TestSetOrderCounterpartyTxWorker_DuplicateContactID(t *testing.T) {
+	order := mocks4logist.ValidOrderDto1(t)
+	params := newCounterpartyParams(t, order, []string{"u1"})
+	tx := mocks4logist.MockTx(t)
+	tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).Return(nil).AnyTimes()
+
+	_, err := setOrderCounterpartyTxWorker(context.Background(), "u1", tx, params,
+		dto4logist.SetOrderCounterpartiesRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Counterparties: []dto4logist.SetOrderCounterparty{
+				{ContactID: mocks4logist.Dispatcher1ContactID, Role: dbo4logist.CounterpartyRoleDispatcher},
+				{ContactID: mocks4logist.Dispatcher1ContactID, Role: dbo4logist.CounterpartyRoleDispatcher},
+			},
+		})
+	assert.NoError(t, err)
+}
+
+func TestSetOrderCounterpartyTxWorker_GetMultiFails(t *testing.T) {
+	order := mocks4logist.ValidOrderDto1(t)
+	params := newCounterpartyParams(t, order, []string{"u1"})
+	mockCtrl := gomock.NewController(t)
+	tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+	tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).Return(errors.New("db fail"))
+
+	_, err := setOrderCounterpartyTxWorker(context.Background(), "u1", tx, params,
+		dto4logist.SetOrderCounterpartiesRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Counterparties: []dto4logist.SetOrderCounterparty{
+				{ContactID: "c1", Role: dbo4logist.CounterpartyRoleBuyer},
+			},
+		})
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to get order or contact records")
+}
+
+func TestSetOrderCounterpartyTxWorker_ShipRoleEmptyCountry(t *testing.T) {
+	order := mocks4logist.ValidEmptyOrder(t)
+	order.SpaceID = "space1"
+	order.Contacts = []*dbo4logist.OrderContact{
+		{ID: "p1", Type: "company", Title: "Parent Shipping Line", CountryID: "IE"},
+	}
+	order.Counterparties = []*dbo4logist.OrderCounterparty{
+		{Role: dbo4logist.CounterpartyRoleShippingLine, ContactID: "p1", CountryID: "IE", Title: "Parent Shipping Line"},
+	}
+	params := newCounterpartyParams(t, order, []string{"u1"})
+	mockCtrl := gomock.NewController(t)
+	tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+	tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, records []dalrecord.Record) error {
+		for _, r := range records {
+			if r.Key().Collection() == dbo4contactus.SpaceContactsCollection {
+				c := r.Data().(*dbo4contactus.ContactDbo)
+				c.Type = "company"
+				c.Title = "Ship 1"
+				c.ParentID = "p1"
+				c.CountryID = ""
+			}
+		}
+		return nil
+	})
+
+	res, err := setOrderCounterpartyTxWorker(context.Background(), "u1", tx, params,
+		dto4logist.SetOrderCounterpartiesRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Counterparties: []dto4logist.SetOrderCounterparty{
+				{ContactID: "ship1", Role: dbo4logist.CounterpartyRoleShip},
+			},
+		})
+	assert.NoError(t, err)
+	assert.Len(t, res, 1)
+	_, contact := order.GetContactByID("ship1")
+	require.NotNil(t, contact)
+	assert.Equal(t, with.UnknownCountryID, contact.CountryID)
+}
+
+func TestSetOrderCounterpartyTxWorker_ReplaceCounterpartyAndRemoveOldContact(t *testing.T) {
+	order := mocks4logist.ValidEmptyOrder(t)
+	order.Contacts = []*dbo4logist.OrderContact{
+		{ID: "c_old", Type: "company", Title: "Old Buyer", CountryID: "IE"},
+	}
+	order.Counterparties = []*dbo4logist.OrderCounterparty{
+		{ContactID: "c_old", Role: dbo4logist.CounterpartyRoleBuyer, Title: "Old Buyer", CountryID: "IE", RefNumber: "OLD_REF"},
+	}
+	params := newCounterpartyParams(t, order, []string{"u1"})
+
+	mockCtrl := gomock.NewController(t)
+	tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+	tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, records []dalrecord.Record) error {
+		for _, r := range records {
+			if r.Key().Collection() == dbo4contactus.SpaceContactsCollection {
+				c := r.Data().(*dbo4contactus.ContactDbo)
+				c.Type = "company"
+				c.Title = "New Buyer"
+				c.CountryID = "IE"
+			}
+		}
+		return nil
+	})
+
+	res, err := setOrderCounterpartyTxWorker(context.Background(), "u1", tx, params,
+		dto4logist.SetOrderCounterpartiesRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Counterparties: []dto4logist.SetOrderCounterparty{
+				{ContactID: "c_new", Role: dbo4logist.CounterpartyRoleBuyer, RefNumber: "NEW_REF"},
+			},
+		})
+	assert.NoError(t, err)
+	assert.Len(t, res, 1)
+	assert.Equal(t, 1, len(order.Counterparties))
+	assert.Equal(t, "c_new", order.Counterparties[0].ContactID)
+	// c_old should be removed from Contacts
+	assert.Equal(t, 1, len(order.Contacts))
+	assert.Equal(t, "c_new", order.Contacts[0].ID)
+}
+
+func TestSetOrderCounterpartyTxWorker_OrderInvalidBeforeSave(t *testing.T) {
+	order := mocks4logist.ValidEmptyOrder(t)
+	order.Status = "" // invalid order status
+	params := newCounterpartyParams(t, order, []string{"u1"})
+
+	mockCtrl := gomock.NewController(t)
+	tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+	tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, records []dalrecord.Record) error {
+		for _, r := range records {
+			if r.Key().Collection() == dbo4contactus.SpaceContactsCollection {
+				c := r.Data().(*dbo4contactus.ContactDbo)
+				c.Type = "company"
+				c.Title = "Buyer"
+				c.CountryID = "IE"
+			}
+		}
+		return nil
+	})
+
+	_, err := setOrderCounterpartyTxWorker(context.Background(), "u1", tx, params,
+		dto4logist.SetOrderCounterpartiesRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Counterparties: []dto4logist.SetOrderCounterparty{
+				{ContactID: "c1", Role: dbo4logist.CounterpartyRoleBuyer},
+			},
+		})
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "order record is not valid")
+}
+
+func TestSetOrderCounterpartyParent_ErrorsAndShortCircuits(t *testing.T) {
+	ctx := context.Background()
+	orderDto := mocks4logist.ValidEmptyOrder(t)
+	orderDto.SpaceID = "space1"
+	orderDto.SpaceIDs = []coretypes.SpaceID{"space1"}
+	order := dbo4logist.Order{Dto: orderDto}
+
+	t.Run("unsupported_child_role", func(t *testing.T) {
+		err := setOrderCounterpartyParent(ctx, nil, order, "p1", &dbo4logist.OrderCounterparty{
+			Role: dbo4logist.CounterpartyRoleTrucker,
+		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "unsupported child counterparty role")
+	})
+
+	t.Run("parent_already_exists", func(t *testing.T) {
+		order.Dto.Counterparties = []*dbo4logist.OrderCounterparty{
+			{Role: dbo4logist.CounterpartyRoleShippingLine, ContactID: "p1"},
+		}
+		err := setOrderCounterpartyParent(ctx, nil, order, "p1", &dbo4logist.OrderCounterparty{
+			Role: dbo4logist.CounterpartyRoleShip,
+		})
+		assert.NoError(t, err)
+	})
+
+	t.Run("parent_get_fails", func(t *testing.T) {
+		order.Dto.Counterparties = nil
+		order.Dto.Contacts = nil
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db parent get error"))
+
+		err := setOrderCounterpartyParent(ctx, tx, order, "p1", &dbo4logist.OrderCounterparty{
+			Role: dbo4logist.CounterpartyRoleShip,
+		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to get parent contact record")
+	})
+}
+
+func TestSetOrderCounterpartyTxWorker_UnsupportedChildRole(t *testing.T) {
+	order := mocks4logist.ValidEmptyOrder(t)
+	params := newCounterpartyParams(t, order, []string{"u1"})
+	mockCtrl := gomock.NewController(t)
+	tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+	tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, records []dalrecord.Record) error {
+		for _, r := range records {
+			if r.Key().Collection() == dbo4contactus.SpaceContactsCollection {
+				c := r.Data().(*dbo4contactus.ContactDbo)
+				c.Type = "company"
+				c.Title = "Trucker 1"
+				c.ParentID = "p1"
+				c.CountryID = "IE"
+			}
+		}
+		return nil
+	})
+
+	_, err := setOrderCounterpartyTxWorker(context.Background(), "u1", tx, params,
+		dto4logist.SetOrderCounterpartiesRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Counterparties: []dto4logist.SetOrderCounterparty{
+				{ContactID: "c1", Role: dbo4logist.CounterpartyRoleTrucker},
+			},
+		})
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "unsupported child counterparty role")
+}
+
+func TestSetOrderCounterpartyTxWorker_SetParentError(t *testing.T) {
+	order := mocks4logist.ValidEmptyOrder(t)
+	params := newCounterpartyParams(t, order, []string{"u1"})
+	mockCtrl := gomock.NewController(t)
+	tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+	tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, records []dalrecord.Record) error {
+		for _, r := range records {
+			if r.Key().Collection() == dbo4contactus.SpaceContactsCollection {
+				c := r.Data().(*dbo4contactus.ContactDbo)
+				c.Type = "company"
+				c.Title = "Ship 1"
+				c.ParentID = "p1"
+				c.CountryID = "IE"
+			}
+		}
+		return nil
+	})
+	tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db parent get error"))
+
+	_, err := setOrderCounterpartyTxWorker(context.Background(), "u1", tx, params,
+		dto4logist.SetOrderCounterpartiesRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Counterparties: []dto4logist.SetOrderCounterparty{
+				{ContactID: "c1", Role: dbo4logist.CounterpartyRoleShip},
+			},
+		})
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to get parent contact record")
 }

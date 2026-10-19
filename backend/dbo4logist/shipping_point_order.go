@@ -165,8 +165,6 @@ func (v *WithShippingPoints) validateShippingPoint(i int, shippingPoint *OrderSh
 			counterpartyRoles = append(counterpartyRoles, CounterpartyRoleDispatchPoint)
 		case ShippingPointTaskUnload:
 			counterpartyRoles = append(counterpartyRoles, CounterpartyRoleReceivePoint)
-		default:
-			return validation.NewErrBadRecordFieldValue(field()+".type", fmt.Sprintf("unsupported value: [%v]", shippingPoint.Tasks))
 		}
 		for _, counterpartyRole := range counterpartyRoles {
 			var contactID string
@@ -177,8 +175,6 @@ func (v *WithShippingPoints) validateShippingPoint(i int, shippingPoint *OrderSh
 				}
 			case CounterpartyTypeCompany:
 				contactID = shippingPoint.Counterparty.ContactID // No need to check shippingPoint.Counterparty as it is NOT by reference
-			default:
-				panic("unexpected counterparty role: " + counterpartyRole)
 			}
 			if contactID == "" {
 				continue

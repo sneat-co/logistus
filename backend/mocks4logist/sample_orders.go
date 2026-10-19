@@ -57,6 +57,11 @@ const (
 	Dispatcher2warehouse1ContactTitle = "WarehouseOperator 1"
 	Dispatcher2warehouse2ContactID    = "dispatcher2warehouse2"
 	Dispatcher2warehouse2ContactTitle = "WarehouseOperator 2"
+
+	LocationWithoutParentContactID     = "loc_no_parent"
+	LocationWithMissingParentContactID = "loc_missing_parent"
+	LocationWithInvalidParentContactID = "loc_invalid_parent"
+	InvalidContactID                   = "invalid_contact"
 )
 
 const (
@@ -340,9 +345,7 @@ func ValidOrderDto1(t *testing.T) (order *dbo4logist.OrderDbo) {
 		},
 	}
 	order.UpdateCalculatedFields()
-	if err := order.Validate(); err != nil {
-		t.Errorf("this test order must be valid: %v", err)
-	}
+	assertOrderValid(t, order)
 	assert.Equal(t, 13, len(order.Counterparties))
 	assert.Equal(t, Dto1ShippingPointsCount, len(order.ShippingPoints))
 	assert.Equal(t, 1, len(order.GetCounterpartiesByRole(dbo4logist.CounterpartyRolePortFrom)))
@@ -392,9 +395,7 @@ func ValidOrderWith3UnassignedContainers(t *testing.T) (order *dbo4logist.OrderD
 			},
 		},
 	}
-	if err := order.Validate(); err != nil {
-		t.Errorf("this test order must be valid: %v", err)
-	}
+	assertOrderValid(t, order)
 	return order
 }
 
@@ -454,8 +455,12 @@ func ValidEmptyOrder(t *testing.T) (order *dbo4logist.OrderDbo) {
 	}
 	fixCounterpartiesFromContacts(order)
 	order.UpdateCalculatedFields()
+	assertOrderValid(t, order)
+	return order
+}
+
+func assertOrderValid(t testing.TB, order *dbo4logist.OrderDbo) {
 	if err := order.Validate(); err != nil {
 		t.Errorf("this test order must be valid: %v", err)
 	}
-	return order
 }

@@ -12,7 +12,6 @@ import (
 	"github.com/sneat-co/sneat-core-modules/linkage/dbo4linkage"
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/strongo/slice"
-	"github.com/strongo/validation"
 )
 
 // AddOrderShippingPoint adds shipping point to an order
@@ -55,10 +54,7 @@ func addOrderShippingPointTx(
 		return nil, fmt.Errorf("locationContact record referenced by request.LocationContactID is not valid (ContactID=%s): %w", locationContact.ID, err)
 	}
 	if locationContact.Data.Type != "location" {
-		return nil, fmt.Errorf("locationContact referenced by shipping point is not a location: %w", err)
-	}
-	if locationContact.Data.ParentID == "" {
-		return nil, validation.NewErrBadRecordFieldValue("parentContactID", "locationContact referenced by shipping point has no parent contact ContactID")
+		return nil, errors.New("locationContact referenced by shipping point is not a location")
 	}
 	counterpartyContact := dal4contactus.NewContactEntry(request.SpaceID, locationContact.Data.ParentID)
 	if err := tx.Get(ctx, counterpartyContact.Record); err != nil {

@@ -66,6 +66,54 @@ func Test_txDeleteShippingPoint(t *testing.T) {
 			tt.postAssert(t, err, tt.args)
 		})
 	}
+
+	t.Run("non_existing_shipping_point", func(t *testing.T) {
+		params := &OrderWorkerParams{
+			Order: dbo4logist.NewOrderWithData("space1", "order1", mocks4logist.ValidOrderDto1(t)),
+		}
+		req := dto4logist.OrderShippingPointRequest{
+			ShippingPointID: "non_existent_sp",
+			OrderRequest:    dto4logist.NewOrderRequest("space1", "order1"),
+		}
+		err := txDeleteShippingPoint(ctx, nil, params, req)
+		assert.NoError(t, err)
+		assert.False(t, params.Changed.ShippingPoints)
+	})
+
+	t.Run("with_location_and_unrelated_segments", func(t *testing.T) {
+		orderDto := mocks4logist.ValidOrderDto1(t)
+		// Add location to shipping point
+		_, sp := orderDto.GetShippingPointByID(mocks4logist.ShippingPoint1WithSingleContainerID)
+		sp.Location = &dbo4logist.ShippingPointLocation{
+			ContactID: mocks4logist.Dispatcher1warehouse1ContactID,
+		}
+		// Add an unrelated segment
+		orderDto.Segments = append(orderDto.Segments, &dbo4logist.ContainerSegment{
+			ContainerSegmentKey: dbo4logist.ContainerSegmentKey{
+				ContainerID: "c99",
+				From:        dbo4logist.SegmentEndpoint{ShippingPointID: "other_sp_from"},
+				To:          dbo4logist.SegmentEndpoint{ShippingPointID: "other_sp_to"},
+			},
+		})
+		// Add an unrelated container point
+		orderDto.ContainerPoints = append(orderDto.ContainerPoints, &dbo4logist.ContainerPoint{
+			ContainerID:     "c99",
+			ShippingPointID: "other_sp_from",
+		})
+
+		params := &OrderWorkerParams{
+			Order: dbo4logist.NewOrderWithData("space1", "order1", orderDto),
+		}
+		req := dto4logist.OrderShippingPointRequest{
+			ShippingPointID: mocks4logist.ShippingPoint1WithSingleContainerID,
+			OrderRequest:    dto4logist.NewOrderRequest("space1", "order1"),
+		}
+		err := txDeleteShippingPoint(ctx, nil, params, req)
+		assert.NoError(t, err)
+		assert.True(t, params.Changed.ShippingPoints)
+		assert.True(t, params.Changed.Segments)
+		assert.True(t, params.Changed.ContainerPoints)
+	})
 }
 
 func TestDeleteShippingPoint(t *testing.T) {

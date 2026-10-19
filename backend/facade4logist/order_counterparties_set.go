@@ -43,52 +43,32 @@ func setOrderCounterpartyTxWorker(
 		return nil, facade.ErrUnauthorized
 	}
 	order := params.Order
-	contacts := make([]dal4contactus.ContactEntry, 0)
 	recordsToGet := []record.Record{
 		order.Record, // we need to get an order record for updating
 		// And we need to get all Contacts that are going to be added as Contacts
 	}
 
-counterparties:
+	contactsByID := make(map[string]dal4contactus.ContactEntry, len(request.Counterparties))
 	for _, counterparty := range request.Counterparties {
-		for _, contact := range contacts {
-			if contact.ID == counterparty.ContactID {
-				continue counterparties
-			}
+		if _, ok := contactsByID[counterparty.ContactID]; !ok {
+			contact := dal4contactus.NewContactEntry(request.SpaceID, counterparty.ContactID)
+			contactsByID[counterparty.ContactID] = contact
+			recordsToGet = append(recordsToGet, contact.Record)
 		}
-		contact := dal4contactus.NewContactEntry(request.SpaceID, counterparty.ContactID)
-		contacts = append(contacts, contact)
-		recordsToGet = append(recordsToGet, contact.Record)
 	}
 
 	if err := tx.GetMulti(ctx, recordsToGet); err != nil {
 		return nil, fmt.Errorf("failed to get order or contact records: %w", err)
 	}
 
-	getCounterpartyContact := func(contactID string) (contact dal4contactus.ContactEntry) {
-		for _, c := range contacts {
-			if c.ID == contactID {
-				return c
-			}
-		}
-		return contact
-	}
-
 	for _, counterparty := range request.Counterparties {
 		_, orderCounterparty := order.Dto.GetCounterpartyByRoleAndContactID(counterparty.Role, counterparty.ContactID)
-		contact := getCounterpartyContact(counterparty.ContactID)
+		contact := contactsByID[counterparty.ContactID]
 		if orderCounterparty != nil {
 			if counterparty.RefNumber != "" {
 				orderCounterparty.RefNumber = strings.TrimSpace(counterparty.RefNumber)
 			}
-			//orderCounterparty.Address = contact.Data.Address
-			//if counterparty.Instructions != "" {
-			//	orderCounterparty.Instructions = strings.TrimSpace(counterparty.Instructions)
-			//}
 			continue
-		}
-		if contact.ID == "" {
-			return nil, fmt.Errorf("`%v` contact not found by ContactID: %s", counterparty.Role, counterparty.ContactID)
 		}
 
 		_, orderContact := order.Dto.GetContactByID(counterparty.ContactID)
@@ -108,9 +88,6 @@ counterparties:
 					return nil, validation.NewErrBadRecordFieldValue("contact.Data.CountryID", "only contacts with type=ship can have empty country ContactID")
 				}
 			}
-			//if contact.Data.Address != nil {
-			//	orderContact.Address = *contact.Data.Address
-			//}
 			order.Dto.Contacts = append(order.Dto.Contacts, orderContact)
 			params.Changed.Contacts = true
 
@@ -121,12 +98,6 @@ counterparties:
 			Title:     contact.Data.Title,
 			Role:      counterparty.Role,
 			RefNumber: strings.TrimSpace(counterparty.RefNumber),
-			//Instructions: strings.TrimSpace(counterparty.Instructions),
-		}
-		if isNewOrderContact && contact.Data.ParentID != "" {
-			if err := setOrderCounterpartyParent(ctx, tx, order, contact.Data.ParentID, newCounterparty); err != nil {
-				return nil, err
-			}
 		}
 		if contact.Data.ParentID != "" {
 			parentRole := getParentRoleByChildRole(newCounterparty.Role)
@@ -137,6 +108,11 @@ counterparties:
 				ContactID: contact.Data.ParentID,
 				Role:      parentRole,
 			}
+			if isNewOrderContact {
+				if err := setOrderCounterpartyParent(ctx, tx, order, contact.Data.ParentID, newCounterparty); err != nil {
+					return nil, err
+				}
+			}
 		}
 
 		orderCounterparties = append(orderCounterparties, newCounterparty)
@@ -144,21 +120,6 @@ counterparties:
 		var oldCounterparty *dbo4logist.OrderCounterparty
 		if counterparty.Role != dbo4logist.CounterpartyRoleShippingLine {
 			i, oldCounterparty = order.Dto.GetCounterpartyByRole(counterparty.Role)
-		}
-		if oldCounterparty != nil {
-			if oldCounterparty.ContactID == newCounterparty.ContactID && newCounterparty.RefNumber == "" {
-				newCounterparty.RefNumber = strings.TrimSpace(oldCounterparty.RefNumber)
-			} else {
-				newCounterparty.RefNumber = strings.TrimSpace(newCounterparty.RefNumber)
-			}
-			//if oldCounterparty.ContactID == newCounterparty.ContactID && newCounterparty.Instructions == "" {
-			//	newCounterparty.RefNumber = strings.TrimSpace(oldCounterparty.Instructions)
-			//} else {
-			//	newCounterparty.Instructions = strings.TrimSpace(newCounterparty.Instructions)
-			//}
-			if *oldCounterparty == *newCounterparty {
-				continue
-			}
 		}
 		if i < 0 {
 			order.Dto.Counterparties = append(order.Dto.Counterparties, newCounterparty)

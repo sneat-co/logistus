@@ -61,6 +61,17 @@ func TestMockTx_GetKnownContacts(t *testing.T) {
 		require.NotNilf(t, contact.Data.Address, "contactID=%s", contactID)
 		assert.Equalf(t, "IE", contact.Data.Address.CountryID, "contactID=%s", contactID)
 	}
+
+	specialCases := []string{
+		LocationWithoutParentContactID,
+		LocationWithMissingParentContactID,
+		LocationWithInvalidParentContactID,
+		InvalidContactID,
+	}
+	for _, contactID := range specialCases {
+		contact := dal4contactus.NewContactEntry(mockTxSpaceID, contactID)
+		require.NoErrorf(t, tx.Get(ctx, contact.Record), "contactID=%s", contactID)
+	}
 }
 
 // TestMockTx_GetUnknownContactReturnsNotFound verifies the default branch returns a not-found error.
@@ -72,4 +83,25 @@ func TestMockTx_GetUnknownContactReturnsNotFound(t *testing.T) {
 	err := tx.Get(ctx, contact.Record)
 	require.Error(t, err)
 	assert.True(t, record.IsNotFound(err), "expected a not-found error, got: %v", err)
+}
+
+type fakeReporter struct {
+	fatalCalled bool
+}
+
+func (r *fakeReporter) Errorf(format string, args ...any) {}
+
+func (r *fakeReporter) Fatalf(format string, args ...any) {
+	r.fatalCalled = true
+}
+
+// TestMockTx_UnexpectedCollection verifies default collection calls t.Fatalf.
+func TestMockTx_UnexpectedCollection(t *testing.T) {
+	ctx := context.Background()
+	reporter := &fakeReporter{}
+	tx := MockTx(reporter)
+
+	rec := record.NewRecordWithData(record.NewKeyWithID("unknown_collection", "id1"), map[string]any{})
+	_ = tx.Get(ctx, rec)
+	assert.True(t, reporter.fatalCalled, "expected Fatalf on unknown collection")
 }

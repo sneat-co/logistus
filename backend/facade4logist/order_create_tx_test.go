@@ -2,11 +2,15 @@ package facade4logist
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/dalgo/mocks/mock_dal"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
+	"github.com/sneat-co/contactus/backend/dbo4contactus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
 	"github.com/sneat-co/sneat-core-modules/linkage/dbo4linkage"
@@ -19,6 +23,7 @@ import (
 	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
 )
 
 const txTestSpaceID coretypes.SpaceID = "space1"
@@ -261,4 +266,163 @@ func TestAddContactsFromCounterparties_DeduplicatesContacts(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.Equal(t, 1, len(order.Contacts))
+}
+
+func TestCreateOrderTxWorker_NewLogistSpace(t *testing.T) {
+	ctx := context.Background()
+	db := sneatcoretesting.NewMemoryDB()
+	require.NoError(t, db.RunReadwriteTransaction(ctx, func(txCtx context.Context, tx dal.ReadwriteTransaction) error {
+		seedContact(txCtx, t, tx, "c1", "Buyer 1", "IE")
+		return nil
+	}))
+	params := newSpaceParams()
+	err := db.RunReadwriteTransaction(ctx, func(txCtx context.Context, tx dal.ReadwriteTransaction) error {
+		orderBrief, err := createOrderTxWorker(txCtx, tx, params, "u1", validCreateOrderRequest())
+		require.NoError(t, err)
+		require.NotNil(t, orderBrief)
+		assert.Equal(t, "1", orderBrief.ID)
+		return nil
+	})
+	require.NoError(t, err)
+}
+
+func TestCreateOrderTxWorker_Errors(t *testing.T) {
+	ctx := context.Background()
+	params := newSpaceParams()
+	req := validCreateOrderRequest()
+
+	t.Run("load_logist_space_error", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db load error"))
+
+		_, err := createOrderTxWorker(ctx, tx, params, "u1", req)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to load logistus team record")
+	})
+
+	t.Run("invalid_logist_space_loaded", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			ls := r.Data().(*dbo4logist.LogistSpaceDbo)
+			ls.Roles = []string{"invalid_role"}
+			ls.UserIDs = []string{"u1"}
+			r.SetError(nil)
+			return nil
+		})
+
+		_, err := createOrderTxWorker(ctx, tx, params, "u1", req)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "logistus team record is not valid")
+	})
+
+	t.Run("add_contacts_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			ls := r.Data().(*dbo4logist.LogistSpaceDbo)
+			ls.Roles = []string{string(dbo4logist.CompanyRoleDispatcher)}
+			ls.UserIDs = []string{"u1"}
+			r.SetError(nil)
+			return nil
+		})
+		tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).Return(errors.New("getmulti simulated error"))
+
+		_, err := createOrderTxWorker(ctx, tx, params, "u1", req)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to add contacts from counterparties")
+	})
+
+	t.Run("update_logist_space_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			ls := r.Data().(*dbo4logist.LogistSpaceDbo)
+			ls.Roles = []string{string(dbo4logist.CompanyRoleDispatcher)}
+			ls.UserIDs = []string{"u1"}
+			r.SetError(nil)
+			return nil
+		})
+		tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, records []dalrecord.Record) error {
+			for _, r := range records {
+				c := r.Data().(*dbo4contactus.ContactDbo)
+				c.Type = "company"
+				c.Title = "Buyer 1"
+				c.CountryID = "IE"
+			}
+			return nil
+		})
+		tx.EXPECT().Update(gomock.Any(), gomock.Any(), gomock.Any()).Return(errors.New("update error"))
+
+		_, err := createOrderTxWorker(ctx, tx, params, "u1", req)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to update logistus team record")
+	})
+
+	t.Run("insert_logist_space_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			r.SetError(dalrecord.ErrRecordNotFound)
+			return dalrecord.ErrRecordNotFound
+		})
+		tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, records []dalrecord.Record) error {
+			for _, r := range records {
+				c := r.Data().(*dbo4contactus.ContactDbo)
+				c.Type = "company"
+				c.Title = "Buyer 1"
+				c.CountryID = "IE"
+			}
+			return nil
+		})
+		tx.EXPECT().Insert(gomock.Any(), gomock.Any()).Return(errors.New("insert logist space error"))
+
+		_, err := createOrderTxWorker(ctx, tx, params, "u1", req)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to insert logistus team record")
+	})
+
+	t.Run("insert_order_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			r.SetError(dalrecord.ErrRecordNotFound)
+			return dalrecord.ErrRecordNotFound
+		})
+		tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, records []dalrecord.Record) error {
+			for _, r := range records {
+				c := r.Data().(*dbo4contactus.ContactDbo)
+				c.Type = "company"
+				c.Title = "Buyer 1"
+				c.CountryID = "IE"
+			}
+			return nil
+		})
+		tx.EXPECT().Insert(gomock.Any(), gomock.Any()).Return(nil).Times(1)
+		tx.EXPECT().Insert(gomock.Any(), gomock.Any()).Return(errors.New("insert order error")).Times(1)
+
+		_, err := createOrderTxWorker(ctx, tx, params, "u1", req)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to insert order record")
+	})
+
+	t.Run("add_contacts_get_multi_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().GetMulti(gomock.Any(), gomock.Any()).Return(errors.New("getmulti error"))
+
+		orderDto := &dbo4logist.OrderDbo{
+			OrderBase: dbo4logist.OrderBase{
+				WithCounterparties: dbo4logist.WithCounterparties{
+					Counterparties: []*dbo4logist.OrderCounterparty{
+						{ContactID: "c1", Role: dbo4logist.CounterpartyRoleBuyer},
+					},
+				},
+			},
+		}
+		err := addContactsFromCounterparties(ctx, tx, txTestSpaceID, orderDto)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to load contacts")
+	})
 }

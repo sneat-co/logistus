@@ -161,6 +161,18 @@ func Test_txSetContainerPointTask(t *testing.T) {
 				assert.Equal(t, dbo4logist.ShippingPointTaskLoad, containerPoint.Tasks[0])
 			},
 		},
+		{
+			name: "remove_load_task_from_existing_container_point",
+			args: setArgs(mocks4logist.Container2ID, mocks4logist.ShippingPoint2With2ContainersID, dbo4logist.ShippingPointTaskLoad, false),
+			preAssert: func(t *testing.T, args args) {
+				cp := args.params.Order.Dto.GetContainerPoint(args.request.ContainerID, args.request.ShippingPointID)
+				cp.ToLoad = &dbo4logist.FreightLoad{NumberOfPallets: 5}
+			},
+			postAssert: func(t *testing.T, args args, err error) {
+				cp := args.params.Order.Dto.GetContainerPoint(args.request.ContainerID, args.request.ShippingPointID)
+				assert.Nil(t, cp.ToLoad, "ToLoad should be nil after removing load task")
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

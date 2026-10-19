@@ -79,4 +79,30 @@ func Test_deleteSegments(t *testing.T) {
 			tt.assertResult(t, &tt.args.params.Order, err)
 		})
 	}
+
+	t.Run("invalid_request", func(t *testing.T) {
+		err := deleteSegments(&OrderWorkerParams{}, dto4logist.DeleteSegmentsRequest{})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "invalid request")
+	})
+
+	t.Run("clears_departure_scheduled_date", func(t *testing.T) {
+		orderDto := mocks4logist.ValidOrderDto1(t)
+		cp := orderDto.GetContainerPoint(mocks4logist.Container2ID, mocks4logist.Port2dock2shippingPointID)
+		assert.NotNil(t, cp)
+		cp.Departure = &dbo4logist.ContainerEndpoint{ScheduledDate: "2023-01-01"}
+
+		params := &OrderWorkerParams{
+			Order: dbo4logist.NewOrderWithData("space1", "order1", orderDto),
+		}
+		req := dto4logist.DeleteSegmentsRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			SegmentsFilter: dbo4logist.SegmentsFilter{
+				ContainerIDs: []string{mocks4logist.Container2ID},
+			},
+		}
+		err := deleteSegments(params, req)
+		assert.NoError(t, err)
+		assert.Equal(t, "", cp.Departure.ScheduledDate)
+	})
 }

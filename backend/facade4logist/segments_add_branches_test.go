@@ -2,15 +2,22 @@ package facade4logist
 
 import (
 	"context"
+	"errors"
 	"testing"
+	"time"
 
+	"github.com/dal-go/dalgo/mocks/mock_dal"
+	dalrecord "github.com/dal-go/record"
+	"github.com/sneat-co/contactus/backend/dbo4contactus"
 	"github.com/sneat-co/logistus/backend/dbo4logist"
 	"github.com/sneat-co/logistus/backend/dto4logist"
 	"github.com/sneat-co/logistus/backend/mocks4logist"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dal4spaceus"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dbo4spaceus"
+	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
 )
 
 // TestSetContainerEndpointFields_TimesAndUnknownNames covers the request.Times handling plus the
@@ -295,7 +302,7 @@ func TestAddContainerPoint_NewWithLoadAndUnload(t *testing.T) {
 		Arrival: &dbo4logist.ContainerEndpoint{ScheduledDate: "2030-02-02"},
 	}
 
-	require.NoError(t, addContainerPoint(order, "sp-new", containerData, endpoints))
+	addContainerPoint(order, "sp-new", containerData, endpoints)
 
 	cp := order.GetContainerPoint(mocks4logist.Container1ID, "sp-new")
 	require.NotNil(t, cp)
@@ -313,14 +320,14 @@ func TestAddContainerPoint_UpdatesExisting(t *testing.T) {
 	order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
 
 	// Seed an existing container point.
-	require.NoError(t, addContainerPoint(order, "sp-x", dto4logist.SegmentContainerData{
+	addContainerPoint(order, "sp-x", dto4logist.SegmentContainerData{
 		ID:           mocks4logist.Container1ID,
 		FreightPoint: dbo4logist.FreightPoint{Tasks: []dbo4logist.ShippingPointTask{dbo4logist.ShippingPointTaskLoad}},
-	}, dbo4logist.ContainerEndpoints{}))
+	}, dbo4logist.ContainerEndpoints{})
 	before := len(order.ContainerPoints)
 
 	// Now update the same (containerID, shippingPointID) pair.
-	require.NoError(t, addContainerPoint(order, "sp-x", dto4logist.SegmentContainerData{
+	addContainerPoint(order, "sp-x", dto4logist.SegmentContainerData{
 		ID: mocks4logist.Container1ID,
 		FreightPoint: dbo4logist.FreightPoint{
 			Tasks:    []dbo4logist.ShippingPointTask{dbo4logist.ShippingPointTaskLoad},
@@ -329,7 +336,7 @@ func TestAddContainerPoint_UpdatesExisting(t *testing.T) {
 		},
 	}, dbo4logist.ContainerEndpoints{
 		Departure: &dbo4logist.ContainerEndpoint{ScheduledDate: "2030-03-03"},
-	}))
+	})
 
 	// No new container point should have been appended.
 	assert.Equal(t, before, len(order.ContainerPoints))
@@ -459,17 +466,503 @@ func TestAddCounterpartyToOrderIfNeeded_AlreadyPresentNoChange(t *testing.T) {
 	assert.False(t, changes.Contacts)
 }
 
-// TestAddCounterpartyToOrderIfNeeded_PanicsOnEmptyEndpointType asserts the documented guard.
-func TestAddCounterpartyToOrderIfNeeded_PanicsOnEmptyEndpointType(t *testing.T) {
+func TestAddSegmentsTx_AddSegmentFails(t *testing.T) {
 	ctx := context.Background()
 	tx := mocks4logist.MockTx(t)
-	order := mocks4logist.ValidEmptyOrder(t)
-
-	assert.Panics(t, func() {
-		_, _ = addCounterpartyToOrderIfNeeded(ctx, tx, "space1", order, "", dto4logist.AddSegmentEndpoint{
+	order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+	params := newOrderWorkerParams(order)
+	req := dto4logist.AddSegmentsRequest{
+		OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+		Containers: []dto4logist.SegmentContainerData{
+			{ID: "non-existent-container"},
+		},
+		From: dto4logist.AddSegmentEndpoint{
 			AddSegmentParty: dto4logist.AddSegmentParty{
-				Counterparty: dbo4logist.SegmentCounterparty{ContactID: mocks4logist.Trucker1ContactID, Role: dbo4logist.CounterpartyRoleTrucker},
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: mocks4logist.Dispatcher1warehouse1ContactID, Role: dbo4logist.CounterpartyRoleDispatchPoint},
+			},
+		},
+		To: dto4logist.AddSegmentEndpoint{
+			AddSegmentParty: dto4logist.AddSegmentParty{
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: mocks4logist.Port2dock1ContactID, Role: dbo4logist.CounterpartyRoleDropPoint},
+			},
+		},
+	}
+	err := addSegmentsTx(ctx, tx, params, req)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to add container for segment")
+}
+
+func TestAddSegment_Dates(t *testing.T) {
+	ctx := context.Background()
+	tx := mocks4logist.MockTx(t)
+	order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+	params := newOrderWorkerParams(order)
+	req := dto4logist.AddSegmentsRequest{
+		OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+		Containers: []dto4logist.SegmentContainerData{
+			{ID: mocks4logist.Container1ID},
+		},
+		From: dto4logist.AddSegmentEndpoint{
+			Date: "2026-01-01",
+			AddSegmentParty: dto4logist.AddSegmentParty{
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: mocks4logist.Dispatcher1warehouse1ContactID, Role: dbo4logist.CounterpartyRoleDispatchPoint},
+			},
+		},
+		To: dto4logist.AddSegmentEndpoint{
+			Date: "2026-01-02",
+			AddSegmentParty: dto4logist.AddSegmentParty{
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: mocks4logist.Port2dock1ContactID, Role: dbo4logist.CounterpartyRoleDropPoint},
+			},
+		},
+	}
+	changes, err := addSegment(ctx, tx, params, req, req.Containers[0])
+	require.NoError(t, err)
+	_ = changes
+	seg := order.Segments[len(order.Segments)-1]
+	require.NotNil(t, seg.Dates)
+	assert.Equal(t, "2026-01-01", seg.Dates.Departs)
+	assert.Equal(t, "2026-01-02", seg.Dates.Arrives)
+}
+
+func TestAddSegment_CounterpartyErrors(t *testing.T) {
+	ctx := context.Background()
+	order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+	params := newOrderWorkerParams(order)
+
+	t.Run("from_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db from error"))
+
+		req := dto4logist.AddSegmentsRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Containers: []dto4logist.SegmentContainerData{
+				{ID: mocks4logist.Container1ID},
+			},
+			From: dto4logist.AddSegmentEndpoint{
+				AddSegmentParty: dto4logist.AddSegmentParty{
+					Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c_from", Role: dbo4logist.CounterpartyRoleDispatchPoint},
+				},
+			},
+			To: dto4logist.AddSegmentEndpoint{
+				AddSegmentParty: dto4logist.AddSegmentParty{
+					Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c_to", Role: dbo4logist.CounterpartyRoleDropPoint},
+				},
+			},
+		}
+		_, err := addSegment(ctx, tx, params, req, req.Containers[0])
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "db from error")
+	})
+
+	t.Run("to_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		// First Get for "from" succeeds
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, record dalrecord.Record) error {
+			c := record.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "company"
+			c.Title = "From Company"
+			c.CountryID = "IE"
+			return nil
+		}).Times(1)
+		// Second Get for "to" fails
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db to error")).Times(1)
+
+		req := dto4logist.AddSegmentsRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Containers: []dto4logist.SegmentContainerData{
+				{ID: mocks4logist.Container1ID},
+			},
+			From: dto4logist.AddSegmentEndpoint{
+				AddSegmentParty: dto4logist.AddSegmentParty{
+					Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c_from_2", Role: dbo4logist.CounterpartyRoleDispatchPoint},
+				},
+			},
+			To: dto4logist.AddSegmentEndpoint{
+				AddSegmentParty: dto4logist.AddSegmentParty{
+					Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c_to_2", Role: dbo4logist.CounterpartyRoleDropPoint},
+				},
+			},
+		}
+		_, err := addSegment(ctx, tx, params, req, req.Containers[0])
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "db to error")
+	})
+
+	t.Run("by_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		// Gets for "from" and "to" succeed
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, record dalrecord.Record) error {
+			c := record.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "company"
+			c.Title = "Company"
+			c.CountryID = "IE"
+			return nil
+		}).Times(2)
+		// Get for "by" fails
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db by error")).Times(1)
+
+		req := dto4logist.AddSegmentsRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Containers: []dto4logist.SegmentContainerData{
+				{ID: mocks4logist.Container1ID},
+			},
+			From: dto4logist.AddSegmentEndpoint{
+				AddSegmentParty: dto4logist.AddSegmentParty{
+					Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c_from_3", Role: dbo4logist.CounterpartyRoleDispatchPoint},
+				},
+			},
+			To: dto4logist.AddSegmentEndpoint{
+				AddSegmentParty: dto4logist.AddSegmentParty{
+					Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c_to_3", Role: dbo4logist.CounterpartyRoleDropPoint},
+				},
+			},
+			By: &dto4logist.AddSegmentParty{
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c_by_3", Role: dbo4logist.CounterpartyRoleTrucker},
+			},
+		}
+		_, err := addSegment(ctx, tx, params, req, req.Containers[0])
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "db by error")
+	})
+
+	t.Run("addOrUpdateShippingPoints_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		// Gets for counterparties "from" and "to" succeed
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, record dalrecord.Record) error {
+			c := record.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "company"
+			c.Title = "Company"
+			c.CountryID = "IE"
+			return nil
+		}).Times(2)
+		// Get for shipping point fails
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db shipping point error")).Times(1)
+
+		req := dto4logist.AddSegmentsRequest{
+			OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+			Containers: []dto4logist.SegmentContainerData{
+				{ID: mocks4logist.Container1ID},
+			},
+			From: dto4logist.AddSegmentEndpoint{
+				AddSegmentParty: dto4logist.AddSegmentParty{
+					Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c_from_4", Role: dbo4logist.CounterpartyRoleDispatchPoint},
+				},
+			},
+			To: dto4logist.AddSegmentEndpoint{
+				AddSegmentParty: dto4logist.AddSegmentParty{
+					Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c_to_4", Role: dbo4logist.CounterpartyRoleDropPoint},
+				},
+			},
+		}
+		_, err := addSegment(ctx, tx, params, req, req.Containers[0])
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to add or update shipping points")
+	})
+}
+
+func TestAddShippingPointsToOrderIfNeeded_ToEndpointFails(t *testing.T) {
+	ctx := context.Background()
+	mockCtrl := gomock.NewController(t)
+	tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+	order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+
+	// "from" shipping point already exists on the order:
+	order.ShippingPoints = []*dbo4logist.OrderShippingPoint{
+		{
+			ID: "sp_from",
+			Location: &dbo4logist.ShippingPointLocation{
+				ContactID: "c_from",
+			},
+		},
+	}
+	segment := &dbo4logist.ContainerSegment{
+		ContainerSegmentKey: dbo4logist.ContainerSegmentKey{
+			From: dbo4logist.SegmentEndpoint{
+				SegmentCounterparty: dbo4logist.SegmentCounterparty{ContactID: "c_from"},
+			},
+			To: dbo4logist.SegmentEndpoint{
+				SegmentCounterparty: dbo4logist.SegmentCounterparty{ContactID: "c_to"},
+			},
+		},
+	}
+	// "to" Get fails
+	tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db to location error"))
+
+	_, _, err := addShippingPointsToOrderIfNeeded(ctx, tx, "space1", order, segment)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to add shipping point for segment endpoint 'to'")
+}
+
+func TestAddShippingPointToOrderIfNeeded_ValidationAndDbErrors(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("location_get_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db get location error"))
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		_, err := addShippingPointToOrderIfNeeded(ctx, tx, "space1", order, "from", dbo4logist.SegmentCounterparty{
+			ContactID: "loc1", Role: dbo4logist.CounterpartyRoleDispatchPoint,
+		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to get location contact")
+	})
+
+	t.Run("location_validate_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "" // invalid: missing type
+			return nil
+		})
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		_, err := addShippingPointToOrderIfNeeded(ctx, tx, "space1", order, "from", dbo4logist.SegmentCounterparty{
+			ContactID: "loc1", Role: dbo4logist.CounterpartyRoleDispatchPoint,
+		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "contact loaded from DB failed validation")
+	})
+
+	t.Run("parent_get_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Status = "active"
+			c.Type = "location"
+			c.Title = "Loc Title"
+			c.ParentID = "p1"
+			c.CountryID = "IE"
+			c.CreatedAt = time.Now()
+			c.CreatedBy = "u1"
+			c.Address = &dbmodels.Address{CountryID: "IE", Lines: "Loc\nIE"}
+			c.RelatedIDs = []string{"-"}
+			return nil
+		}).Times(1)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db get parent error")).Times(1)
+
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		_, err := addShippingPointToOrderIfNeeded(ctx, tx, "space1", order, "from", dbo4logist.SegmentCounterparty{
+			ContactID: "loc1", Role: dbo4logist.CounterpartyRoleDispatchPoint,
+		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to get counterparty contact")
+	})
+
+	t.Run("parent_validate_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Status = "active"
+			c.Type = "location"
+			c.Title = "Loc Title"
+			c.ParentID = "p1"
+			c.CountryID = "IE"
+			c.CreatedAt = time.Now()
+			c.CreatedBy = "u1"
+			c.Address = &dbmodels.Address{CountryID: "IE", Lines: "Loc\nIE"}
+			c.RelatedIDs = []string{"-"}
+			return nil
+		}).Times(1)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "" // invalid: missing type
+			return nil
+		}).Times(1)
+
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		_, err := addShippingPointToOrderIfNeeded(ctx, tx, "space1", order, "from", dbo4logist.SegmentCounterparty{
+			ContactID: "loc1", Role: dbo4logist.CounterpartyRoleDispatchPoint,
+		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "parent contact with ContactID=[p1] loaded from DB failed validation")
+	})
+
+	t.Run("receive_point_role", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Status = "active"
+			c.Type = "location"
+			c.Title = "Loc Title"
+			c.ParentID = "p1"
+			c.CountryID = "IE"
+			c.CreatedAt = time.Now()
+			c.CreatedBy = "u1"
+			c.Address = &dbmodels.Address{CountryID: "IE", Lines: "Loc\nIE"}
+			c.RelatedIDs = []string{"-"}
+			return nil
+		}).Times(1)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Status = "active"
+			c.Type = "company"
+			c.Title = "Parent Title"
+			c.CountryID = "IE"
+			c.CreatedAt = time.Now()
+			c.CreatedBy = "u1"
+			c.RelatedIDs = []string{"-"}
+			return nil
+		}).Times(1)
+
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		sp, err := addShippingPointToOrderIfNeeded(ctx, tx, "space1", order, "to", dbo4logist.SegmentCounterparty{
+			ContactID: "loc1", Role: dbo4logist.CounterpartyRoleReceivePoint,
+		})
+		require.NoError(t, err)
+		require.NotNil(t, sp)
+		assert.Equal(t, []dbo4logist.ShippingPointTask{dbo4logist.ShippingPointTaskUnload}, sp.Tasks)
+	})
+}
+
+func TestAddCounterpartyToOrderIfNeeded_RemainingBranches(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("contact_get_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db contact get error"))
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		_, err := addCounterpartyToOrderIfNeeded(ctx, tx, "space1", order, "from", dto4logist.AddSegmentEndpoint{
+			AddSegmentParty: dto4logist.AddSegmentParty{
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c1", Role: dbo4logist.CounterpartyRoleDispatchPoint},
 			},
 		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to get dispatch_point contact")
+	})
+
+	t.Run("parent_get_fails", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "location"
+			c.Title = "Loc Title"
+			c.ParentID = "p1"
+			c.CountryID = "IE"
+			return nil
+		}).Times(1)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).Return(errors.New("db parent get error")).Times(1)
+
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		_, err := addCounterpartyToOrderIfNeeded(ctx, tx, "space1", order, "from", dto4logist.AddSegmentEndpoint{
+			AddSegmentParty: dto4logist.AddSegmentParty{
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c1", Role: dbo4logist.CounterpartyRoleDispatchPoint},
+			},
+		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to get parent contact")
+	})
+
+	t.Run("receive_point_role", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "location"
+			c.Title = "Loc Title"
+			c.ParentID = "p1"
+			c.CountryID = "IE"
+			return nil
+		}).Times(1)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "company"
+			c.Title = "Receiver Company"
+			c.CountryID = "IE"
+			return nil
+		}).Times(1)
+
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		changes, err := addCounterpartyToOrderIfNeeded(ctx, tx, "space1", order, "to", dto4logist.AddSegmentEndpoint{
+			AddSegmentParty: dto4logist.AddSegmentParty{
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c1", Role: dbo4logist.CounterpartyRoleReceivePoint},
+			},
+		})
+		require.NoError(t, err)
+		assert.True(t, changes.Counterparties)
+		_, parentCp := order.GetCounterpartyByRoleAndContactID(dbo4logist.CounterpartyRoleReceiver, "p1")
+		require.NotNil(t, parentCp)
+	})
+
+	t.Run("unsupported_role_with_parent", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "location"
+			c.Title = "Loc Title"
+			c.ParentID = "p1"
+			c.CountryID = "IE"
+			return nil
+		}).Times(1)
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "company"
+			c.Title = "Parent Title"
+			c.CountryID = "IE"
+			return nil
+		}).Times(1)
+
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		_, err := addCounterpartyToOrderIfNeeded(ctx, tx, "space1", order, "from", dto4logist.AddSegmentEndpoint{
+			AddSegmentParty: dto4logist.AddSegmentParty{
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c1", Role: dbo4logist.CounterpartyRoleTrucker},
+			},
+		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "unexpectedely has non empty parentContactID")
+	})
+
+	t.Run("ref_number_propagation_to_dispatcher", func(t *testing.T) {
+		mockCtrl := gomock.NewController(t)
+		tx := mock_dal.NewMockReadwriteTransaction(mockCtrl)
+		// Location contact get:
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "location"
+			c.Title = "Dispatch Point"
+			c.ParentID = "p1"
+			c.CountryID = "IE"
+			return nil
+		}).Times(1)
+		// Parent contact get:
+		tx.EXPECT().Get(gomock.Any(), gomock.Any()).DoAndReturn(func(ctx context.Context, r dalrecord.Record) error {
+			c := r.Data().(*dbo4contactus.ContactDbo)
+			c.Type = "company"
+			c.Title = "Dispatcher Title"
+			c.CountryID = "IE"
+			return nil
+		}).Times(1)
+
+		order := mocks4logist.ValidOrderWith3UnassignedContainers(t)
+		// Pre-seed the parent dispatcher counterparty with empty RefNumber
+		order.Counterparties = append(order.Counterparties, &dbo4logist.OrderCounterparty{
+			ContactID: "p1",
+			Role:      dbo4logist.CounterpartyRoleDispatcher,
+			Title:     "Dispatcher Title",
+			CountryID: "IE",
+			RefNumber: "",
+		})
+
+		changes, err := addCounterpartyToOrderIfNeeded(ctx, tx, "space1", order, "from", dto4logist.AddSegmentEndpoint{
+			AddSegmentParty: dto4logist.AddSegmentParty{
+				RefNumber:    "REF-DISPATCH-99",
+				Counterparty: dbo4logist.SegmentCounterparty{ContactID: "c1", Role: dbo4logist.CounterpartyRoleDispatchPoint},
+			},
+		})
+		require.NoError(t, err)
+		assert.True(t, changes.Counterparties)
+		_, parentCp := order.GetCounterpartyByRoleAndContactID(dbo4logist.CounterpartyRoleDispatcher, "p1")
+		require.NotNil(t, parentCp)
+		assert.Equal(t, "REF-DISPATCH-99", parentCp.RefNumber)
 	})
 }

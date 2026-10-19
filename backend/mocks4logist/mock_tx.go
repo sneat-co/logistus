@@ -2,7 +2,6 @@ package mocks4logist
 
 import (
 	"context"
-	"testing"
 	"time"
 
 	"github.com/dal-go/dalgo/mocks/mock_dal"
@@ -15,7 +14,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
-func MockTx(t *testing.T) (tx *mock_dal.MockReadwriteTransaction) {
+func MockTx(t gomock.TestReporter) (tx *mock_dal.MockReadwriteTransaction) {
 	mockCtrl := gomock.NewController(t)
 	tx = mock_dal.NewMockReadwriteTransaction(mockCtrl)
 	tx.EXPECT().
@@ -97,6 +96,21 @@ func MockTx(t *testing.T) (tx *mock_dal.MockReadwriteTransaction) {
 				case Trucker1ContactID:
 					contactDto.Type = "company"
 					contactDto.Title = "Trucker 1"
+					contactDto.Address = &dbmodels.Address{CountryID: "IE"}
+				case LocationWithoutParentContactID:
+					contactDto.Type = "location"
+					contactDto.Title = "Loc No Parent"
+					contactDto.ParentID = ""
+				case LocationWithMissingParentContactID:
+					contactDto.Type = "location"
+					contactDto.Title = "Loc Missing Parent"
+					contactDto.ParentID = "missing_parent_id"
+				case LocationWithInvalidParentContactID:
+					contactDto.Type = "location"
+					contactDto.Title = "Loc Invalid Parent"
+					contactDto.ParentID = InvalidContactID
+				case InvalidContactID:
+					contactDto.Title = ""
 				default:
 					return dalrecord.ErrRecordNotFound
 				}

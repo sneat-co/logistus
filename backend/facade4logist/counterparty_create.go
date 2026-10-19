@@ -9,6 +9,8 @@ import (
 	"github.com/strongo/validation"
 )
 
+var createContact = facade4contactus.CreateContact
+
 // CreateCounterparty creates a new counterparty
 func CreateCounterparty(
 	ctx facade.ContextWithUser,
@@ -24,7 +26,7 @@ func CreateCounterparty(
 		Company:      &request.Company,
 	}
 	var contact dal4contactus.ContactEntry
-	if contact, err = facade4contactus.CreateContact(ctx, false, createContactRequest); err != nil {
+	if contact, err = createContact(ctx, false, createContactRequest); err != nil {
 		return
 	}
 	response.ID = contact.ID
