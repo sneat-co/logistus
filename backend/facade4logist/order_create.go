@@ -45,6 +45,10 @@ func createOrderTxWorker(
 	if err = tx.Get(ctx, logistSpace.Record); err != nil {
 		if record.IsNotFound(err) {
 			err = nil // OK
+			if params.Space.Data != nil {
+				logistSpace.Data.UserIDs = params.Space.Data.UserIDs
+			}
+			logistSpace.Data.Roles = []string{string(dbo4logist.CompanyRoleDispatcher)}
 		} else {
 			return nil, fmt.Errorf("failed to load logistus team record: %w", err)
 		}

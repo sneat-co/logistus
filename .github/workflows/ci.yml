@@ -53,6 +53,7 @@ jobs:
       working_directory: backend
       GOPRIVATE: github.com/sneat-co
       goprivate_git_host: github.com/sneat-co
+      min_test_coverage_percent: 100
       tag_prefix: backend/v
       # Cut a backend/vX.Y.Z tag only when this push actually touched
       # backend/ (or this workflow file). A frontend-only push to main still

@@ -115,6 +115,7 @@ func (v WithOrderContainers) GetContainerIDs() (containerIDs []string) {
 // GenerateRandomContainerID generates random container ContactID that is not used in the list of containers
 func (v WithOrderContainers) GenerateRandomContainerID() string {
 	var attempt int
+outer:
 	for {
 		id := random.ID(2)
 		for _, c := range v.Containers {
@@ -122,7 +123,7 @@ func (v WithOrderContainers) GenerateRandomContainerID() string {
 				if attempt++; attempt == 100 {
 					panic("too many attempts to generate random container ContactID")
 				}
-				continue
+				continue outer
 			}
 		}
 		return id

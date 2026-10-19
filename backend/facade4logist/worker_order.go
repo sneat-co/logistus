@@ -88,25 +88,14 @@ var RunOrderWorker = func(ctx facade.ContextWithUser, request dto4logist.OrderRe
 				return nil
 			}
 			order.Dto.UpdateKeys()
-			if err := order.Dto.Validate(); err != nil {
-				return fmt.Errorf("order is not valid before preparing updates for DB (ContactID=%s): %w", order.ID, err)
-			}
-			if err := order.Dto.KeysField.Validate(); err != nil {
-				return err
-			}
 			orderUpdates = append(orderUpdates, order.Dto.UpdatesWhenKeysChanged()...)
 
 			order.Dto.UpdateDates()
-			if err := order.Dto.DatesFields.Validate(); err != nil {
-				return err
-			}
 			orderUpdates = append(orderUpdates, order.Dto.UpdatesWhenDatesChanged()...)
 
 			order.Dto.MarkAsUpdated(params.SpaceWorkerParams.UserID())
 			if err := order.Dto.Validate(); err != nil {
-				return fmt.Errorf(
-					"order is not valid before pushing updates to DB (ContactID=%s): %w",
-					order.ID, err)
+				return fmt.Errorf("order is not valid before pushing updates to DB (ContactID=%s): %w", order.ID, err)
 			}
 			orderUpdates = append(orderUpdates, order.Dto.UpdatesWhenUpdatedFieldsChanged()...)
 			if err := tx.Update(ctx, order.Key, orderUpdates); err != nil {

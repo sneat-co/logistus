@@ -102,3 +102,27 @@ func TestAddContainers(t *testing.T) {
 	err := AddContainers(nil, request)
 	assert.Nil(t, err)
 }
+
+func TestAddContainersTx_NilDtoPanic(t *testing.T) {
+	assert.Panics(t, func() {
+		_ = addContainersTx(&OrderWorkerParams{Order: dbo4logist.Order{}}, dto4logist.AddContainersRequest{})
+	})
+}
+
+func TestAddContainersTx_UnknownShippingPoint(t *testing.T) {
+	params := &OrderWorkerParams{
+		Order: dbo4logist.Order{Dto: &dbo4logist.OrderDbo{}},
+	}
+	req := dto4logist.AddContainersRequest{
+		Containers: []dto4logist.NewContainer{
+			{
+				Points: []dto4logist.PointOfNewContainer{
+					{ShippingPointID: "unknown_sp"},
+				},
+			},
+		},
+	}
+	err := addContainersTx(params, req)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "unknown shipping point ContactID")
+}

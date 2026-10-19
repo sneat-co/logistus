@@ -25,6 +25,23 @@ func TestDeleteContainer(t *testing.T) {
 	assert.Nil(t, err)
 }
 
+func TestDeleteContainer_WorkerError(t *testing.T) {
+	origRunOrderWorker := RunOrderWorker
+	defer func() { RunOrderWorker = origRunOrderWorker }()
+
+	RunOrderWorker = func(ctx facade.ContextWithUser, request dto4logist.OrderRequest, worker orderWorker) (err error) {
+		return assert.AnError
+	}
+
+	request := dto4logist.ContainerRequest{
+		OrderRequest: dto4logist.NewOrderRequest("space1", "order1"),
+		ContainerID:  "c1",
+	}
+	err := DeleteContainer(nil, request)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to delete container with id=[c1]")
+}
+
 func Test_deleteContainerTx(t *testing.T) {
 	orderDto := &dbo4logist.OrderDbo{
 		WithOrderContainers: dbo4logist.WithOrderContainers{

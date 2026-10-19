@@ -122,14 +122,6 @@ func addSegment(ctx context.Context, tx dal.ReadwriteTransaction, params *OrderW
 	if err := addOrUpdateShippingPoints(ctx, tx, params, orderDto, segment, containerData); err != nil {
 		return segmentChanges, fmt.Errorf("failed to add or update shipping points: %w", err)
 	}
-	{ // Double check that we did what expected
-		if request.From.Date != "" && (segment.Dates == nil || segment.Dates.Departs == "") {
-			return segmentChanges, fmt.Errorf("segment departs date is empty at the end of adding segment")
-		}
-		if request.To.Date != "" && (segment.Dates == nil || segment.Dates.Arrives == "") {
-			return segmentChanges, fmt.Errorf("segment arrives date is empty at the end of adding segment")
-		}
-	}
 	return segmentChanges, nil
 }
 
@@ -138,7 +130,7 @@ func addContainerPoint(
 	shippingPointID string,
 	containerData dto4logist.SegmentContainerData,
 	containerEndpoints dbo4logist.ContainerEndpoints,
-) error {
+) {
 	containerPoint := orderDto.GetContainerPoint(containerData.ID, shippingPointID)
 	if containerPoint == nil {
 		containerPoint = &dbo4logist.ContainerPoint{
@@ -175,17 +167,7 @@ func addContainerPoint(
 			}
 		}
 	}
-	return nil
 }
-
-//func updateContainerLoadForSegment(params *OrderWorkerParams, containerData dto4logist.SegmentContainerData, segment *dbo4logist.ContainerSegment) error {
-//	orderDto := params.Order.Data
-//	containerPoint := orderDto.WithContainerPoints.GetContainerPoint(containerData.ContactID, segment.From.ShippingPointID)
-//	if containerPoint == nil {
-//		return fmt.Errorf("container point not found")
-//	}
-//	return nil
-//}
 
 func addOrUpdateShippingPoints(
 	ctx context.Context,
@@ -205,41 +187,23 @@ func addOrUpdateShippingPoints(
 		fromContainerData.ToUnload = nil
 		var containerEndpoints dbo4logist.ContainerEndpoints
 		if segment.Dates != nil {
-			if containerEndpoints.Departure == nil {
-				containerEndpoints.Departure = &dbo4logist.ContainerEndpoint{}
+			containerEndpoints.Departure = &dbo4logist.ContainerEndpoint{
+				ScheduledDate: segment.Dates.Departs,
 			}
-			containerEndpoints.Departure.ScheduledDate = segment.Dates.Departs
 		}
-		if err := addContainerPoint(orderDto, fromShippingPoint.ID, containerData, containerEndpoints); err != nil {
-			return fmt.Errorf("failed to add 'from' container point: %w", err)
-		}
+		addContainerPoint(orderDto, fromShippingPoint.ID, fromContainerData, containerEndpoints)
 	}
 	if toShippingPoint != nil {
 		toContainerData := containerData
 		toContainerData.ToLoad = nil
 		var containerDates dbo4logist.ContainerEndpoints
 		if segment.Dates != nil {
-			if containerDates.Arrival == nil {
-				containerDates.Arrival = &dbo4logist.ContainerEndpoint{}
+			containerDates.Arrival = &dbo4logist.ContainerEndpoint{
+				ScheduledDate: segment.Dates.Arrives,
 			}
-			containerDates.Arrival.ScheduledDate = segment.Dates.Arrives
 		}
-		if err := addContainerPoint(orderDto, toShippingPoint.ID, toContainerData, containerDates); err != nil {
-			return fmt.Errorf("failed to add 'to' container point: %w", err)
-		}
+		addContainerPoint(orderDto, toShippingPoint.ID, toContainerData, containerDates)
 	}
-	//if containerData.ToLoad != nil {
-	//	if fromShippingPoint.ToLoad == nil {
-	//		fromShippingPoint.ToLoad = &dbo4logist.FreightLoad{}
-	//	}
-	//	fromShippingPoint.ToLoad.Add(containerData.ToLoad)
-	//}
-	//if containerData.ToUnload != nil {
-	//	if toShippingPoint.ToUnload == nil {
-	//		toShippingPoint.ToUnload = &dbo4logist.FreightLoad{}
-	//	}
-	//	toShippingPoint.ToUnload.Add(containerData.ToUnload)
-	//}
 	return nil
 }
 
@@ -322,25 +286,13 @@ func addShippingPointToOrderIfNeeded(
 	case dbo4logist.CounterpartyRoleReceivePoint:
 		shippingPoint.Tasks = []dbo4logist.ShippingPointTask{dbo4logist.ShippingPointTaskUnload}
 	case dbo4logist.CounterpartyRolePickPoint, dbo4logist.CounterpartyRoleDropPoint:
-		switch end {
-		case "from":
+		if end == "from" {
 			shippingPoint.Tasks = []dbo4logist.ShippingPointTask{dbo4logist.ShippingPointTaskPick}
-		case "to":
+		} else {
 			shippingPoint.Tasks = []dbo4logist.ShippingPointTask{dbo4logist.ShippingPointTaskDrop}
-		case "":
-			panic("parameter `end` is required")
-		default:
-			panic(fmt.Sprintf("parameter `end` has unexpected value: [%s]", end))
 		}
 	}
 
-	if parent.Data == nil {
-		panic(fmt.Sprintf("parent.Data is nil: %+v", parent))
-		//shippingPoint.Counterparty = dbo4logist.ShippingPointCounterparty{
-		//	ContactID: location.ContactID,
-		//	Title:     location.Data.Title,
-		//}
-	}
 	shippingPoint.Counterparty = dbo4logist.ShippingPointCounterparty{
 		ContactID: parent.ID,
 		Title:     parent.Data.Title,
@@ -361,16 +313,9 @@ func addCounterpartyToOrderIfNeeded(
 	tx dal.ReadTransaction,
 	spaceID coretypes.SpaceID,
 	order *dbo4logist.OrderDbo,
-	endpointType string, // Either "from", "to" or "by"
+	_ string, // endpointType: either "from", "to" or "by"
 	segmentEndpoint dto4logist.AddSegmentEndpoint,
 ) (changes OrderChanges, err error) {
-	switch endpointType {
-	case "from", "to", "by": // OK
-	case "":
-		panic("parameter endpointType expected to be either 'from' or 'to', got empty string")
-	default:
-		panic("parameter endpointType expected to be either 'from' or 'to', got: " + endpointType)
-	}
 	segmentCounterparty := segmentEndpoint.Counterparty
 	counterpartyRole := segmentCounterparty.Role
 	if _, c := order.GetCounterpartyByRoleAndContactID(counterpartyRole, segmentCounterparty.ContactID); c != nil {
@@ -380,6 +325,16 @@ func addCounterpartyToOrderIfNeeded(
 	if err := tx.Get(ctx, contact.Record); err != nil {
 		return changes, fmt.Errorf("failed to get %v contact: %w", segmentCounterparty.Role, err)
 	}
+
+	var parent *dal4contactus.ContactEntry
+	if contact.Data.ParentID != "" {
+		p := dal4contactus.NewContactEntry(spaceID, contact.Data.ParentID)
+		if err := tx.Get(ctx, p.Record); err != nil {
+			return changes, fmt.Errorf("failed to get parent contact by contact.Data.ParentID=[%s]: %w", contact.Data.ParentID, err)
+		}
+		parent = &p
+	}
+
 	_, orderContact := order.GetContactByID(contact.ID)
 	if orderContact == nil {
 		orderContact = &dbo4logist.OrderContact{
@@ -389,33 +344,18 @@ func addCounterpartyToOrderIfNeeded(
 			CountryID: contact.Data.CountryID,
 			Title:     contact.Data.Title,
 		}
-		//if orderContact.ExtraType == dbmodels.ContactTypeLocation {
-		//	orderContact.Address = *contact.Data.Address
-		//} else {
-		//	orderContact.Address.CountryID = contact.Data.CountryID
-		//}
 		order.Contacts = append(order.Contacts, orderContact)
 		changes.Contacts = true
 
-		if contact.Data.ParentID != "" {
-			_, parentOrderContact := order.GetContactByID(contact.Data.ParentID)
-			if parentOrderContact == nil {
-				parentContact := dal4contactus.NewContactEntry(spaceID, contact.Data.ParentID)
-				if err := tx.Get(ctx, parentContact.Record); err != nil {
-					return changes, fmt.Errorf("failed to get parent contact: %w", err)
-				}
+		if parent != nil {
+			if _, parentOrderContact := order.GetContactByID(parent.ID); parentOrderContact == nil {
 				parentOrderContact = &dbo4logist.OrderContact{
-					ID:        parentContact.ID,
-					Type:      parentContact.Data.Type,
-					ParentID:  parentContact.Data.ParentID,
-					CountryID: contact.Data.CountryID,
-					Title:     parentContact.Data.Title,
+					ID:        parent.ID,
+					Type:      parent.Data.Type,
+					ParentID:  parent.Data.ParentID,
+					CountryID: parent.Data.CountryID,
+					Title:     parent.Data.Title,
 				}
-				//if parentOrderContact.ExtraType == dbmodels.ContactTypeLocation {
-				//	parentOrderContact.Address = *parentContact.Data.Address
-				//} else {
-				//	parentOrderContact.Address.CountryID = parentContact.Data.CountryID
-				//}
 				order.Contacts = append(order.Contacts, parentOrderContact)
 			}
 		}
@@ -431,12 +371,7 @@ func addCounterpartyToOrderIfNeeded(
 	}
 	order.Counterparties = append(order.Counterparties, &counterparty)
 	changes.Counterparties = true
-	if contact.Data.ParentID != "" {
-		parent := dal4contactus.NewContactEntry(spaceID, contact.Data.ParentID)
-		if err := tx.Get(ctx, parent.Record); err != nil {
-			return changes, fmt.Errorf("failed to get parent contact by contact.Data.ParentID=[%s]: %w", contact.Data.ParentID, err)
-		}
-
+	if parent != nil {
 		var parentCounterpartyRole dbo4logist.CounterpartyRole
 
 		switch counterpartyRole {

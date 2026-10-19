@@ -131,6 +131,53 @@ func TestTxUpdateContainerPoint(t *testing.T) {
 		assert.NotNil(t, segment.Dates)
 		assert.Equal(t, departs, segment.Dates.Departs)
 	})
+
+	t.Run("nil_segment_dates_initialized_on_arrival_and_departure", func(t *testing.T) {
+		order := mocks4logist.ValidOrderDto1(t)
+		params := newOrderParamsForOrder(order)
+
+		// Set segment.Dates to nil
+		segment := order.GetSegmentByKey(dbo4logist.ContainerSegmentKey{
+			ContainerID: mocks4logist.Container2ID,
+			To:          dbo4logist.SegmentEndpoint{ShippingPointID: mocks4logist.ShippingPoint1WithSingleContainerID},
+		})
+		segment.Dates = nil
+
+		arrives := "2021-01-15"
+		req := dto4logist.UpdateContainerPointRequest{
+			ContainerPointRequest: dto4logist.ContainerPointRequest{
+				ContainerID:     mocks4logist.Container2ID,
+				ShippingPointID: mocks4logist.ShippingPoint1WithSingleContainerID,
+			},
+			ArrivesDate: &arrives,
+		}
+		err := txUpdateContainerPoint(params, req)
+		assert.NoError(t, err)
+		assert.NotNil(t, segment.Dates)
+		assert.Equal(t, arrives, segment.Dates.Arrives)
+
+		// For departure
+		segmentDep := order.GetSegmentByKey(dbo4logist.ContainerSegmentKey{
+			ContainerID: mocks4logist.Container2ID,
+			From:        dbo4logist.SegmentEndpoint{ShippingPointID: mocks4logist.Port2dock2shippingPointID},
+		})
+		segmentDep.Dates = nil
+		cpDep := order.GetContainerPoint(mocks4logist.Container2ID, mocks4logist.Port2dock2shippingPointID)
+		cpDep.Departure = &dbo4logist.ContainerEndpoint{}
+
+		departs := "2021-02-20"
+		reqDep := dto4logist.UpdateContainerPointRequest{
+			ContainerPointRequest: dto4logist.ContainerPointRequest{
+				ContainerID:     mocks4logist.Container2ID,
+				ShippingPointID: mocks4logist.Port2dock2shippingPointID,
+			},
+			DepartsDate: &departs,
+		}
+		errDep := txUpdateContainerPoint(params, reqDep)
+		assert.NoError(t, errDep)
+		assert.NotNil(t, segmentDep.Dates)
+		assert.Equal(t, departs, segmentDep.Dates.Departs)
+	})
 }
 
 func TestUpdateContainerPoint_Facade(t *testing.T) {
@@ -289,6 +336,18 @@ func TestTxDeleteContainerPoints(t *testing.T) {
 		assert.Less(t, len(order.ContainerPoints), beforeCP)
 		assert.Nil(t, order.GetContainerPoint(mocks4logist.Container2ID, mocks4logist.Port2dock2shippingPointID))
 		assert.Less(t, len(order.Segments), beforeSeg, "the segment between the two deleted points must be removed")
+	})
+
+	t.Run("nothing_to_delete_when_shipping_point_not_matching", func(t *testing.T) {
+		order := mocks4logist.ValidOrderDto1(t)
+		params := newOrderParamsForOrder(order)
+		req := dto4logist.ContainerPointsRequest{
+			ContainerID:      mocks4logist.Container2ID,
+			ShippingPointIDs: []string{"nonExistentShippingPointID"},
+		}
+		err := txDeleteContainerPoints(context.TODO(), nil, params, req)
+		assert.NoError(t, err)
+		assert.False(t, params.Changed.ContainerPoints)
 	})
 }
 

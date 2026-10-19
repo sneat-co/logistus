@@ -96,4 +96,126 @@ func Test_addOrderShippingPointTx(t *testing.T) {
 			assert.NotNil(t, gotShippingPoint)
 		})
 	}
+
+	t.Run("order_invalid_after_loading", func(t *testing.T) {
+		tx := mocks4logist.MockTx(t)
+		params := &OrderWorkerParams{
+			SpaceWorkerParams: &dal4spaceus.SpaceWorkerParams{
+				Space: dbo4spaceus.NewSpaceEntry("space1"),
+			},
+			Order: dbo4logist.NewOrderWithData("space1", "order1", &dbo4logist.OrderDbo{}),
+		}
+		req := dto4logist.AddOrderShippingPointRequest{
+			OrderRequest: dto4logist.NewOrderRequest("order1", "space1"),
+		}
+		_, err := addOrderShippingPointTx(ctx, tx, req, params)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "order record is not valid after loading")
+	})
+
+	t.Run("location_contact_get_fails", func(t *testing.T) {
+		tx := mocks4logist.MockTx(t)
+		params := &OrderWorkerParams{
+			SpaceWorkerParams: &dal4spaceus.SpaceWorkerParams{
+				Space: dbo4spaceus.NewSpaceEntry("space1"),
+			},
+			Order: dbo4logist.NewOrderWithData("space1", "order1", mocks4logist.ValidOrderDto1(t)),
+		}
+		req := dto4logist.AddOrderShippingPointRequest{
+			OrderRequest:      dto4logist.NewOrderRequest("order1", "space1"),
+			LocationContactID: "missing_loc",
+		}
+		_, err := addOrderShippingPointTx(ctx, tx, req, params)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to get locationContact")
+	})
+
+	t.Run("location_contact_invalid", func(t *testing.T) {
+		tx := mocks4logist.MockTx(t)
+		params := &OrderWorkerParams{
+			SpaceWorkerParams: &dal4spaceus.SpaceWorkerParams{
+				Space: dbo4spaceus.NewSpaceEntry("space1"),
+			},
+			Order: dbo4logist.NewOrderWithData("space1", "order1", mocks4logist.ValidOrderDto1(t)),
+		}
+		req := dto4logist.AddOrderShippingPointRequest{
+			OrderRequest:      dto4logist.NewOrderRequest("order1", "space1"),
+			LocationContactID: mocks4logist.InvalidContactID,
+		}
+		_, err := addOrderShippingPointTx(ctx, tx, req, params)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "locationContact record referenced by request.LocationContactID is not valid")
+	})
+
+	t.Run("location_contact_not_a_location", func(t *testing.T) {
+		tx := mocks4logist.MockTx(t)
+		params := &OrderWorkerParams{
+			SpaceWorkerParams: &dal4spaceus.SpaceWorkerParams{
+				Space: dbo4spaceus.NewSpaceEntry("space1"),
+			},
+			Order: dbo4logist.NewOrderWithData("space1", "order1", mocks4logist.ValidOrderDto1(t)),
+		}
+		req := dto4logist.AddOrderShippingPointRequest{
+			OrderRequest:      dto4logist.NewOrderRequest("order1", "space1"),
+			LocationContactID: mocks4logist.Dispatcher1ContactID, // type="company", not "location"
+		}
+		_, err := addOrderShippingPointTx(ctx, tx, req, params)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "is not a location")
+	})
+
+	t.Run("counterparty_contact_get_fails", func(t *testing.T) {
+		tx := mocks4logist.MockTx(t)
+		params := &OrderWorkerParams{
+			SpaceWorkerParams: &dal4spaceus.SpaceWorkerParams{
+				Space: dbo4spaceus.NewSpaceEntry("space1"),
+			},
+			Order: dbo4logist.NewOrderWithData("space1", "order1", mocks4logist.ValidOrderDto1(t)),
+		}
+		req := dto4logist.AddOrderShippingPointRequest{
+			OrderRequest:      dto4logist.NewOrderRequest("order1", "space1"),
+			LocationContactID: mocks4logist.LocationWithMissingParentContactID,
+		}
+		_, err := addOrderShippingPointTx(ctx, tx, req, params)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to get counterpartyContact")
+	})
+
+	t.Run("counterparty_contact_invalid", func(t *testing.T) {
+		tx := mocks4logist.MockTx(t)
+		params := &OrderWorkerParams{
+			SpaceWorkerParams: &dal4spaceus.SpaceWorkerParams{
+				Space: dbo4spaceus.NewSpaceEntry("space1"),
+			},
+			Order: dbo4logist.NewOrderWithData("space1", "order1", mocks4logist.ValidOrderDto1(t)),
+		}
+		req := dto4logist.AddOrderShippingPointRequest{
+			OrderRequest:      dto4logist.NewOrderRequest("order1", "space1"),
+			LocationContactID: mocks4logist.LocationWithInvalidParentContactID,
+		}
+		_, err := addOrderShippingPointTx(ctx, tx, req, params)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "counterpartyContact record referenced by location contact and loaded from DB is not valid")
+	})
+
+	t.Run("unload_task_and_missing_container", func(t *testing.T) {
+		tx := mocks4logist.MockTx(t)
+		params := &OrderWorkerParams{
+			SpaceWorkerParams: &dal4spaceus.SpaceWorkerParams{
+				Space: dbo4spaceus.NewSpaceEntry("space1"),
+			},
+			Order: dbo4logist.NewOrderWithData("space1", "order1", mocks4logist.ValidOrderDto1(t)),
+		}
+		req := dto4logist.AddOrderShippingPointRequest{
+			OrderRequest:      dto4logist.NewOrderRequest("order1", "space1"),
+			LocationContactID: mocks4logist.Dispatcher1warehouse1ContactID,
+			Tasks:             []dbo4logist.ShippingPointTask{dbo4logist.ShippingPointTaskUnload},
+			Containers: []dto4logist.AddContainerPoint{
+				{ID: "missing_container"},
+			},
+		}
+		_, err := addOrderShippingPointTx(ctx, tx, req, params)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "orderContainer not found by ID=")
+	})
 }

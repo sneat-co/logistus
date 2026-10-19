@@ -127,9 +127,6 @@ func (v *OrderDbo) Validate() error {
 
 	for _, cp := range v.Counterparties {
 		_, contact := v.GetContactByID(cp.ContactID)
-		if contact == nil {
-			return validation.NewErrBadRecordFieldValue("contactID", "not found in `contacts` by cp.ContactID="+cp.ContactID)
-		}
 		if cp.Title != contact.Title {
 			return validation.NewErrBadRecordFieldValue("title", fmt.Sprintf(`"%s" does not match contact title "%s"`, cp.Title, contact.Title))
 		}
@@ -257,6 +254,7 @@ func getContactIdFromOrderKey(key string) string {
 // NewOrderShippingPointID generates a new ContactID for a shipping point
 func (v *WithShippingPoints) NewOrderShippingPointID() string {
 	var i int
+outer:
 	for {
 		id := random.ID(2)
 		for _, p := range v.ShippingPoints {
@@ -264,7 +262,7 @@ func (v *WithShippingPoints) NewOrderShippingPointID() string {
 				if i++; i > 100 {
 					panic("Too many attempts to generate new ShippingPointID")
 				}
-				continue
+				continue outer
 			}
 		}
 		return id

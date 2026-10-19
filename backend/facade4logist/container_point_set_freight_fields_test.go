@@ -114,6 +114,72 @@ func Test_txSetContainerPointFreightFields(t *testing.T) {
 			tt.postAssert(t, tt.args, err)
 		})
 	}
+
+	t.Run("nil_integers_and_unload_task", func(t *testing.T) {
+		params := &OrderWorkerParams{
+			Order: dbo4logist.Order{
+				Dto: mocks4logist.ValidOrderDto1(t),
+			},
+		}
+		req := dto4logist.SetContainerPointFreightFieldsRequest{
+			ContainerPointRequest: dto4logist.ContainerPointRequest{
+				ContainerID:     mocks4logist.Container1ID,
+				ShippingPointID: mocks4logist.ShippingPoint2With2ContainersID,
+			},
+			Task: dbo4logist.ShippingPointTaskUnload,
+			Integers: map[string]*int{
+				"numberOfPallets": nil,
+				"grossWeightKg":   nil,
+				"volumeM3":        nil,
+			},
+		}
+		err := txSetContainerPointFreightFields(params, req)
+		assert.NoError(t, err)
+		cp := params.Order.Dto.GetContainerPoint(mocks4logist.Container1ID, mocks4logist.ShippingPoint2With2ContainersID)
+		assert.NotNil(t, cp.ToUnload)
+		assert.Equal(t, 0, cp.ToUnload.NumberOfPallets)
+		assert.Equal(t, 0, cp.ToUnload.GrossWeightKg)
+		assert.Equal(t, 0, cp.ToUnload.VolumeM3)
+	})
+
+	t.Run("unknown_field_error", func(t *testing.T) {
+		val := 10
+		params := &OrderWorkerParams{
+			Order: dbo4logist.Order{
+				Dto: mocks4logist.ValidOrderDto1(t),
+			},
+		}
+		req := dto4logist.SetContainerPointFreightFieldsRequest{
+			ContainerPointRequest: dto4logist.ContainerPointRequest{
+				ContainerID:     mocks4logist.Container1ID,
+				ShippingPointID: mocks4logist.ShippingPoint2With2ContainersID,
+			},
+			Task: dbo4logist.ShippingPointTaskLoad,
+			Integers: map[string]*int{
+				"unknownField": &val,
+			},
+		}
+		err := txSetContainerPointFreightFields(params, req)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "unknown freight load name")
+	})
+
+	t.Run("point_not_found", func(t *testing.T) {
+		params := &OrderWorkerParams{
+			Order: dbo4logist.Order{
+				Dto: mocks4logist.ValidOrderDto1(t),
+			},
+		}
+		req := dto4logist.SetContainerPointFreightFieldsRequest{
+			ContainerPointRequest: dto4logist.ContainerPointRequest{
+				ContainerID:     "missing",
+				ShippingPointID: "missing",
+			},
+		}
+		err := txSetContainerPointFreightFields(params, req)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "container point not found")
+	})
 }
 
 func TestSetContainerPointFreightFields(t *testing.T) {
