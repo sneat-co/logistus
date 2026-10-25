@@ -72,16 +72,16 @@ overrides:
   '@angular/compiler': 22.1.3
   '@angular/common': 22.1.3
   '@angular/animations': 22.1.3
-  '@sneat/api-firebase-auth': 0.27.2
-  '@sneat/api-public': 0.27.2
-  '@sneat/app-auth': 0.27.2
-  '@sneat/app-ionic': 0.27.2
-  '@sneat/app-public': 0.27.2
-  '@sneat/app': 0.27.2
-  '@sneat/core-public': 0.27.2
-  '@sneat/extension-calendarius-contract': 0.27.3
-  '@sneat/space-nav-ionic': 0.27.2
-  '@sneat/space-nav-router': 0.27.2
+  '@sneat/api-firebase-auth': 0.27.41
+  '@sneat/api-public': 0.27.41
+  '@sneat/app-auth': 0.27.41
+  '@sneat/app-ionic': 0.27.41
+  '@sneat/app-public': 0.27.41
+  '@sneat/app': 0.27.41
+  '@sneat/core-public': 0.27.41
+  '@sneat/extension-calendarius-contract': 0.27.8
+  '@sneat/space-nav-ionic': 0.27.41
+  '@sneat/space-nav-router': 0.27.41
   # @angular-devkit/{core,schematics} and @schematics/angular are forced to
   # the workspace's own 22.1.5 everywhere. This previously worked around
   # @angular/fire@20.0.1's bundled `ng add` schematics, which pinned
@@ -94,19 +94,19 @@ overrides:
   # Dedupe @sneat/* core libs to a single 0.27.2 so the new split extension
   # packages (which peer-pin older minor ranges) don't pull duplicate copies,
   # which would break DI token / class identity across the bundle.
-  '@sneat/api': 0.27.2
-  '@sneat/auth-core': 0.27.2
-  '@sneat/auth-models': 0.27.2
-  '@sneat/auth-ui': 0.27.2
-  '@sneat/components': 0.27.2
-  '@sneat/core': 0.27.2
-  '@sneat/data': 0.27.2
-  '@sneat/datagrid': 0.27.2
-  '@sneat/dto': 0.27.2
-  '@sneat/grid': 0.27.2
-  '@sneat/logging': 0.27.2
-  '@sneat/space-components': 0.27.2
-  '@sneat/space-models': 0.27.2
-  '@sneat/space-services': 0.27.2
-  '@sneat/ui': 0.27.2
-  '@sneat/wizard': 0.27.2
+  '@sneat/api': 0.27.41
+  '@sneat/auth-core': 0.27.41
+  '@sneat/auth-models': 0.27.41
+  '@sneat/auth-ui': 0.27.41
+  '@sneat/components': 0.27.41
+  '@sneat/core': 0.27.41
+  '@sneat/data': 0.27.41
+  '@sneat/datagrid': 0.27.41
+  '@sneat/dto': 0.27.41
+  '@sneat/grid': 0.27.41
+  '@sneat/logging': 0.27.41
+  '@sneat/space-components': 0.27.41
+  '@sneat/space-models': 0.27.41
+  '@sneat/space-services': 0.27.41
+  '@sneat/ui': 0.27.41
+  '@sneat/wizard': 0.27.41
