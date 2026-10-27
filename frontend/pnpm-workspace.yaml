@@ -91,7 +91,7 @@ overrides:
   '@angular-devkit/core': 22.1.5
   '@angular-devkit/schematics': 22.1.5
   '@schematics/angular': 22.1.5
-  # Dedupe @sneat/* core libs to a single 0.27.2 so the new split extension
+  # Dedupe @sneat/* core libs to a single 0.27.45 so the new split extension
   # packages (which peer-pin older minor ranges) don't pull duplicate copies,
   # which would break DI token / class identity across the bundle.
   '@sneat/api': 0.27.45
