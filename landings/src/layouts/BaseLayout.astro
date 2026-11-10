@@ -10,6 +10,7 @@ interface Props {
   description?: string;
   /** Path-relative OG image, e.g. "/og.png" */
   image?: string;
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
@@ -17,6 +18,7 @@ const {
   description =
     "Logistus is the freight-logistics module of the Sneat ecosystem: manage shipping orders end to end — containers, route segments, shipping points with pick/drop/load/unload tasks, counterparties (truckers, dispatchers, forwarders, customs brokers, shipping lines) and printable shipping documents. Part of the Sneat ecosystem.",
   image = "/og.png",
+  jsonLd,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -56,6 +58,7 @@ const siteName = "Logistus";
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
       <GoogleAnalytics id="G-JQ9HEJ8YCG" privacyHref="/privacy/" />
   </head>
   <body>

@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+const url = "https://logistus.app/about/tech-stack/";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "AboutPage", name: "Logistus tech stack", url, isPartOf: { "@type": "WebSite", name: "Logistus", url: "https://logistus.app/" } },
+    { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Logistus", item: "https://logistus.app/" },
+      { "@type": "ListItem", position: 2, name: "Tech stack", item: url },
+    ] },
+  ],
+};
+---
+
+<BaseLayout
+  title="Tech stack | Logistus"
+  description="How Logistus uses Astro, Angular, Ionic, Go, DALgo and Cloudflare to keep freight orders, containers, route segments and shipping points connected."
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container narrow">
+      <p class="eyebrow">About Logistus</p>
+      <h1>The technology behind a shipment's journey</h1>
+      <p class="lede">A freight order moves through containers, route segments, shipping points and people with different jobs. Logistus gives those pieces one connected place, from the first order to the documents that travel with it.</p>
+    </div>
+  </section>
+
+  <section class="section soft" aria-labelledby="site-heading">
+    <div class="container narrow">
+      <h2 id="site-heading">A public map and a working app</h2>
+      <p><a href="https://astro.build/">Astro</a> builds the public site. Its static pages explain the order-to-delivery model and distinguish the capabilities available now from the roadmap.</p>
+      <p>The app uses <a href="https://angular.dev/">Angular</a> and <a href="https://ionicframework.com/">Ionic</a>, drawing on Sneat's shared interface libraries. This keeps the order, its route and its counterparties navigable as a single workflow.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="backend-heading">
+    <div class="container narrow">
+      <h2 id="backend-heading">Structured freight data</h2>
+      <p>Go services use <a href="https://github.com/dal-go/dalgo">DALgo</a> for data access. Orders, containers, shipping points and route segments have distinct roles in the backend rather than being flattened into one long status note.</p>
+      <p>The landing and app shell are assembled for <a href="https://developers.cloudflare.com/workers/static-assets/">Cloudflare Workers static assets</a>. This page is a real public route; application routes can open the signed-in freight workspace.</p>
+    </div>
+  </section>
+
+  <section class="section soft" aria-labelledby="more-heading">
+    <div class="container narrow">
+      <h2 id="more-heading">Follow the route</h2>
+      <p>Explore the <a href="/#capabilities">current capabilities</a>, <a href="https://github.com/sneat-co/logistus">browse the source</a>, or <a href="/">return to Logistus</a>.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .narrow { max-width: 800px; }
+  .lede { font-size: 1.2rem; line-height: 1.7; }
+  h2 { margin-bottom: var(--space-2); }
+  p:last-child { margin-bottom: 0; }
+</style>
