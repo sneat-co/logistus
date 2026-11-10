@@ -1,0 +1,8 @@
+# Logistus
+
+Logistus is a freight and container logistics module in the Sneat ecosystem, connecting orders, routes, shipping points, counterparties and documents.
+
+- Product overview: https://logistus.app/
+- Tech stack: https://logistus.app/about/tech-stack/
+- Privacy: https://logistus.app/en/privacy/
+- Source: https://github.com/sneat-co/logistus
