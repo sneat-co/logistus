@@ -30,13 +30,21 @@ func SetLogistSpaceSettings(
 	if err := request.Validate(); err != nil {
 		return err
 	}
-	return dal4spaceus.RunModuleSpaceWorkerWithUserCtx(ctx, request.SpaceID,
+	err := dal4spaceus.RunModuleSpaceWorkerWithUserCtx(ctx, request.SpaceID,
 		const4logistus.ExtensionID,
 		new(dbo4logist.LogistSpaceDbo),
 		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, teamWorkerParams *dal4spaceus.ModuleSpaceWorkerParams[*dbo4logist.LogistSpaceDbo]) (err error) {
+			// The runner admits any signed-in user to a system Space, leaving
+			// per-record checks to the extension. This writes the Space itself
+			// (countryID), so it requires real membership for every Space type,
+			// on every attempt, before the worker reads anything else.
+			if err = teamWorkerParams.RequireSpaceMember(ctx, tx); err != nil {
+				return err
+			}
 			return setLogistSpaceSettingsTx(ctx /*userCtx,*/, request, tx, teamWorkerParams)
 		},
 	)
+	return dal4spaceus.AsSpaceMemberRefusal(err)
 }
 
 func setLogistSpaceSettingsTx(
@@ -50,6 +58,8 @@ func setLogistSpaceSettingsTx(
 		workerParams.Space.Data.CountryID = request.Address.CountryID
 		workerParams.SpaceUpdates = append(workerParams.SpaceUpdates,
 			update.ByFieldName("countryID", request.Address.CountryID))
+		// The space worker refuses to apply SpaceUpdates to an unchanged record.
+		workerParams.Space.Record.MarkAsChanged()
 	}
 
 	logistSpace := dbo4logist.NewLogistSpaceEntry(request.SpaceID)
