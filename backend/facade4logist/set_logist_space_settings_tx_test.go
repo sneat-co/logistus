@@ -138,6 +138,7 @@ func TestSetLogistSpaceSettingsTx_SpaceCountryChanged(t *testing.T) {
 
 	assert.Equal(t, "IE", params.Space.Data.CountryID, "space country must be updated to request country")
 	assert.NotEmpty(t, params.SpaceUpdates, "a countryID space update must be recorded")
+	assert.True(t, params.Space.Record.HasChanged(), "the space worker applies SpaceUpdates only to a record marked as changed")
 }
 
 func TestUpdateContact(t *testing.T) {
@@ -270,6 +271,34 @@ func TestSetLogistSpaceSettings_Public(t *testing.T) {
 		request := newLogistSettingsRequest("VAT123")
 		err = SetLogistSpaceSettings(ctx, request)
 		require.NoError(t, err)
+	})
+
+	// sneat-co/logistus#36: a system Space admits any signed-in user at the
+	// runner, so the facade itself must refuse a non-member, unwrapped.
+	t.Run("system_space_non_member", func(t *testing.T) {
+		db := sneatcoretesting.NewMemoryDB()
+		baseCtx := facade.WithSneatDB(context.Background(), db)
+		ctx := facade.NewContextWithUser(baseCtx, facade.NewUserContext("outsider"))
+		space := dbo4spaceus.NewSpaceEntry(logistTestSpaceID)
+		space.Data.UserIDs = []string{"u1"}
+		space.Data.CountryID = "GB"
+		space.Data.Title = "Test Space"
+		space.Data.Type = coretypes.SpaceTypeSystem
+		space.Data.Status = "active"
+		space.Data.Version = 1
+		space.Data.UpdatedAt = time.Now()
+		space.Data.UpdatedBy = "u1"
+		space.Data.CreatedFields = dbmodels.NewWithModified(time.Now(), "u1").CreatedFields
+		require.NoError(t, db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+			return tx.Insert(ctx, space.Record)
+		}))
+
+		err := SetLogistSpaceSettings(ctx, newLogistSettingsRequest("VAT123"))
+		require.Equal(t, dal4spaceus.ErrNotSpaceMember, err)
+
+		stored := dbo4spaceus.NewSpaceEntry(logistTestSpaceID)
+		require.NoError(t, db.Get(context.Background(), stored.Record))
+		assert.Equal(t, "GB", stored.Data.CountryID, "a refused request must not write the Space")
 	})
 }
 
