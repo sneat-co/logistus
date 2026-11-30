@@ -12,10 +12,6 @@
       "options": {
         "tsConfig": "libs/extensions/logist/tsconfig.spec.json"
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
     }
   }
 }
