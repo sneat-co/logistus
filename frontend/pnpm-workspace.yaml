@@ -63,7 +63,7 @@ overrides:
   # This zoneless workspace must not auto-install the optional zone.js peers
   # declared by Angular and the Ionic/Vitest toolchain.
   'zone.js': '-'
-  '@angular/router': 22.1.3
+  '@angular/router': 22.2.1
   '@angular/platform-server': 22.1.3
   '@angular/platform-browser-dynamic': 22.1.3
   '@angular/platform-browser': 22.1.3
@@ -79,7 +79,7 @@ overrides:
   '@sneat/app-public': 0.27.53
   '@sneat/app': 0.27.53
   '@sneat/core-public': 0.27.53
-  '@sneat/extension-calendarius-contract': 0.28.0
+  '@sneat/extension-calendarius-contract': 0.29.0
   '@sneat/space-nav-ionic': 0.27.53
   '@sneat/space-nav-router': 0.27.53
   # @angular-devkit/{core,schematics} and @schematics/angular are forced to
