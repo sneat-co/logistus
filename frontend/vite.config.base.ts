@@ -36,6 +36,11 @@ export function createBaseViteConfig(
     root: dirname,
     cacheDir: relativeToRoot,
     resolve: {
+      // Vite's resolver reaches the installed @sneat/core (which has no
+      // ./testing export) before nxViteTsPaths() maps the tsconfig alias.
+      alias: {
+        '@sneat/core/testing': join(rootPath, 'libs/testing/src/test-setup.ts'),
+      },
       dedupe: [
         '@angular/core',
         '@angular/common',
@@ -50,7 +55,8 @@ export function createBaseViteConfig(
     plugins: [
       angular({
         jit: true,
-        tsconfig: './tsconfig.spec.json',
+        // Absolute: nx 24's inferred vitest target runs from the workspace root.
+        tsconfig: join(dirname, 'tsconfig.spec.json'),
       }),
       nxViteTsPaths(),
     ],
