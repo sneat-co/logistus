@@ -63,15 +63,15 @@ overrides:
   # This zoneless workspace must not auto-install the optional zone.js peers
   # declared by Angular and the Ionic/Vitest toolchain.
   'zone.js': '-'
-  '@angular/router': 22.1.3
-  '@angular/platform-server': 22.1.3
-  '@angular/platform-browser-dynamic': 22.1.3
-  '@angular/platform-browser': 22.1.3
-  '@angular/forms': 22.1.3
-  '@angular/core': 22.1.3
-  '@angular/compiler': 22.1.3
-  '@angular/common': 22.1.3
-  '@angular/animations': 22.1.3
+  '@angular/router': 22.3.0
+  '@angular/platform-server': 22.3.0
+  '@angular/platform-browser-dynamic': 22.3.0
+  '@angular/platform-browser': 22.3.0
+  '@angular/forms': 22.3.0
+  '@angular/core': 22.3.0
+  '@angular/compiler': 22.3.0
+  '@angular/common': 22.3.0
+  '@angular/animations': 22.3.0
   '@sneat/api-firebase-auth': 0.27.53
   '@sneat/api-public': 0.27.53
   '@sneat/app-auth': 0.27.53
@@ -79,7 +79,7 @@ overrides:
   '@sneat/app-public': 0.27.53
   '@sneat/app': 0.27.53
   '@sneat/core-public': 0.27.53
-  '@sneat/extension-calendarius-contract': 0.28.0
+  '@sneat/extension-calendarius-contract': 0.29.0
   '@sneat/space-nav-ionic': 0.27.53
   '@sneat/space-nav-router': 0.27.53
   # @angular-devkit/{core,schematics} and @schematics/angular are forced to
@@ -88,9 +88,9 @@ overrides:
   # @angular-devkit/{core,schematics}@20.3.18; @angular/fire is gone as of
   # this repo's 0.27.0 platform bump, but the override is kept as general
   # devkit-version-consistency insurance.
-  '@angular-devkit/core': 22.1.5
-  '@angular-devkit/schematics': 22.1.5
-  '@schematics/angular': 22.1.5
+  '@angular-devkit/core': 22.3.0
+  '@angular-devkit/schematics': 22.3.0
+  '@schematics/angular': 22.3.0
   # Dedupe @sneat/* core libs to a single 0.27.45 so the new split extension
   # packages (which peer-pin older minor ranges) don't pull duplicate copies,
   # which would break DI token / class identity across the bundle.
