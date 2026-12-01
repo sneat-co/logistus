@@ -58,7 +58,7 @@
     "@sneat/extension-assetus": "^0.3.0",
     "@sneat/extension-assetus-contract": "^0.2.0",
     "@sneat/extension-calendarius": "^0.26.0",
-    "@sneat/extension-calendarius-contract": "^0.28.0",
+    "@sneat/extension-calendarius-contract": "^0.29.0",
     "@sneat/extension-calendarius-ui": "^0.26.0",
     "@sneat/extension-contactus-contract": "^0.12.3",
     "@sneat/grid": "^0.27.0",
