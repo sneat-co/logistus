@@ -8,7 +8,7 @@ require (
 	github.com/dal-go/dalgo v0.105.1
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
 	github.com/sneat-co/contactus/backend v0.13.19
-	github.com/sneat-co/sneat-core-modules v0.138.2
+	github.com/sneat-co/sneat-core-modules v0.138.3
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6
 	github.com/sneat-co/sneat-go-core v0.89.2
 	github.com/stretchr/testify v1.12.1
@@ -29,7 +29,7 @@ require (
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/rogpeppe/go-internal v1.9.0 // indirect
 	github.com/sneat-co/sneat-ext-contracts/media v0.1.2 // indirect
-	github.com/sneat-co/sneat-translations v0.11.2 // indirect
+	github.com/sneat-co/sneat-translations v0.11.3 // indirect
 	github.com/strongo/analytics v0.2.13 // indirect
 	github.com/strongo/decimal v0.1.2 // indirect
 	github.com/strongo/delaying v0.3.0 // indirect
