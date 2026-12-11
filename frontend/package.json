@@ -78,8 +78,8 @@
     "rxjs": "7.8.2",
     "tabulator-tables": "6.7.1",
     "tslib": "2.9.1",
-    "@sneat/extension-contactus": "0.14.20",
-    "@sneat/extension-contactus-ui": "0.14.20"
+    "@sneat/extension-contactus": "0.14.22",
+    "@sneat/extension-contactus-ui": "0.14.22"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "3.0.0",
