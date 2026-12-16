@@ -10,7 +10,7 @@ require (
 	github.com/sneat-co/contactus/backend v0.14.13
 	github.com/sneat-co/sneat-core-modules v0.142.11
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6
-	github.com/sneat-co/sneat-go-core v0.91.4
+	github.com/sneat-co/sneat-go-core v0.91.5
 	github.com/stretchr/testify v1.12.1
 	github.com/strongo/random v0.0.3
 	github.com/strongo/slice v0.3.17
@@ -30,7 +30,7 @@ require (
 	github.com/rogpeppe/go-internal v1.9.0 // indirect
 	github.com/sneat-co/sneat-ext-contracts/media v0.1.2 // indirect
 	github.com/sneat-co/sneat-translations v0.11.3 // indirect
-	github.com/strongo/analytics v0.2.14 // indirect
+	github.com/strongo/analytics v0.2.15 // indirect
 	github.com/strongo/decimal v0.1.2 // indirect
 	github.com/strongo/delaying v0.3.1 // indirect
 	github.com/strongo/i18n v0.8.28 // indirect
