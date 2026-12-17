@@ -79,7 +79,7 @@ overrides:
   '@sneat/app-public': 0.27.64
   '@sneat/app': 0.27.64
   '@sneat/core-public': 0.27.64
-  '@sneat/extension-calendarius-contract': 0.29.0
+  '@sneat/extension-calendarius-contract': 0.30.0
   '@sneat/space-nav-ionic': 0.27.64
   '@sneat/space-nav-router': 0.27.64
   # @angular-devkit/{core,schematics} and @schematics/angular are forced to
