@@ -31,10 +31,12 @@ import { contactRolesByType } from './app/contact-roles-by-type';
 import { CONTACT_ROLES_BY_TYPE } from './contact-extensions';
 import { logistAppEnvironmentConfig } from './environments/environment';
 import { registerIonicons } from './register-ionicons';
-import { registerPosthog } from './register-posthog';
 
-if (logistAppEnvironmentConfig.posthog) {
-  registerPosthog(logistAppEnvironmentConfig.posthog);
+const posthog = logistAppEnvironmentConfig.posthog;
+if (posthog) {
+  void import('./register-posthog')
+    .then(({ registerPosthog }) => registerPosthog(posthog))
+    .catch((err) => console.error('PostHog initialization failed', err));
 }
 
 bootstrapApplication(LogistAppComponent, {
