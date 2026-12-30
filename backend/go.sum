@@ -58,8 +58,8 @@ github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINE
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/rogpeppe/go-internal v1.16.0 h1:O9DK+vNMDVGLr2BeZqmpLeMjiMNkuXfcqntWbZV6S5g=
 github.com/rogpeppe/go-internal v1.16.0/go.mod h1:DrUVZyrJU+txYW5/1kwtXQSMFio52ZOxX7yM1VHvnxs=
-github.com/sneat-co/contactus/backend v0.17.16 h1:wKTlOns9owVkMX8IKOrK0T0rmdAUx0ZDanUVs7OCUZQ=
-github.com/sneat-co/contactus/backend v0.17.16/go.mod h1:0X79riiz4f+UedGiT57PS3sKT5kD1E0NZaZ5jMqGqaI=
+github.com/sneat-co/contactus/backend v0.17.17 h1:gcBtSvBTCkyZbk04WgnQKtjJNfO9JyT+evPTrRMeiS8=
+github.com/sneat-co/contactus/backend v0.17.17/go.mod h1:B9dS1eybZJZmqnPeP6xSW4ItG4WWUo5CqMIdKg9sH2U=
 github.com/sneat-co/sneat-core-modules v0.144.15 h1:IYu3CJAH91j+53oMpnO1AN7SQtXX26hjnQKon+cQ5sk=
 github.com/sneat-co/sneat-core-modules v0.144.15/go.mod h1:cy63nmBFfRTVdAjFK/E80Bi9fQQ6LEszAwigtBDTmgc=
 github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6 h1:tAVCH3jI8m6360bei+8Z1jzIftWvw2L01M7beQLHg7U=
